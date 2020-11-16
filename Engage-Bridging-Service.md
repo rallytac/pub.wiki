@@ -119,7 +119,7 @@ Here's an example:
    "ts":119790397,               // UTC UNIX timestamp (number of seconds 
                                  // since Jan 1, 1970) of when this report 
                                  // was produced
-   "uptime": 149663,             // Number of milliseconds the process has been
+   "uptime": 149663,             // Number of seconds the process has been
                                  // up
    "systemCpuLoad":4.86,         // Percentage CPU load of the machine instance 
                                  // hosting EBS
