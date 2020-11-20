@@ -29,7 +29,7 @@ What we're going to do is setup `engagebridged` to, quite literally, bridge traf
 
 The first thing we're going to do is defined configuration for (C) - which we're going essentially view as a *trunk* connection to the Vocality box.  This trunk is configured as a simple UDP traffic stream with no encryption or any other fancy stuff.  Also, we're going to use *unicast* addresses for this thing - the `rx` and `tx` elements are key here.
 
-Notice how in the confguration below we have an `rx` address of `192.168.1.182`.  This is the IP addresses of the machine running `engagebridged`.  The `tx` address (`192.168.1.19`) is the IP address of the Vocality gateway.  Both are using port `15000` but that's just coincidental - they can be different.
+Notice how in the configuration below we have an `rx` address of `192.168.1.182`.  This is the IP addresses of the machine running `engagebridged`.  The `tx` address (`192.168.1.19`) is the IP address of the Vocality gateway.  Both are using port `15000` but that's just coincidental - they can be different.
 
 So, what this tells `engagebridged` to do is to listen for incoming traffic on UDP port `15000` on the NIC of the bridging machine.  It also tells `engagebridged` to send outgoing traffic to `192.168.1.19`.
 
@@ -43,7 +43,7 @@ So, what this tells `engagebridged` to do is to listen for incoming traffic on U
       }
 ```
 
-Next, we need an Engage group that users are actually going to use.  For this example we're going to have a group named `Moto APX` (because the radio system we're using here is a Motorola APX P25 system).  This group is a run-of-the-mill Engage group with encryption, and multicast addresses.
+Next, we need an Engage group that users are actually going to use.  For this example we're going to have a group named `Moto APX` (because the radio system we're using here is a Motorola APX P25 system).  This group is a run-of-the-mill Engage group with encryption and multicast addresses.
 
 ```javascript
     {
@@ -109,11 +109,11 @@ OK, now that we have `engagebridged` doing its thing and forwarding UDP packets 
       }
 ```
 
-There's two important differences here in the definition for `Moto APX` for the Engage endpoints vs the definition provided to `engagebridged`.
+There are two important differences here in the definition for `Moto APX` for the Engage endpoints vs the definition provided to `engagebridged`.
 
 First, the group type is `1` - meaning that it is an audio group.  Remember, `engagebridged` doesn't want to care about what *type* of group it is - just the addressing and (in this case) the encryption key for `Moto APX`.
 
-Second, we have a `txAudio` element in the JSON telling Engage to use an audio encoder of type `1` (which means G.711 uLaw) and have a RTP framing size of 20ms.  We've set this configuratiob because we've configured the Vocality talkgroup for G.711 uLaw with 20ms RTP timings.
+Second, we have a `txAudio` element in the JSON telling Engage to use an audio encoder of type `1` (which means G.711 uLaw) and have a RTP framing size of 20ms.  We've set this configuration because we've configured the Vocality talkgroup for G.711 uLaw with 20ms RTP timings.
 
 Once you have this in place, audio flows nicely and everyone's happy.
 
