@@ -60,6 +60,60 @@ Or, a certificate store can be used that contains a certificate (and private key
 ```
 In this case, Engage will extract the certicate and key for "**PrimaryX509**" from the active certificate store and insert it directly into its internal configuration without the certificate or key ever being exposed - even to the application itself.
 
+#### Defaulting Using Certificate Store Tags
+That all said, there's another way in which Engage can be instructed to use certificates from the certificate store without specifying *anything* either in the Engine's policy or the group configuration.  In other words, there's way to forgoe the `security` JSON element altogether (as well as certificate-related details in Rallypoint configurations).  This is done through ***tagging*** of elements in the certificate store.
+
+Tagging is simply the process of attaching a well-known identifier (or set of identifiers) to a certificate element in the certificate store and then forcing Engage to retrieve elements from the active store using these well-known identifiers.  If you leave a security element empty, Engage will look in the active certificate store for the first element it finds with the appropriate tag and use it's contents.
+
+For example: Let's say we have a `security` element which is blank (or simply not in the configuration at all) as below:
+```javascript
+.
+.
+   "security":{
+      "certificate":"",
+      "certificateKey":""
+   }
+.
+.
+```
+
+When Engage encounters this situation it will look in the active certificate store for the first element that has the tag `enginedefault`.  If it finds that element, it will use it.  Pretty straightforward.
+
+Of course, now the onus is on the certificate store to have the elements correctly tagged.  If they're not present, the above will result in Engage complaining about not having security-related information.
+
+There are presently 2 tags that the Engage Engine will look for:
+- `-enginedefault` : A certificate, including private key, used for general X.509 operations.
+- `-cadefault`: A CA certificate.
+
+On a Rallypoint, the same logic applies but with a slightly different name:
+- `-rpdefault` : A certificate, including private key, used for general X.509 operations.
+- `-cadefault`: A CA certificate.
+
+With this understanding in mind, assume we have empty `security` configuration as shown in the example above.  Now, the certificate store needs to have it's elements tagged and Engage instructed to use that store.  For example, if we were to use `ecstool` (described below) to configure a certificate store with the correct tagging, we'd have something like this:
+```shell
+./ecstool all-rts-certs.certstore list
+---------------------------------------------------------------------------------
+Engage Certstore Tool version 1.191.9028 [RELEASE] for darwin_x64
+Copyright (c) 2019 Rally Tactical Systems, Inc.
+Build time: Nov 25 2020 @ 14:54:18
+---------------------------------------------------------------------------------
+id................: {415ffe01-efe5-4592-b984-c839b8fb074e}
+fileName..........: all-rts-certs.certstore
+version...........: 1
+3 CERTIFICATES
+	rtsCA  (CERTIFICATE ONLY) [-cadefault]
+	rtsFactoryDefaultRpSrv  (CERTIFICATE  + PRIVATE KEY) [-rpdefault]
+	rtsFactoryDefaultEngage  (CERTIFICATE  + PRIVATE KEY) [-enginedefault]
+```
+
+We can use this certificate store for Engage Engines as well as Rallypoints because, in this case, our store contains all the certificates we have for our organization.
+
+- Notice how `rtsCA` is tagged as `-cadefault`, telling Engage and Rallypoints that `rtsCA` is the default CA certificate to use.
+- `rtsFactoryDefaultRpSrv` is tagged as `-rpdefault` which tells Rallypoints using the certificate store that `rtsFactoryDefaultRpSrv` is the default certificate to use.
+- Finally, `rtsFactoryDefaultEngage` is tagged as `-enginedefault` which tells Engage Engines to use `rtsFactoryDefaultEngage` as the default certificate.
+
+>This capability is purposefully simple in nature and designed for those situations where using defaults is sufficient for normal operation.  For more sophisticated environments such as using multiple and/or different certificates, CAs, and so forth; defaulting security is not sufficient and you will need to specificy security-related information.
+
 #### Certificate Store Loading & Distribution
 Depending on the use-case of the application using the Engage Engine, implementors can choose to implement importing of certificates from within the application.  Or, they may choose to use the [ecstool](Using-ecstool) command-line utility which uses the Engage Engine to manage certificate store files.  Those files may then, in turn, be distributed to end-user devices, servers, and the like using the customer's preferred distribution mechanism such as an MDM, ActiveDirectory, LDAP, dedicated servers, clouds, file copying, shared drive access, etc.  Even public means of distribution - such as email, social media, and public drives - may be used because, ultimately the certificate store has self-contained security accessible only to Engage Engines and then only those Engines where the above-mentioned constraints are satisfied.
 
