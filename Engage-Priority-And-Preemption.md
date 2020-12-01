@@ -45,3 +45,8 @@ As with priority, setting the flags is done in the calls to `engageBeginGroupTx(
 >It's very important to understand that the `ENGAGE_TXFLAG_EMERGENCY` does NOT change the transmission priority.  If you need to set the emergency bit flag and ensure that the transmission is prioritized, you must set the transmission priority as described above.
 
 On the receiving side, the value of the stream's flags is passed up in the JSON for the `GROUP_RX_SPEAKERS_CHANGED` event as "``rxFlags``".
+
+## Header Extensions Required!!
+Something very important to this discussion is that the priority and flags for a packet stream is encoded into the stream as RTP header extensions.  If you have not enabled header extensions for the group, pretty much of this is going to work.
+
+Except ... we, at least, wanted to provide for some kind of priority management and to deal with glaring even on basic RTP streams - i.e. those without header extensions.  In the absence of header extensions, the logic described above where priority is calculated is still supported.  So, even though you may have just a simple RTP stream, you'll still get some basic contention management.
