@@ -20,7 +20,7 @@ When initiating the transmission - and all throughout the transmission process -
 3. Is someone else already transmitting at a higher priority?
 4. Has someone else started transmitting while we're already transmitting?
 
-Let's go through these, using three users ```A``` and ```B```.
+Let's go through these, using two users ```A``` and ```B```.
 
 First, what if the group is configured for half-duplex?  If ```A``` initiates transmission at priority `0`, and nobody else is already transmitting, he will be allowed to transmit.  That's pretty straightforward.
 
