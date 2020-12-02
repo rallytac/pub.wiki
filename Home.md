@@ -5,7 +5,7 @@ Welcome to the Rallytac Wiki.  The articles here are hopefully a source of infor
 Here's a quick overview about what's here:
 
 ## Components and Features
-- [Fun With Rallypoints](Engage-Rallypoints.md)
+- [Fun With Rallypoints](Engage-Rallypoints)
 - [Timelines](Engage-Timelines.md)
 - [Engage Advertising & Discovery](Engage-Advertising-And-Discovery.md)
 - [Patching & Bridging](Engage-Bridging-Service.md)
