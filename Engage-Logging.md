@@ -1,8 +1,8 @@
 # Engage Logging
-Engage's logging subsystem is a high-performance component that allows developers and administrators alike to review activity of an Engage-based process for administratives and troubleshotting purposes.
+Engage's logging subsystem is a high-performance component that allows developers and administrators alike to review activity of an Engage-based process for administratives and troubleshooting purposes.
 
 ## Output Targets
-The logger has two primary output targets: the operating system's standard console as well as [Syslog](https://en.wikipedia.org/wiki/Syslog) or Syslog-like logging subsystem offered by the OS.  
+The logger has two primary output targets: the operating system's standard console as well as [Syslog](https://en.wikipedia.org/wiki/Syslog) or the Syslog-like logging subsystem offered by the OS.  
 
 ### Linux
 On most Linux systems, Syslog output (and very often console output too) ends up in `/var/log` or some other place where logging is configured for.
@@ -34,7 +34,7 @@ In normal production circumstances you should have your logging level set to `2`
 
 If you're troubleshooting issues, setting the level to `3` gives you more information with minimal impact to the normal operation of the software.
 
-If you need to really get into the weeds on a problem, set your level to `4` but be aware that this produces and enormous amount of logging that will likely impact performance.
+If you need to really get into the weeds on a problem, set your level to `4` but be aware that this produces an enormous amount of logging that will likely impact performance.
 
 ## Message Tags
 Log messages are *tagged* with a short string usually indicating where the message was being generated.  Most often these tags denote a software component inside the Engage software such as `InboundProcessor` (the thing that handles inbound network traffic), `Group` (an instance of an Engage group), `Engine` (the core Engine), and so on.  There are hundreds of these components and really only useful to C++ developers working on the software.
@@ -59,7 +59,7 @@ For example: Here's a log line indicating an error (`E`) reported by the `Leaf` 
 2020:12:06 11:50:01.970 [0x70beb024f0-                ] E/Leaf: {0x70d06f7a00} connect() failed for myrp.rallytac.com:7443
 ```
 
-This log line (2 milliseconds later) is informational (`I`) from `Leaf` indicating that it will wait for 1369 milliseconds before it retries that connection.
+This log line (2 milliseconds later) is debug in nature (`D`) from `Leaf` indicating that it will wait for 1369 milliseconds before it retries that connection.
 ```shell
 2020:12:06 11:50:01.972 [0x70beb024f0-                ] D/Leaf: {0x70d06f7a00} pause for 1369 before next connection attempt
 ```
