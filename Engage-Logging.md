@@ -113,8 +113,8 @@ In this particular output from Android, each line has some info provided by Andr
 
 ```shell
 12-06 11:18:31.916  3879 29983 E Group   : 2020:12:06 11:18:31.916 [0x70ba6d04f0-                ] E/Group: {0x70c1a79e00} not RTP
------------------------------------------- ---------------------------------------------------------------------------------------
-            Android Piece                                                  Engage Pience
+----------------------------------------   ---------------------------------------------------------------------------------------
+            Android Piece                                                  Engage Piece
 ```
 
 You'll notice that the process ID of `3879` is the third column of information of the Android piece.  What's useful is that `3879` is surrounded by spaces so we can use that to filter our output.  Ideally we'd do with with some sort of `AND` operator in our regular expression but, at least in the case of most grep implementations, there is no `AND` operator.
