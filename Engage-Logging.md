@@ -64,7 +64,7 @@ This log line (2 milliseconds later) is informational (`I`) from `Leaf` indicati
 2020:12:06 11:50:01.972 [0x70beb024f0-                ] D/Leaf: {0x70d06f7a00} pause for 1369 before next connection attempt
 ```
 
-## Preocessing & Analysis
+## Processing & Analysis
 With this knowledge in hand, you can now perform processing of log output such as forwarding certain levels or tagged components on to centralized logging systems.  This is usually done with an *agent* of some sort provided by these logging systems.
 
 Also, using tools such as [grep](https://en.wikipedia.org/wiki/Grep) you can analyze output from logs and realtime streams with some pretty straightforward regular expressions.  For example: let's say we have a log file with thousands of lines.  
@@ -75,18 +75,18 @@ If we only want to see fatals (type `F`), our grep command-line would like somet
 $ grep -E "\] [F]/" the_big_log_file.log
 ```
 
-Here we're telling grep to only show us lines that contain `"] F/"` (quotes NOT included of course).  Note the `\` before the `]`.  This is important because `]` means something special to grep.  But preceding it with `\` we're telling grep to treat `]` as something to be searched for and not part of the regular expression syntax.
+Here we're telling grep to only show us lines that contain `"] F/"` (quotes NOT included of course).  Note the `\` before the `]`.  This is important because `]` means something special to grep.  By preceding it with `\` we're telling grep to treat `]` as something to be searched for and not part of the regular expression syntax.
 
 But, maybe we want to see errors as well.  So, just add `E` to the list of items we give to grep.
 ```shell
 $ grep -E "\] [F,E]/" the_big_log_file.log
 ```
 
-How about ANY log line output by Engage (assuming the log contains logging from other applications too).  There's a good bet that no (or few) other apps will output logging in a similar format (at least with the pattern of `] <something>/"):
+How about ANY log line output by Engage (assuming the log contains logging from other applications too).  There's a good bet that no (or few) other apps will output logging in a similar format (at least with the pattern of `] <something>/`):
 
 So, let's include `F`, `E`, `W`, `I`, and `D` indicators as follows:
 
 ```shell
 $ grep -E "\] [F,E,W,I,D]/" the_big_log_file.log
 ```
->Don't forget `-E` on the grp command-line.  This tells grep that the search argument is a regular expression.
+>Don't forget `-E` on the grep command-line.  This tells grep that the search argument is a regular expression.
