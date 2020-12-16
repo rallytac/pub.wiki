@@ -191,3 +191,6 @@ If you need to place events into long-term storage - such as a centralized archi
 * **Directory scanning**: This is pretty straightforward.  Simply perform recursive scans from the root of the timeline storage directory, and adding them to the central system.  You will of course need to track which files had already been processed, which ones are still in progress, and so on.
 
 * **Via the database**: Open a SQLite connection to the database (assuming it has been configured to be stored on disk and not in memory).  Run your queries using the "*archived*" and "*in_progress*" booleans to track which which events need your attention.  Once you've archived the event, update the database to set the "*archived*" field.
+
+#### `earwax` and `earbud`
+Just for kicks, we built a (mostly) functional web-based REST service to archive recordings on a cloud or enterprise web server, along with a local agent to upload recordings.  We called these two `earwax` an `earbud` respectively/  And you're welcome to use that source code for your own purposes.  Check out [earwax](https://github.com/rallytac/pub/tree/main/samples/earwax) in the samples directory of the public repository.
