@@ -44,10 +44,11 @@ Log messages are *tagged* with a short string usually indicating where the messa
 Each log line is formatted as follows:
 
 ``
-date time [object] indicator/tag: message
+date time [pid/object] indicator/tag: message
 ``
 * `date` : Date in `YYYY:MM:DD` format in Universal Coordinated Time (UTC).
 * `time` : Time in `hh:mm:ss:lll` format (UTC) where `lll` is milliseconds.
+* `pid` : Operating system process identifier (version 1.193 onward).
 * `object` : Internal object memory pointer.
 * `indicator` : Indicator of the logging level as described above.
 * `tag`: The message tag as described above.
