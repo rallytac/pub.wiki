@@ -40,6 +40,7 @@ If you're familiar with `EBS` you're well on the path to understanding how `EAR`
 - [Licensing & the Device Identifier](#licensing--the-device-identifier)
 - [Recording](#recording)
 - [Monitoring](#monitoring-1)
+- [Distributed Recording & Archival](#distributed-recording--archival)
 
 # Prerequisites
 ## Operating System
@@ -271,7 +272,7 @@ Here's an example:
       "timelines":{
          "enabled":true,
          "maxStorageQuotaMb":20000,
-         "maxEventAgeSecs":600,
+         "maxEventAgeSecs":604800,
          "maxEvents":1000000,
          "groomingIntervalSecs":3600,
          "autosaveIntervalSecs":1800,
@@ -347,7 +348,7 @@ Contains the baseline policy to be provided to the Engage Engine underneath EAR.
 ### enginePolicy.timelines
 * ``enabled`` needs to be `true` so that timelines (recording) will actually function.
 * ``maxStorageQuotaMb`` is the maximum storage size (in megabytes) to be used for recordings.  `20000` is the default - around 20GB.
-* ``maxEventAgeSecs`` is the longest duration of a single recording.
+* ``maxEventAgeSecs`` is the maximum time (seconds) that the recording can be stored before being groomed.
 * ``maxEvents`` is the maximum number of events to store.
 * ``groomingIntervalSecs`` is the interval (seconds) at which EAR will check the age of recordings in order to get rid of those that are no longer to be stored.
 * ``autosaveIntervalSecs`` is the interval (seconds) at which EAR will flush in-progress recordings to disk for safekeeping.
@@ -464,3 +465,34 @@ Earlier on we discussed the status report produced by EAR which gives you a way 
 
 There's a number of ways to monitor this kind of JSON output, and we'll continue to provide tools to help you along the way.  Right now, there's a cool little Python script called ``earm`` (for Engage Activity Recorder Monitor) that you can grab from the [Rally Github public repository](https://github.com/rallytac/pub/tree/master/misc/earm).
 
+# Distributed Recording & Archival
+Great!  You've deployed EAR and you'r recording away.  Maybe you've even stood up a whole bunch of EARs to record group communications all over the show.  What do you do with those recordings?  You'd want to search them, see them, and listen to them - no?
+
+This is where archival comes into play.  And we here at Rally Tatical Systems don't (yet?) offer and archiver.  In fact, the reason we don't is that archivers are pretty serious beasts (what with the complexities of storage management, security policies, regulatory stuff, general privacy, and a whole lot more).  There are plenty of companies out there that already offer archivers.  So let's assume you'll be using a commercial archiver (for now).
+
+So, anyway, you've got recordings happening and now you need to send them somewhere.  Engage's audio recordings are very specifically uncompressed (linear, 16-bit, signed PCM), unencrypted, standard [Microsoft WAV](https://en.wikipedia.org/wiki/WAV) format files.  This is primarily to make local replay something easy to do for the local application using the Engage Engine.  As we know course, EAR uses Engage to do the heavy-lifting so, obviously, audio recordings are stored the same way.  Hence, if the archiver can handle an uncompressed WAV file, it should be able to archive the recording files.
+
+To get at these recordings, you'll most likely want to have an agent of some sort provided by the vendor of the archiver that will check the timeline database periodically for unarchived and take care of them.  For more info, check out [Engage Timelines](Engage-Timelines) for timeline archiving and the structure of the database.  
+
+For an example of a simple Python agent and REST-based archiver we threw together, check out [earwax](https://github.com/rallytac/pub/blob/main/samples/earwax/README.md).
+
+That's pretty much it for what the agent needs to do.  Engage will periodically age away recordings so you won't end up with zillions of recordings clogging your local storage.  You need to ensure, if course, that your agent will send recordings off for archival before Engage whacks them.
+
+Remember this part of the configuration?
+```javascript
+"timelines":{
+   "enabled":true,
+   "maxStorageQuotaMb":20000,
+   "maxEventAgeSecs":604800,
+   "maxEvents":1000000,
+   "groomingIntervalSecs":3600,
+   "autosaveIntervalSecs":1800,
+   "disableSigningAndVerification":false
+}
+```
+
+Here we have `maxEventAgeSecs` of `604800` seconds - 1 week.  This means that Engage will keep recordings up to a maximum of 1 week.  But that is a **maximum** only because Engage could remove an older recording in favor of storing new data when running out of storage quota.  So we need to make sure that our agent runs often enough not to miss recordings that have been removed due to age.  
+
+Other than this consideration, you're off the the races.
+
+Have fun!
