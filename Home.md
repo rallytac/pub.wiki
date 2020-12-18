@@ -9,6 +9,7 @@ Here's a quick overview about what's here:
 - [Timelines](Engage-Timelines)
 - [Engage Advertising & Discovery](Engage-Advertising-And-Discovery)
 - [Patching & Bridging](Engage-Bridging-Service)
+- [Dedicated Recording](Engage-Activity-Recorder-Service)
 
 ## Security
 - [Hairy Scary Security Stuff](Engage-Security)

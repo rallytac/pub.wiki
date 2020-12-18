@@ -1,8 +1,7 @@
-# UNDER CONSTRUCTION
-
 # Overview
 Timelines are Engage's method for tracking events that occur so they can be used for reporting, analysis, evidenciary purposes, and so on.  Timelines are also very often used for quick-and-easy "lookbacks" to hear or see what happened on a group - for example, to play back audio that was recently received.
 
+>To see how timelines are used in dedicated recorders, check out the [Engage Activity Recorder Service](Engage-Activity-Recorder-Service).
 
 ## Timelines, Events, and Database
 Each group has its own timeline and has the same identifier as the group.  Within that timeline, events are tracked - each with a unique identifier.  All of this information is kept inside an embedded SQLite database maintained by Engage.  

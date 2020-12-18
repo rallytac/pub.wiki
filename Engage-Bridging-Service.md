@@ -1,13 +1,15 @@
-Engage's groups are channels of communications between teams of users carrying out specific job functions.  Most of the time these folks' communications stay within the groupo they're in.  However, there are times when its necessary to combine groups so that those user can communicate with each other.  For this, we use the Engage Bridging Service, or **EBS** for short.
+# Bridging & Patching With Engage
+Engage's groups are channels of communications between teams of users carrying out specific job functions.  Most of the time these folks' communications stay within the group they're in.  However, there are times when its necessary to combine groups so that those users can communicate with each other.  For this, we use the Engage Bridging Service, or **EBS** for short.
 
 >This process of "*bridging*" is sometimes also called "*patching*" or "*cross-banding*".  They all basically mean the same thing.
 
-EBS is a so-called "*headless*" application that runs on a variety of platforms and has a number of similarities to [Rallypoints](Engage-Rallypoints.md).  So if you're already familiar with Rallypoints you're well on your way to understanding and using EBS.
+EBS is a "*headless*" application that runs on a variety of platforms and has a number of similarities to [Rallypoints](Engage-Rallypoints.md).  So if you're already familiar with Rallypoints you're well on your way to understanding and using EBS.
 
 The major difference between EBS and Rallypoints, though, is that while Rallypoints are fundamentally designed to route packets between *users*, EBS' function is to route traffic between Engage *groups* (channels).  Now, because we're talking about interfacing with Engage groups, EBS actually uses the Engage Engine as the means to do this bridging.
 
 >Technically, EBS is really just a headless Engage-powered application that instructs it's underlying Engage Engine to perform the bridging operations needed.
 
+- [Bridging & Patching With Engage](#bridging--patching-with-engage)
 - [Prerequisites](#prerequisites)
   - [Operating System](#operating-system)
   - [IP Ports](#ip-ports)
@@ -67,7 +69,7 @@ If you need to conduct a more sophisticated installation procedure, need to run 
 
 Let's get going by assuming we're not yet configuring (or perhaps never configuring) to run as a background service.
 
-* Place the ``engagebridged`` executable along with the Engage Engine library anywhere you'd like.  This can be in a custom directory or in a standard executable location such as */usr/sbin*.  As long as the code can be executed from that location, and the Engage Engine library is in the search path, you're good to go.
+* Place the ``engagebridged`` executable anywhere you'd like.  This can be in a custom directory or in a standard executable location such as */usr/sbin*.  As long as the code can be executed from that location, you're good to go.
 * Place the security-related certificate and key files in a location where EBS can read them.  These include the file containing EBS' certificate, and the file containing that certificate's private key.  (Be sure that this location is strictly only accessible to EBS and any other authorized applications and/or users.)
 * Finally, place your configuration file in a location where EBS can read it.  By default, EBS looks for ``/etc/engagebridged/engagebridged_conf.json`` for its configuration.  
 
@@ -529,7 +531,7 @@ Notice that we've not included information such as audio CODEC or even group typ
 What's also very important to understand is that the bridging configuration provided to EBS is the **entire** bridging configuration for the EBS instance.  In other words, EBS always wants to "see" what the entire bridging setup looks like, not just changes to a previous configuration.  While this imposes quite a bit of work on EBS' side to internally determine changes to what's currently active, it means that systems (such as configuration managers and apps) need not concern themselves with the complexities of change management for bridging.
 
 ## More Complex Configurations
-EBS is pretty smart when it sets up bridges to make sure that traffiuc flows properly to the groups its needed.  Let's say we do something like this where we add ``Bridge C`` that bridges ``Group 2`` and ``Group 3``.
+EBS is pretty smart when it sets up bridges to make sure that traffic flows properly to the groups its needed.  Let's say we do something like this where we add ``Bridge C`` that bridges ``Group 2`` and ``Group 3``.
 
 ```
 Group 1 ----------------------
