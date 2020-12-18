@@ -11,7 +11,7 @@ Well, there's an answer for this.  Something that is always listening, and is de
 
 EAR is a *headless* software application that, as expected, runs on a variety of hardware and operating systems platforms - not unlike [Rallypoints](Engage-Rallypoints) or [EngageBridge](Engage-Bridging-Service) (`EBS`).  Its configured in very much the same way as Rallypoints and Bridges, and can be monitored in much the same way.
 
-If you're familiar with `EBS` you're well on the path to understanding how `EAR` works.  In fact, `EAR` is configured in almost exactly the same way as `EBS` but, instead of being configured for groups and the bridges those groups belong to as `EBS` does, `EAR` just deals with the groups - i.e. no bridging here.  Also, just like with `EBS`, because we're talking about interfacing with Engage groups, `EAR` actually uses the Engage Engine the means to do its recording work. 
+If you're familiar with `EBS` you're well on the path to understanding how `EAR` works.  In fact, `EAR` is configured in almost exactly the same way as `EBS` but, instead of being configured for groups and the bridges those groups belong to as `EBS` does, `EAR` just deals with the groups - i.e. no bridging here.  Also, just like with `EBS`, because we're talking about interfacing with Engage groups, `EAR` actually uses the Engage Engine as the means to do its recording work. 
 >Actually, all that `EAR` really is, is a pretty "thin" wrapper application on top of an Engage Engine which has had its timeline operations configured in such a way that recordings are stored for longer periods of time, has a database accessible to external applications (more on this soon), and does not interface with the computer's audio devices.
 
 - [Recording Activity Using Engage](#recording-activity-using-engage)
@@ -455,7 +455,7 @@ Pretty straight forward, no!?  All that EAR needs is the most basic information 
 
 >Notice how, even though the groups are on multicast, that we have no `tx` element for the groups.  EAR only listens (`rx`) and does not transmit.  Hence, `tx` information is not required.
 
-Notice that we've also not included audio CODEC.  That's because the Engage Engine inside EAR can automatically figure out what the CODEC is for each and every packet it receives.
+Notice that we've also not included audio CODEC information.  That's because the Engage Engine inside EAR can automatically figure out what the CODEC is for each and every packet it receives.
 
 What's also very important to understand is that the configuration provided to EAR is the **entire** configuration for the EAR instance.  In other words, EAR always wants to "see" what the entire setup looks like, not just changes to a previous configuration.  While this imposes quite a bit of work on EAR's side to internally determine changes to what's currently active, it means that systems (such as configuration managers and apps) need not concern themselves with the complexities of change management for recording.
 
