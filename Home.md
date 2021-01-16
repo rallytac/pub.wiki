@@ -32,6 +32,7 @@ Here's a quick overview about what's here:
 - [Using scripting to test your Engage setup](Automated-Testing-With-Engage-Scripting)
 - [Who's Your ADAD](Writing-an-Application-Defined-Audio-Device-(ADAD)-for-Engage)
 - [Logging](Engage-Logging)
+- [Android Device Information Utility](RTS-DeviceInfo)
 
 ## Briefs & Case Studies
 - [Load testing in Amazon Web Services](CS-AWS-Load-Testing)
