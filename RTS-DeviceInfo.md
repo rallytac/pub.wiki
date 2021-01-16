@@ -11,10 +11,10 @@ You can download the Android APK from Bintray at:
 [https://bintray.com/rallytac/bin/download_file?file_path=rts-android-deviceinfo-0004.apk](https://bintray.com/rallytac/bin/download_file?file_path=rts-android-deviceinfo-0004.apk)
 
 ### Here's what the key UI elements do
-![image](res/deviceinfo/deviceinfo-blank.png)
+<img src="res/deviceinfo/deviceinfo-blank.png" width="300">
 
 ### A summary view
-![image](res/deviceinfo/deviceinfo-summary.png)
+<img src="res/deviceinfo/deviceinfo-summary.png" width="300">
 
 ### A detailed view
-![image](res/deviceinfo/deviceinfo-detailed.png)
+<img src="res/deviceinfo/deviceinfo-detailed.png" width="300">
