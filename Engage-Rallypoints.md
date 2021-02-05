@@ -965,8 +965,8 @@ Here's a script we developed for a Rallypoint mesh residing in Amazon Web Servic
 #        {
 #          "address": "172.31.11.22:7443",      <--- Address of a peer
 #          "id": "i-0aaa5cefaa5cbd870",         <--- ID of a peer
-#          "state": 2,                          <--- Connection state of the peer (inbound/outbound/connected/disconnmected/pending/etc)
-#          "type": 1                            <--- Connection type of the peer (static/dynamic))
+#          "state": 2,                          <--- Connection state of the peer (0=NotLinked, 1=InProgress, 2=LinkedOutbound, 3=LinkedInbound)
+#          "type": 1                            <--- Connection type of the peer (1=Core, 2=Leaf)
 #        }
 #      ]
 #    }
