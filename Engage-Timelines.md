@@ -26,7 +26,8 @@ All Timeline events are stored in a single table.
 |alias|CHAR(16)|Alias/uit ID of the Engage entity that generatred the event|A Engage alias string if not empty|
 |rxtx_flags|INT|Bit flags associated with RX/TX of the event|For example:<br>0x0001 = emergency<br>0x0004 = generating entity is an automated system|
 |metadata|TEXT|Textual metadata associated with the event|Metadata is free-format and event specific.  However, as an example, an audio event would embed JSON into the RIFF container to describe the audio more clearly.  This metadata is retained in the database record as well.|
-|archived|BOOL|Indicator of whether the event has been archived for long-term storage||
+|archived|BOOL|Indicator of whether the event has been archived for long-term storage.||
+|tx_id|INT|An unsigned 32-bit number used to identify the transmission.|This value may be NULL or 0.  Use and interpretation of this field is implementation-specific according to the developer of that application.|
 
 #### Indexes
 
@@ -45,6 +46,7 @@ Indexes on the event table are as follows:
 |alias||
 |group_id, type, ts_started||
 |archived||
+|tx_id||
 
 ### Querying
 Querying a timeline for events is accomplished by calling the **engageQueryTimeline()** API, passing the ID of the group who's timeline you're interested in along with parameters that form the criteria for processing against the database.  
@@ -62,6 +64,7 @@ For example, a JSON parameter structure like this:
     "onlyCommitted": true,           // We only want completed events, not events that are still in progress
     "onlyAlias": "",                 // Limit to events from a particular alias/unit ID
     "onlyNodeId": ""                 // Limit to events from a particular Engage node
+    "onlyTxId": 0,                  // Limit to events for a specific transmission ID
 }
 ```
 
@@ -89,7 +92,8 @@ Results in output that looks like this:
          "inProgress": false,
          "started": 1573338467,
          "type": 1,
-         "uri": "file://.//timelines/6187885c-80aa-45f3-986d-0661146ae168/{d88e7262-f04d-a69d-cd85-16795469ffba}.wav"
+         "uri": "file://.//timelines/6187885c-80aa-45f3-986d-0661146ae168/{d88e7262-f04d-a69d-cd85-16795469ffba}.wav",
+         "txId": 12345
       },
       {
          "audio": {
@@ -103,7 +107,8 @@ Results in output that looks like this:
          "inProgress": false,
          "started": 1573338467,
          "type": 1,
-         "uri": "file://.//timelines/6187885c-80aa-45f3-986d-0661146ae168/{fed0c559-eae2-4cee-57d0-3be0abcdb5c6}.wav"
+         "uri": "file://.//timelines/6187885c-80aa-45f3-986d-0661146ae168/{fed0c559-eae2-4cee-57d0-3be0abcdb5c6}.wav",
+         "txId": 23456
       },
       {
          "audio": {
@@ -117,7 +122,8 @@ Results in output that looks like this:
          "inProgress": false,
          "started": 1573338467,
          "type": 1,
-         "uri": "file://.//timelines/6187885c-80aa-45f3-986d-0661146ae168/{7947d42a-302a-ed96-4125-8fbed91ac6a4}.wav"
+         "uri": "file://.//timelines/6187885c-80aa-45f3-986d-0661146ae168/{7947d42a-302a-ed96-4125-8fbed91ac6a4}.wav",
+         "txId": 34567
       }
    ]
 }
