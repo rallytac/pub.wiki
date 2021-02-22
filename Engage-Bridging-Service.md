@@ -454,10 +454,11 @@ Here's what our bridge configuration looks like (and we're keeping it simple for
    "groups": 
    [
       // A group definition.  Notice we only need the most basic information for the group
-      // configuration - being ID, crypto password, and networking information.
+      // configuration - being ID, type (3 is the only type support right now), crypto password, and networking information.
       {
          "id": "{ac197b82-0f45-86e8-bf53-02ceea2e977c}",
          "name": "Group 1",
+         "type": 3,
          "cryptoPassword": "DA8E1B5DFE107CC8544984D780B320355CA62D583D62A8AB9E0D9E02BB74C0B2",
          "rx": 
          {
@@ -475,6 +476,7 @@ Here's what our bridge configuration looks like (and we're keeping it simple for
       {
          "id": "{f38a3c6f-201c-648e-4dbe-1e8565afe0c5}",
          "name": "Group 2",
+         "type": 3,
          "cryptoPassword": "AADDA91BC10F5F304B2631233F99245C742B2F04396D1D4F68B507AC0A215724",
          "rx": 
          {
@@ -492,6 +494,7 @@ Here's what our bridge configuration looks like (and we're keeping it simple for
       {
          "id": "{d54e51d0-1cc1-e130-f955-35b8f763cf9b}",
          "name": "Group 3",
+         "type": 3,
          "cryptoPassword": "ABF706C812EED032F47E56E55DCB0A5BDC7E8CC3A984CCA7E8708D3E6915C76F",
          "rx": 
          {
@@ -505,20 +508,21 @@ Here's what our bridge configuration looks like (and we're keeping it simple for
          }
       },
 
-      // And our last one
+      // And our last one, which, by the way, is going via a Rallypoint
+      // rather than being directly connected to the network
       {
          "id": "{eef5ae84-bc51-941b-43e8-fde506415ef3}",
          "name": "Group 4",
+         "type": 3,
          "cryptoPassword": "62022266D3E22F85B7E23E66EA6C639C0FBD96C37FEF40DD51A06E2119882F44",
-         "rx": 
-         {
-            "address": "239.43.29.33",
-            "port": 13340
-         }
-         "tx": {
-            "address": "239.43.29.33",
-            "port": 13340
-         }
+         "rallypoints": [
+            {
+               "host": {
+                  "address": "myrp.testdomain.com",
+                  "port": 7443
+               }
+            }
+         ]
       }
    ]
 }
@@ -526,7 +530,11 @@ Here's what our bridge configuration looks like (and we're keeping it simple for
 
 Pretty straight forward, no!?  All that EBS needs is the most basic information about a group and it'll be in a position to bridge it with other groups.
 
-Notice that we've not included information such as audio CODEC or even group type.  That's because EBS does not process audio or any other type of traffic **content** - it processes packets!  In fact, EBS uses an Engage feature known as "**raw groups**" where the content of the packets on a group is *not* processed by the Engine.  Rather, on a raw group, packets are simply passed along with only rules governing encryption and transport for the group being taken into account.  This design makes for an extremely fast bridging service with almost zero overhead that scales extremely well even on very low-end hardware.
+Notice that we've not included information such as audio CODEC.  That's because EBS does not process audio or any other type of traffic **content** - it processes packets!  In fact, EBS uses an Engage feature known as "**raw groups**" where the content of the packets on a group is *not* processed by the Engine.  Rather, on a raw group, packets are simply passed along with only rules governing encryption and transport for the group being taken into account.  This design makes for an extremely fast bridging service with almost zero overhead that scales extremely well even on very low-end hardware.
+
+>That said, it is important that you include the ``type`` field in your JSON configuration and set it to a value of ``3`` (which means a "raw" group).  Even though EBS only processes raw groups, the way in which those are loaded from JSON require the ``type`` field to be present.
+
+>Also notice that a group's configuration can indicate that it is to be connected via a Rallypoint connection - as shown for "Group 4" in the example.  That way you can use EBS to bridge not just being groups, but also between ***transports***.
 
 What's also very important to understand is that the bridging configuration provided to EBS is the **entire** bridging configuration for the EBS instance.  In other words, EBS always wants to "see" what the entire bridging setup looks like, not just changes to a previous configuration.  While this imposes quite a bit of work on EBS' side to internally determine changes to what's currently active, it means that systems (such as configuration managers and apps) need not concern themselves with the complexities of change management for bridging.
 
