@@ -205,4 +205,4 @@ If you're inclined toward the deeper, technical side of things, you might find t
 
 Here's an example of the guts of a RIFF file.  In the breakdown below, standard RIFF chunk names are in bold black while chunk names created by Engage are in bold red. Engage chunk content is in plain red.
 
-<img src="res/timelines/engage-audio-riff-content.png" width="400">
+<img src="res/timelines/engage-audio-riff-content.png" width="600">
