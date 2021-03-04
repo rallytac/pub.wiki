@@ -454,7 +454,12 @@ Here's what our bridge configuration looks like (and we're keeping it simple for
    "groups": 
    [
       // A group definition.  Notice we only need the most basic information for the group
-      // configuration - being ID, type (3 is the only type support right now), crypto password, and networking information.
+      // configuration - being ID, type (3 is the only type support right now), crypto password, and 
+      // networking information.  Also, see how we have txOptions defined for Group 1.  This tell EBS 
+      // to set an IP Time To Live value of 42 on the packets it transmits for Group 1.  Also, it tell 
+      // EBS to assign a transmission priority of 4 ("voice") to those transmitted packets.
+      //
+      // txOptions will override the defaults that EBS uses - which is a priority of 4 and a TTL of 1.
       {
          "id": "{ac197b82-0f45-86e8-bf53-02ceea2e977c}",
          "name": "Group 1",
@@ -469,7 +474,11 @@ Here's what our bridge configuration looks like (and we're keeping it simple for
          {
             "address": "239.148.27.191",
             "port": 13334
-         }
+         },
+         "txOptions":{
+            "priority":4,
+            "ttl":42
+         } 
       },
 
       // Another group defintion
