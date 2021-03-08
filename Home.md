@@ -30,6 +30,7 @@ Here's a quick overview about what's here:
 - [Human Biometrics Data Structures](Engage-Human-Biometrics)
 - [Building an Engage app using Qt](Engage-And-Qt)
 - [Using scripting to test your Engage setup](Automated-Testing-With-Engage-Scripting)
+- [Scripting Engage-Cmd with Lua](Engage-Cmd-Scripting-With-Lua)
 - [Who's Your ADAD](Writing-an-Application-Defined-Audio-Device-(ADAD)-for-Engage)
 - [Logging](Engage-Logging)
 - [Android Device Information Utility](RTS-DeviceInfo)
