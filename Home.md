@@ -34,6 +34,7 @@ Here's a quick overview about what's here:
 - [Who's Your ADAD](Writing-an-Application-Defined-Audio-Device-(ADAD)-for-Engage)
 - [Logging](Engage-Logging)
 - [Android Device Information Utility](RTS-DeviceInfo)
+- [Transmitting Audio Files With Engage-Cmd](Engage-Cmd-Transmit-Audio-File)
 
 ## Briefs & Case Studies
 - [Load testing in Amazon Web Services](CS-AWS-Load-Testing)
