@@ -119,4 +119,5 @@ These functions operate on the Engage groups specified in the `-mission
 |Function|Description|Return Type:\<value\>|Comments|
 |-|-|-|-|
 |ecSleep(ms)|Pause operation for `ms` milliseconds|||
+|ecSetExitCode(exitCode)|Sets the process exit code||Sets the integer value for engage-cmd to return to the calling process upon completion|
 |ecSetTxUri(repeatCount, uri)|Sets the name of the file to TX and the number of times to repeat||`repeatCount` of `0` transmits the file once, a value of `-1` will repeat indefinitely; `uri` must be the path name to a locally accessible raw audio file containing only linear PCM, signed 16-bit samples, with a sampling rate and number of channels matching the Engine's currently configured internal audio processing settings|
