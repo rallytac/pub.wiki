@@ -21,17 +21,21 @@ That'll get you to engage-cmd's prompt where you'd normally enter your commands.
 
 But, before we do that, we have to deal with the *format* of the audio file.
 
-### Audio File Content
-As described above, the Engage Engine will read the file as if it was reading audio directly from the microphone.  So, our file is going to have to match that format.  
+### Audio File Format & Content
+As described above, the Engage Engine will read the file as if it was reading audio directly from the microphone.  So, ideally, our file should match that format.
 
 First off, Engage needs the individual audio samples to be encoded as signed, 16-bit linear PCM in little-endian format.  Then, those samples need to be sampled at a rate that Engage will support.  That rate can either be 16Khz or 8Khz and is established in the Engine's policy configuration.  Also, the number of channels (1 or 2) is important as the Engine could be configured for either 1 channel (mono) or 2 channels (stereo).  [The Engine's default format is 16Khz, stereo (2 channels).]
 
->So, bottom-line, the audio file must be signed, 16-bit linear PCM little-endian at a sampling rate of either 16Khz or 8Khz rate and mono or stereo.  **AND** the configuration in the Engine's policy needs to match those settings.
+Bottom-line, the audio file should ideally be signed, 16-bit linear PCM little-endian at a sampling rate of either 16Khz or 8Khz rate and mono or stereo.  **AND** the configuration in the Engine's policy needs to match those settings.
 
-### Audio File Format
-Engage can load a regular Microsoft .WAV file or a raw audio file.  (A raw file is simply the actual audio samples themselves while a .WAV file contains those samples as well as a header that describes the samples).
+Now, that's the *ideal* situation.  But, if you give Engage a file format that it can convert, then it will try its best to do so.  For example: if you Engine is configured for 16Khz, stereo, but your audio file is 8Khz mono; then Engage will upsample the 8khz to 16Khz and "inflate" mono to stereo.  Or maybe your file is 44.1Khz stereo and your Engine is configured for 8Khz mono.  There, too, Engage can do that conversion to downsample from 44.1Khz to 8Khz and "deflate" the stereo to mono.
 
-When loading a .WAV file Engage can check that the format of the .WAV matches the Engine's audio configuration.  But, when loading a raw file, Engage has no way to verify the format.  So, if you have a format mismatch with a raw file, the result will be awful audio.  Beware!
+But here's the catch ... Engage has to know what the file format is.  And the only way it can do that is to process a file that has a header in it describing the audio content.  For now, though, Engage only supports Microsoft .WAV files (they're pretty common of course so that shouldn't be a problem).  Therefore, if you give Engage a .WAV file that doesn't match the Engine internals, it'll probably be able to do the conversion automatically.
+
+#### Raw Files
+You can also pass a *raw* audio file to Engage - i.e. not a .WAV file.  A raw file is simply the actual audio samples themselves while a .WAV file contains those samples as well as a header that describes the samples.  When Engage encounters this kind of file, it cannot check the format and will therefore assume that the format matches the Engine's configuration.  If it doesn't your audio is going to sound pretty nasty!
+
+>NOTE: Engage is pretty convservative when it comes to CPU and memory utilization so, if you give it a .WAV file that needs conversion (resampling and/or channel conversion), you'll likely see a warning in the log that the Engine is incurring a performance hit.  (This kind of stuff is pretty CPU intensive.)  So, whenever possible, use a file format that exactly matches your Engine configuration.
 
 ### Actually Playing The File
 

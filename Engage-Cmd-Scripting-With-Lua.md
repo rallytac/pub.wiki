@@ -75,6 +75,33 @@ for x = 1, 250 do
 end
 ```
 
+## A Teeny-Weeny Load Generator v2
+Our load generator above is going to transmit whatever it captures from the device microphone.  Maybe we don't want that.  Maybe we want to transmit some cool 70's disco music or poetry reading by James Earl Jones (who could *POSSIBLY* say no to that!?).  So, let's use the `ecSetTxUri()` function to transmit from an audio file.
+
+```lua
+-- Up front, set the "transmit URI" for all audio groups to our awesome James Earl Jones poetry reading with
+-- a repeat count of 0
+ecSetTxUri(0, '/mysounds/jej-poetry-slam.wav')
+
+ecCreateGroup(-1)
+ecJoinGroup(-1)
+ecWaitForGroupReady(-1)
+
+-- We'll transmit on group 1 between 20 and 25 seconds at a time so we get to hear more of
+-- that terrific voice
+for x = 1, 250 do
+        ecBeginGroupTx(1)
+        ecWaitForGroupTxStarted(1)
+    
+        ecSleep(20000 + math.ceil(math.random() * 5000))
+    
+        ecEndGroupTx(1)
+        ecWaitForGroupTxEnded(1)
+    
+        ecSleep(2000)
+end
+```
+
 ---
 ## Logging
 Logging functions allow for the Lua script to log messages using the Engine's logging subsystem.  This means that any logging done with these functions will not only be synchronized with the rest of the logging system but also be directed to the same outputs as the rest of Engage's logging.  In addition, log lines are colorized on supported ANSI-compatible terminals as well as being able to be filtered based on logging levels, thread identifiers, component tags, and so on.
@@ -86,6 +113,16 @@ Logging functions allow for the Lua script to log messages using the Engine's lo
 |ecLogWarn(msg)|Log a warning message|||
 |ecLogInfo(msg)|Log an informational message|||
 |ecLogDebug(msg)|Log a debug message|||
+
+---
+## Engine Operations
+These functions operate on the Engage Engine
+|Function|Description|Return Type:\<value\>|Comments|
+|-|-|-|-|
+|ecStartEngine()|Starts the Engine||*beta*|
+|ecStopEngine()|Starts the Engine||*beta*|
+|ecRestartEngine()|Restarts the Engine||*beta*|
+|ecReinitEngine()|Reinitializes the Engine||*beta*|
 
 ---
 ## Group Operations
@@ -112,6 +149,12 @@ These functions operate on the Engage groups specified in the `-mission
 |ecLeaveGroup(index)|Leaves group for `index`||`-1` leaves all groups|
 |ecBeginGroupTx(index)|Begins TX on audio group for `index`||`-1` begins TX on all audio groups|
 |ecEndGroupTx(index)|End TX on audio group for `index`||`-1` end TX on all audio groups|
+|ecMuteGroupRx(index)|Mutes RX on audio group for `index`||`-1` mutes RX on all audio groups|
+|ecUnmuteGroupRx(index)|Unmutes RX on audio group for `index`||`-1` unmutes RX on all audio groups|
+|ecMuteGroupTx(index)|Mutes TX on audio group for `index`||`-1` mutes TX on all audio groups|
+|ecUnmuteGroupTx(index)|Unmutes TX on audio group for `index`||`-1` unmutes TX on all audio groups|
+|ecSetTxPriority(priority)|Sets the priority (`0` - `255`) to be used for audio TX||Applies to TX on all audio groups|
+|ecSetTxFlags(flags)|Sets the flags (16-bit value) to be used for audio TX||Applies to TX on all audio groups|
 
 
 ---
