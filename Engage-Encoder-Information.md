@@ -1,24 +1,62 @@
-|Codec|Value|RTP Payload ID|Unoptimized Coding Delay (20ms frames)|
-|-|-|-|-|
-|G.711 ulaw @ 64kbps|1|0|2.2ms|
-|G.711 alaw @ 64kbps|2|8|2.2ms|
-|GSM 6.10 @ 13.3kbps|3|3|2.3ms|
-|AMR Narrowband @ 4.75kbps|10|122|2.5ms|
-|AMR Narrowband @ 5.15kbps|11|122|2.5ms|
-|AMR Narrowband @ 5.9kbps|12|122|2.5ms|
-|AMR Narrowband @ 6.7kbps|13|122|2.5ms|
-|AMR Narrowband @ 7.4kbps|14|122|2.6ms|
-|AMR Narrowband @ 7.95kbps|15|122|2.6ms|
-|AMR Narrowband @ 10.2kbps|16|122|2.6ms|
-|AMR Narrowband @ 12.2kbps|17|122|2.5ms|
-|Opus @ 6kbps|20|118|0.9ms|
-|Opus @ 8kbps|21|118|0.9ms|
-|Opus @ 10kbps|22|118|0.9ms|
-|Opus @ 12kbps|23|118|0.9ms|
-|Opus @ 14kbps|24|118|0.9ms|
-|Opus @ 16kbps|25|118|0.9ms|
-|Opus @ 18kbps|26|118|0.9ms|
-|Opus @ 20kbps|27|118|0.9ms|
-|Opus @ 22kbps|28|118|0.9ms|
-|Opus @ 24kbps|29|118|0.9ms|
+# G.711
+- Coding delay of 0.2ms
 
+|Codec|Value|Default RTP Payload ID|
+|-|-|-|
+|G.711 ulaw @ 64kbps|1|0|
+|G.711 alaw @ 64kbps|2|8|
+
+# GSM
+- Coding delay of 2.3ms
+- RTP packetization is fixed at 20ms
+
+|Codec|Value|RTP Payload ID|
+|-|-|-|
+|GSM 6.10 @ 13.3kbps|3|3|2.3ms|RTP fixed at 30ms|
+
+# AMR Narrowband
+- Coding delay of 2.5ms
+- RTP packetization is fixed at 20ms
+
+|Codec|Value|Default RTP Payload ID|
+|-|-|-|
+|AMR Narrowband @ 4.75kbps|10|122
+|AMR Narrowband @ 5.15kbps|11|122
+|AMR Narrowband @ 5.9kbps|12|122
+|AMR Narrowband @ 6.7kbps|13|122
+|AMR Narrowband @ 7.4kbps|14|122
+|AMR Narrowband @ 7.95kbps|15|122
+|AMR Narrowband @ 10.2kbps|16|122
+|AMR Narrowband @ 12.2kbps|17|122
+
+# Opus
+- Coding delay of 0.9ms
+
+|Codec|Value|Default RTP Payload ID|
+|-|-|-|
+|Opus @ 6kbps|20|118|
+|Opus @ 8kbps|21|118|
+|Opus @ 10kbps|22|118|
+|Opus @ 12kbps|23|118|
+|Opus @ 14kbps|24|118|
+|Opus @ 16kbps|25|118|
+|Opus @ 18kbps|26|118|
+|Opus @ 20kbps|27|118|
+|Opus @ 22kbps|28|118|
+|Opus @ 24kbps|29|118|
+
+# Speex 
+- Coding delay of 20ms
+- RTP packetization is fixed at 2.6ms
+- Available with Engage 1.208.9046 onward
+
+|Codec|Value|Default RTP Payload ID|
+|-|-|-|
+|Speex Narrowband @ 2.15kbps|30|97|
+|Speex Narrowband @ 3.95kbps|31|97|
+|Speex Narrowband @ 5.95kbps|32|97|
+|Speex Narrowband @ 8kbps|33|97|
+|Speex Narrowband @ 11kbps|34|97|
+|Speex Narrowband @ 15kbps|35|97|
+|Speex Narrowband @ 18.2kbps|36|97|
+|Speex Narrowband @ 24.6kbps|37|97|
