@@ -157,3 +157,42 @@ It's a bit of an eye-chart so you may want to zoom in on this stuff if your scre
 
 ### Unicast TCP - IPv4 over Ethernet II & TLS 1.3
 ![image](res/bw/engage-tcp-bandwidth.png)
+
+## Another View
+>**UPDATE:**  Recently (yesterday in fact) we added support for [Speex](https://www.speex.org/) to Engage.  Speex is considered a "legacy" CODEC these days as its been superceded by [Opus](https://opus-codec.org/) (which just happens to be Engage's preferred CODEC).  Speex, though, is still used in many systems that have been deployed by enormous organizations such as governments so we figured it'd be good idea for our stuff to work with that stuff.  So we added Speex.
+
+Now, there's quite a few reasons that Speex was (and still is) so popular - including patent-free licensing, open-source, portability, and excellent quality.  One of the real biggies here, though, is that Speex can encode audio waaaay down to very low bandwidth environments.  For example, Speex audio encoded at 2.15kbps is not too bad and really useful in bandwidth-constrained environments.  (Opus, on the other hand, will only go down to 6kbps, and AMR to 4.75).
+
+"That's wonderful" you say - let's use Speex all the time and save ourselves lots of bandwidth.  Well, yeah, sorta.  As you saw above, we reach a point of diminishing returns in terms of quality over bandwidth savings.  Also, just because the CODEC is compressing the hell out of the audio; the tax described above still puts a damper on things.
+
+So we decided to muck around with [Wireshark](https://www.wireshark.org/) a little and do a comparison between Opus packets and Speex packets.
+
+In this setup, we had an Engage client configured with two groups.  The first used Speex, the other Opus.  The Speex group was configured to operate at Speex's lowest rate of 2.15kbps, while the Opus group was configured for the Engage default of 16kbps.  (Yeah, that's like 6 or 7 times the bandwidth usage of Speex at 2.15kbps but just bear with me on this.)
+
+Both were configured for 60ms framing so that at least IP tax would be the same for both groups.
+
+Then we ran two tests.  The first involved the groups transmitting with encryption turned **OFF**.  Then we did it again, this time with encryption turned **ON**.
+
+Here's the I/O graph that Wireshark gave us.
+
+![image](res/bw/speex-vs-opus-std-clear-and-encrypted.png)
+
+### On The Left
+Here we see two lines: red being the unencrypted Opus traffic, the blue being the unencrypted Speex traffic.  Speex clearly uses a whole less bandwidth than Opus.  That's expected of course.  However, even though we're encoding at 2.15kbps for Opus, the IP tax results in bandwidth utilization of a little over 10kbps! 
+
+Opus encoding at 16kbps results in bandwidth utilization of around 25kbps.
+
+### On The Right
+The right side of the graph shows the same thing but, this time, we encrypted both groups.  You'll see that crypto adds about 2.5kbps to the bandwidth usage.  
+
+When we look at **audio payload only**; crypto about doubles the payload size for Speex at 2.15kbps whereas, with Opus, crypto adds around 15% when Opus is producing a 16kbps stream.
+
+### In The Middle
+The middle portion of the graph tries to represent these findings as a bar.  In the case of Speex, the audio payload is the blue block.  For Opus, the audio payload is the red block.  Those are understandbly different of course.
+
+In both cases, though, the IP tax is pretty much the same - the pink block.  As is the crypto portion.
+
+## Bottom Line
+Don't get overly exicted about super-low bandwidth codecs because when you send that stuff over an IP network, taxes and crypto are going to ruin your day a little.  The best is to go into things with your eyes open and understand that if you're using IP you're going to have to pay the piper.
+
+(By the way, this is, in fact, the bottom line. Literally and figuratively!)
