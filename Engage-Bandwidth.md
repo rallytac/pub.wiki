@@ -193,8 +193,8 @@ The middle portion of the graph tries to represent these findings as a bar.  In 
 In both cases, though, the IP tax is pretty much the same - the pink block.  As is the crypto portion.
 
 ## Bottom Line
-The graph above is a great way to see that even when your're massively sacrificing quality (Speex at 2.15kbps sounds terrible compared to Opus operating at around 7 times the rate at 16kbps); the bandwidth savings gains are not as dramatic.
+The graph above is a great way to see that even when you're massively sacrificing quality (Speex at 2.15kbps sounds terrible compared to Opus operating at 16kbps); the final bandwidth savings gains are not as dramatic.
 
-In the worst case (the right side), encrypted Speex at 2.15kbps comes in at around 14.5kbps, and Opus at 16kbps comes in around 30kbps.  So although Speex at 2.15kbps is 7 times less bandwidth hungry than Opus at 16kbps (about 90% more bandwidth efficient); the reality is that taxes reduce our savings to around 50% versus the 90% we'd like to get.
+In the worst case (the right side), encrypted Speex at 2.15kbps comes in at around 14.5kbps, and Opus at 16kbps comes in around 30kbps.  So although Speex at 2.15kbps is 7 times less bandwidth hungry than Opus at 16kbps (close to 90% more bandwidth efficient); the reality is that taxes reduce our savings to around 50% versus the almost 90% we'd like to get.
 
 (By the way, this is, in fact, the bottom line. Literally and figuratively!)
