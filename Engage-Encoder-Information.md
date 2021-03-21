@@ -1,5 +1,7 @@
 # G.711
 - Coding delay of 0.2ms
+- RTP packetization is modulus 20ms
+- Max RTP packetization is 60ms
 
 |Codec|Value|Default RTP Payload ID|
 |-|-|-|
@@ -31,6 +33,7 @@
 
 # Opus
 - Coding delay of 0.9ms
+- Max RTP packetization is 100ms
 
 |Codec|Value|Default RTP Payload ID|
 |-|-|-|
@@ -47,7 +50,8 @@
 
 # Speex 
 - Coding delay of 20ms
-- RTP packetization is fixed at 2.6ms
+- RTP packetization is modulus 20ms
+- Max RTP packetization is 60ms
 - Available with Engage 1.208.9046 onward
 
 |Codec|Value|Default RTP Payload ID|
