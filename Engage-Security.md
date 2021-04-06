@@ -12,7 +12,7 @@ The resulting build of the OpenSSL library is statically linked with our softwar
 >It is worth noting that we do **NOT** build OpenSSL with the FIPS140-2 "canister" that provides a **FIPS-validated** crypto layer.  Rather, our code is **FIPS-compliant**.
 
 ### Regulatory
-Export and import of encryption technologies is a hairy subject and varies in complexity across a variety of use-cases, source of export, and target of import.  In addition, we do not sell or license our technologies to end-customers.  Rather, we license to OEM partners who then incorporate our technologies into their products whcih are, in turn, sold/licensed to end-users.  As a result, we do not provide details of compliance with export or import regulations as it is the responsibility of our OEM partners to seek the necessary approvals or exclusions on a case-by-case or product-by-product basis.
+Export and import of encryption technologies is a hairy subject and varies in complexity across a variety of use-cases, source of export, and target of import.  In addition, we do not sell or license our technologies to end-customers.  Rather, we license to OEM partners who then incorporate our technologies into their products which are, in turn, sold/licensed to end-users.  As a result, we do not provide details of compliance with export or import regulations as it is the responsibility of our OEM partners to seek the necessary approvals or exclusions on a case-by-case or product-by-product basis.
 
 >We are open to inspection of our source code by authorized organizations, agencies, and individuals for compliance purposes.  These are taken on a case-by-case basis.  Please contact [support@rallytac.com](mailto:support@rallytac.com) for assistance in this regard.
 
