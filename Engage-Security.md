@@ -1,6 +1,22 @@
 # Engage Security
 Security in Engage is a broad category covering a variety of areas and use-cases:
 
+## Technology, Regulatory Items, and Disclaimer
+Before we delve into specifics of Engage security, we need to cover *what* we use for security and regulatory considerations.
+
+### Technology
+All of our components use the open-source [OpenSSL](https://www.openssl.org/) library.  Specifically, we use version `1.1.1i` of this library, compiled from it's unmodified, original source code.  We build OpenSSL specifically for our purposes using existing options provided by the OpenSSL build environment - meaning that we exclude capabilities, algorithms, and other features of OpenSSL that Engage does not use.  This results in the smallest, most performant implementation possible.
+
+>It is worth noting that we do **NOT** build OpenSSL with the FIPS140-2 "canister" that provides a **FIPS-validated** crypto layer.  Rather, our code is **FIPS-compliant**.
+
+### Regulatory
+Export and import of encryption technologies is a hairy subject and varies in complexity across a variety of use-cases, source of export, and target of import.  In addition, we do not sell or license our technologies to end-customers.  Rather, we license to OEM partners who then incorporate our technologies into their products whcih are, in turn, sold/licensed to end-users.  As a result, we do not provide details of compliance with export or import regulations as it is the responsibility of our OEM partners to seek the necessary approvals or exclusions on a case-by-case or product-by-product basis.
+
+>We are open to inspection of our source code by authorized organizations, agencies, and individuals for compliance purposes.  These are taken on a case-by-case basis.  Please contact [support@rallytac.com](mailto:support@rallytac.com) for assistance in this regard.
+
+### Disclaimer
+Please remember that export/import and/or use of strong cryptography software, providing cryptography hooks, or even just communicating technical details about cryptography software is illegal in some parts of the world. So when you import Engage software to your country, re-distribute it from there or even just email technical suggestions or software sources us or other people you are strongly advised to pay close attention to any laws or regulations which apply to you. Rally Tactical Systems, Inc. is not liable for any violations you make here. So be careful, it is your responsibility.
+
 ## Encryption
 ### Symmetric Encryption
 All symmetric encryption in Engage is performed using the [AES](https://en.wikipedia.org/wiki/Advanced_Encryption_Standard) (Advanced Encryption Standard) algorithm with 256-bit keys operating in [CBC](https://en.wikipedia.org/wiki/Block_cipher_mode_of_operation#Cipher_Block_Chaining_(CBC)) (Cipher Block Chaining) mode.
