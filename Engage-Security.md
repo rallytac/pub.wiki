@@ -7,6 +7,8 @@ Before we delve into specifics of Engage security, we need to cover *what* we us
 ### Technology
 All of our components use the open-source [OpenSSL](https://www.openssl.org/) library.  Specifically, we use version `1.1.1i` of this library, compiled from it's unmodified, original source code.  We build OpenSSL specifically for our purposes using existing options provided by the OpenSSL build environment - meaning that we exclude capabilities, algorithms, and other features of OpenSSL that Engage does not use.  This results in the smallest, most performant implementation possible.
 
+The resulting build of the OpenSSL library is statically linked with our software - meaning that we do not utilize security features (or lack thereof) offered by a particular OS or hardware platform.  Also, using exactly the same crypto-related code across all platforms means that we have a single, consistent, and interoperable crypto bases on which to base our security.  (It also means that should regulatory considerations require inspection, that there is nothing specific to a particular platform that has to be individually evaluated.)
+
 >It is worth noting that we do **NOT** build OpenSSL with the FIPS140-2 "canister" that provides a **FIPS-validated** crypto layer.  Rather, our code is **FIPS-compliant**.
 
 ### Regulatory
