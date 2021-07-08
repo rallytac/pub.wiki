@@ -91,26 +91,26 @@ The solution to this is the notion of a `featureset`.  A featureset is configura
         "signature": "DAE12D151AE10B41AEEB67197C94CCA72450D9FF2E08345C467454010DAF211D",
         
         "features": [
-        {
-            "id": "{0F4F5C22-7F35-4AE9-99AA-23F821EC9ECF}",
-            "count": 16,
-            "comments": "Audio Groups"
-        },
-        {
-            "id": "{A22D2528-0B3F-4B36-A075-AB19E127EA1B}",
-            "count": 1,
-            "comments": "Presence Groups"
-        },
-        {
-            "id": "{4FBD3FA5-81A1-4DF4-981F-A1894DAB70A9}",
-            "count": -1,
-            "comments": "Recording Instances"
-        },
-        {
-            "id": "{2BE94F5E-5630-4487-AAB6-77D820BB505A}",
-            "count": -1,
-            "comments": "MELPe CODEC"
-        }
+            {
+                "id": "{0F4F5C22-7F35-4AE9-99AA-23F821EC9ECF}",
+                "count": 16,
+                "comments": "Audio Groups"
+            },
+            {
+                "id": "{A22D2528-0B3F-4B36-A075-AB19E127EA1B}",
+                "count": 1,
+                "comments": "Presence Groups"
+            },
+            {
+                "id": "{4FBD3FA5-81A1-4DF4-981F-A1894DAB70A9}",
+                "count": -1,
+                "comments": "Recording Instances"
+            },
+            {
+                "id": "{2BE94F5E-5630-4487-AAB6-77D820BB505A}",
+                "count": -1,
+                "comments": "MELPe CODEC"
+            }
         ]
     }
 }
@@ -142,27 +142,28 @@ For example:
         "signature": "DAE12D151AE10B41AEEB67197C94CCA72450D9FF2E08345C467454010DAF211D",
         
         "features": [
-        {
-            "id": "{0F4F5C22-7F35-4AE9-99AA-23F821EC9ECF}",
-            "count": 16,
-            "comments": "Audio Groups"
-        },
-        {
-            "id": "{A22D2528-0B3F-4B36-A075-AB19E127EA1B}",
-            "count": 1,
-            "comments": "Presence Groups"
-        },
-        {
-            "id": "{4FBD3FA5-81A1-4DF4-981F-A1894DAB70A9}",
-            "count": -1,
-            "comments": "Recording Instances"
-        },
-        {
-            "id": "{2BE94F5E-5630-4487-AAB6-77D820BB505A}",
-            "count": -1,
-            "comments": "MELPe CODEC"
-        }
-    ]
+            {
+                "id": "{0F4F5C22-7F35-4AE9-99AA-23F821EC9ECF}",
+                "count": 16,
+                "comments": "Audio Groups"
+            },
+            {
+                "id": "{A22D2528-0B3F-4B36-A075-AB19E127EA1B}",
+                "count": 1,
+                "comments": "Presence Groups"
+            },
+            {
+                "id": "{4FBD3FA5-81A1-4DF4-981F-A1894DAB70A9}",
+                "count": -1,
+                "comments": "Recording Instances"
+            },
+            {
+                "id": "{2BE94F5E-5630-4487-AAB6-77D820BB505A}",
+                "count": -1,
+                "comments": "MELPe CODEC"
+            }
+        ]
+    }
 }
 ```
 
