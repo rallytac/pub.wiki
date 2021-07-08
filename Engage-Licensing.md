@@ -1,7 +1,7 @@
 # Licensing Your Engage Software
-Licensing your Engage software is a necessary part of the process of using our code.  While we're pretty trusting people over here at Rally, we're just not in a position to give our code away for free or hope that some folks will just give us money out of the goodness of their hearts (but that'd be very nice if you feel so inclined).  So ... we have to license this stuff.
+Licensing your Engage software is a necessary part of the process of using our code.  While we're pretty trusting people over here at Rally, we're just not in a position to give our code away for free or hope that some folks will just give us money out of the kindness of their hearts (but that'd be very nice if you feel so inclined).  So ... we have to license this stuff.
 
-Now, software licensing is not a unique concept and there's many ways to skin this cat. (*PS.  What ever did the poor cat do to so often be considering for skinning !?*)
+Now, software licensing is not a unique concept and there's many ways to skin this cat. (*PS.  What ever did the poor cat do to so often be considered for skinning !?*)
 
 At the very least, you can run Engage software without a license and still have some semblance of operation.  In fact, an Engage Engine without a license will run for an unlimited amount of time, support multiple groups, a variety of features, and pretty much all CODECs.  However, you'll only be able to transmit for a maximum of 3 seconds at a time.
 
@@ -9,80 +9,78 @@ At the very least, you can run Engage software without a license and still have 
 
 Alright, let's get into how licensing works.
 
-An Engage license key is simply a string of 24 characters that is constructed and encoded using a combination of *anonymized* identification of the customer some baseline information about the *type* of license we're talking about and some other goodies.  Something like this: `37060A61010DBED2980A6DF2`.
+An Engage license key is simply a string of 24 characters that is constructed and encoded using a combination of *anonymized* identification of the customer, some information about the *type* of license we're talking about and some other goodies.  Something like this: `37060A61010DBED2980A6DF2`.
 
 >When we say *anonymized* identification of the customer, we mean that you can't actually tell from the license key *who* the customer is, *where* they are, or anything like that.  So, you can be sure that your license key will never identify you, your users, your organization, or for what purpose the key is being used.
 
-As mentioned, included in this string of characters is some other goodies which Engage uses.
+This encoded license key contains a wealth of information for Engage, including:
 
 ## License Expiration
-Most important is the *expiration date* of the license.  The expiration date is simply a date after which the license is no longer valid.  This means that we can accomodate short-term licenses, for example licenses that are issued for use at an event like a football match or a trade show.  The expiration date also makes it possible for those partners who license their Engage-powered applications on a subscription basis where the end-customer signs up to use the software for a certain period of time - maybe 1 year at a time, etc.
+Most important is the *expiration date* of the license.  The expiration date is simply a date after which the license is no longer valid.  This means that we can accomodate short-term licenses such as those that are issued for use at an event like a football match or a trade show.  The expiration date also makes it simple for partners to license their Engage-powered applications on a subscription basis where the end-customer signs up to use the software for a certain period of time - maybe 1 year at a time, etc.
 
 For licenses that do not fall into such an obviously *expiring* category, the license will still expire - but in a few million years or so.  (So you probably won't care about that too much unless you have plans that the rest of humanity isn't privy to.)
 
 ## Activation vs Non-Activation
-Also included in the license key is a flag (its just an encoded *value*) that indicates whether the license needs to be *activated*.  If this value is not set, then the license does not need to be activated - obviously.  If the flag is set, the the license needs to be activated of course.
+Also included in the license key is a flag (its just an encoded value) that indicates whether the license needs to be *activated*.  If this value is not set, then the license does not need to be activated - obviously.  If the flag is set, then the license needs to be activated.
 
-A key difference between a license that requires activation (we call that a "*Perpetual License*") and one that doesn't (cleverly named a "*Non-Perpeptual License*") is that a license that requires activation causes that license to be valid **only** for the particular device on which Engage is running - such as an Android phone or a Windows desktop machine.  This means that if you try to use that license (together with its *activation code* discussed below) on a device other than for which we have that activation code, your Engage software will not work on the new device.  Put more simply, activating a license ties that license to a specific device.  You might then surmize that a license that does not require activation is not limited to a particular - and you'd be right!
+A key difference between a license that requires activation (we call that a "*Perpetual License*") and one that doesn't (cleverly named a "*Non-Perpeptual License*") is that a license that requires activation causes that license to be valid **only** for the particular device on which Engage is running - such as an Android phone or a Windows desktop machine.  This means that if you try to use that license (together with its *activation code* discussed in more detail below) on a device other than for which you have that activation code, your Engage software will not work on the new device.  Put more simply, activating a license ties that license to a specific device.  You might then surmize that a license that does not require activation is not locked to a particular device - and you'd be right!
 
->So, why would you want a license that requires activation and limit yourself to just the device(s) for which the license is activated?  Well, a license not tied to a device can be used on any number of devices - whether they're yours or someone else's.  That's obviously a major concern if the license were to be exposed (or "grow legs" as its also known).  So, its best to use licenses that require activation and can therefore be tracked and managed properly.
+>So, why would you want a license that requires activation and limit yourself to just the device(s) for which the license is activated?  Well, a license not tied to a device can be used on any number of devices - whether they're yours or someone else's.  That's obviously a major concern if the license were to be exposed (or "grow legs").  So, its best to use licenses that require activation and can therefore be tracked and managed properly.
 
 ### Activation Codes
-You might wonder what exactly an activation code is.  Well, it's also just a string of characters just like a license key.  But instead of the activation code being largely based on (anonymized) information about the customer, its based on a combination of the license key and the *device identifier* (see below).  Also contained in the activation code is an expiration date - just like that found in the license key.  This means that, while you may have a license key that is *perpetual* for all intents and purposes - such as expiring around the time of the end of the Universe; if that license requires activation, then the activation code can set a limit on the operational lifetime of the license on the device for which it has been activated.  Bottom-line, an activation code can (and often does) override the expiration date of the license.
+You might wonder what exactly an activation code is.  Well, it's also just a string of characters just like a license key.  But instead of the activation code being largely based on information about the customer, its based on a combination of the license key and the *device identifier* (see below).  Also contained in the activation code is an expiration date - just like that found in the license key.  This means that, while you may have a license key that is *perpetual* for all intents and purposes - such as expiring around the time of the end of the Universe; if that license requires activation, then the activation code can set a limit on the operational lifetime of the license on the device for which it has been activated.  Bottom-line, an activation code can (and often does) override the expiration date of the license.
 
-That sounds terribly complicated and you're probably wondering why we'd go to such lengths.  Well, we want to give our partners and their customers the most flexibility and choice on how they utilize (i.e. *license*) our software.  The ability for an activation code to change a license's expiration means you can come up with some pretty fancy licensing models - particularly in the realm of SaaS, subscription-based business models, and so on.
+That sounds terribly complicated and you're probably wondering why we'd go to such lengths.  Simply, we want to give our partners and their customers the most flexibility and choice on how they utilize (i.e. *license*) our software.  The ability for an activation code to change a license's expiration date means you can come up with some pretty fancy licensing schemes - particularly in the realm of SaaS, subscription-based business models, and so on.
 
 #### Device Identifiers
-We spoke earlier about device identifiers.  Let's expand a little on that.
+We spoke earlier about device identifiers.  Let's expand on that a little.
 
-A device identifier is an anonymized representation of an-already unique ID for the device in question and varies based on operating system platform.  On most platforms, Engage obtains the ID by querying the operating system for the ID.  On platforms where the OS does not provide this information, Engage either obtains the ID by generating a pseudo identifier from hardware present on the device or by calling manufacturer-specific APIs to retrieve the ID.  No matter the process involved in obtaining this ID from the OS, hardware, or manufacturer; Engage then further anonymizes the machine-provided ID by generating a one-way hash of that data together some some other data (called *salts*) which, finally, result in a machine identifier that has no identifying information about the machine itselt.  (Yeah, this probably sounds confusing an overly complicated ... but just go with it.)
+A device identifier is an anonymized representation of an-already unique ID for the device in question and varies based on operating system platform.  On most platforms, Engage obtains the ID by querying the operating system for the information.  On platforms where the OS does not provide this information, Engage either obtains the information by generating a pseudo identifier from hardware present on the device or by calling manufacturer-specific APIs to retrieve the data.  No matter the process involved in obtaining this data from the OS, hardware, or manufacturer; Engage further anonymizes the machine-provided information by generating a [one-way hash](https://en.wikipedia.org/wiki/Cryptographic_hash_function) of that data together with some other data (called *salts*) which, finally, result in a machine identifier that has no identifying information about the machine itselt.  (Yeah, this probably sounds confusing and overly complicated ... but just go with it.)
 
 |Perpetual Licenses|Non-Perpetual Licenses|
 |-|-|
 |Typically have an expiration date set within 1 year of issue|Typically have no effective expiration|
 |Don't require activation|Need to be activated - which determines expiration date (if any)|
-|Dangerous because if leaked can be used on an unlimited number of devices|Locked to a particular device|
+|Dangerous because, if leaked, can be used on an unlimited number of devices|Locked to a particular device|
 |Cannot be tracked|Has the option of being tracked|
 |No need for deactivation if the device is lost or factory reset|Need to be returned to the central activation pool|
 |Can be used on any number of devices without need for explicit transferral|Need explicit transferral from the "old" device to the "new" device|
 
 
 ### Getting Activiated
-A license that requires activation needs an extra step before it'll work.  That step is to send the license key along with the device identifier to our licensing system which, in turn, will issue the activation code.  Usually that's pretty straightforward and users don't really need to get involved.  And that's because the software will take care of contacting our Internet-based licensing system to get the activation code.
+A license that requires activation needs an extra step before it'll work.  That step is to send the license key along with the device identifier to our licensing system which, in turn, will issue the activation code.  Usually that's pretty straightforward and users don't need to get involved.  That's because the software will take care of contacting our Internet-based licensing system to get the activation code.
 
-"Aha!", you say, "But what about if my device is NOT connected to the Internet?  Now what???"
+"*Aha!*", you say, "*But what about if my device is NOT connected to the Internet?  Now what???*"
 
 That's an excellent question.  Here goes:
 
-In the event your device cannot reach the Internet (maybe you're on a secret network of some sort (wink, wink!)), you can use *another* device to act as your proxy - assuming *that* device* has Internet connectivity.
+In the event your device cannot reach the Internet (maybe you're on a secret network of some sort (wink, wink!)), you can use *another* device to act as your proxy; assuming *that* device* has Internet connectivity.
 
-Here what we do is to generate a QR code which the app displays on the screen.  Then, you scan that QR code with a device (like your personal cell phone), and open the link in your phone's browser.  That link will, in turn, display a QR - whcih is the activation code.  Back on the device you're trying to activate you need only scan this QR (or type in the text of the QR code), and you're ready to go!
+Here what we do is to generate a QR code which the app displays on the screen.  Then, you scan that QR code with a scondary device (like your personal cell phone), and open the link in your phone's browser.  That link will, in turn, display a QR code, which is the activation code.  Back on the device you're trying to activate you need only scan this QR code (or type in the text of the QR code), and you're ready to go!
 
-If all that fails, contact us by email or phone  with your license key and device identifier and we'll respond with your activation code.  Pretty simple, huh!?
+If all that fails, contact your vendor (email/phone/other) with your license key and device identifier and they'll get you the activation code.  Pretty simple, huh!?
 
 ## Going Deeper
-Alright, we've covered the basics of our licensing....  Actually, no, we haven't.  There's quite a bit more.
+Alright, we've covered the basics of our licensing....  Actually, no, we haven't.  There's a bit more.
 
 Remember we mentioned earlier that the license key is comprised of anonymized customer information, the license type, and some other *goodies*.  Let's delve into two of those, shall we?
 
 ### Manufacturer ID
-RTS licenses Engage to a large number of software and hardware vendors in the market.  Each of these fine folks is a *manufacturer* in our eyes and, therefore, licenses issued for that manufacturer's product need to unique to that particular manufacturer.  That way there's no chance that Customer X using Vendor A's product could inadvertently (or maliciously) use that license for Vendor B's product.  So, to protect against this, every license contains not just the anonymized customer info, type, and expiration date; but also contains the manufacturer's ID - something like `{44ACD820-4534-4896-83D4-12398C55F0FD}` (not a real manufacturer ID by the way if you're wondering).
+RTS licenses Engage to a large number of software and hardware vendors in the market.  Each of these fine folks is a *manufacturer* in our eyes and, therefore, licenses issued for that manufacturer's product need to be unique to that particular manufacturer.  That way there's no chance that Customer X using Vendor A's product could inadvertently (or maliciously) use that license for Vendor B's product.  So, to protect against this, every license contains not just the anonymized customer info, type, and expiration date; but also contains the manufacturer's ID - something like `{44ACD820-4534-4896-83D4-12398C55F0FD}` (not a real manufacturer ID by the way if you're wondering).
 
 ### Entitlement Key
 Now, each of these manufacturers have at least one product that uses Engage and, often, more than one.  For example: Vendor A may have Engage-powered apps for Windows, Android, iOS, and a super-sexy piece of custom hardware they've built just for Engage.  This vendor could choose to have licenses issued for any of these platforms to work on all the other platforms.  Or, they could choose to have licenses for Android work only on Android, those for Windows only on Windows, and so on.  
 
-In that case, the Vendor is issued an *entitlement key* for each product.  For example, entitlement keys as follows: `{62D1A2DF-D757-4375-A8D5-830EBE0A293B}` for Android, `{550F3A8B-A626-4C96-B9C8-0F280CFCB1BB}` for Windows, `{225CD80C-76C3-4E0B-BC34-DF6C3C534E56}` for iOS, and `{4F616C81-4D0F-42EB-BA1E-90E749ECC508}` for that groovy hardware kit.
+In that case (actually, in all cases), the Vendor is issued an *entitlement key* for each product.  For example: `{62D1A2DF-D757-4375-A8D5-830EBE0A293B}` for Android, `{550F3A8B-A626-4C96-B9C8-0F280CFCB1BB}` for Windows, `{225CD80C-76C3-4E0B-BC34-DF6C3C534E56}` for iOS, and `{4F616C81-4D0F-42EB-BA1E-90E749ECC508}` for that groovy hardware kit.  (These are example entitlement keys by the way.  And they're always different for every product from every manufacturer using Engage.)
 
-Let's assume Customer X buys licenses for each of these platforms, they'd all have different licenses - even though they're for the same customer by the same vendor.  To wit: `A53FB92ACE4909391EA7EF92` for Android, `1FF02787171BFCA1AF455E33` for Windows, `FB8D789053C212C0F9531EF7` for iOS, and `3E162A241C407AD42EA893C4` for the specialized hardware.
+Now let's assume Customer X buys licenses for each of these platforms, they'd all have different licenses - even though they're for the same customer by the same vendor.  To wit, something like `A53FB92ACE4909391EA7EF92` for Android, `1FF02787171BFCA1AF455E33` for Windows, `FB8D789053C212C0F9531EF7` for iOS, and `3E162A241C407AD42EA893C4` for the specialized hardware kit.
 
 Now our partner (Vendor A) has maximum control over their licensing.  The customer gains, too, by being able to pay just for what they want on the platform(s) they want without paying a premium for a license that works across all platforms.  Pretty sweet!
 
 ## Featuresets
-Ha!  You thought that'd be the end of it didn't you?  Sorry, not just yet.
+For all the work we put into our licensing model to make it flexible, its still not flexible enough.  (Hard to believe isn't it?)  What's at issue is that there are situations where the Engage software needs to have licensing of specific capabilities and/or *counts* of capabilities.  For example: in general, an Engage Engine allows for an unlimited number of groups (channels) to be created.  But there are situations where we at RTS or our OEM partner needs to limit the number of groups - say to 4 - due to pricing constraints, government and/or corporate agreements, and so on.  In other instances we need to pay third parties for the use of *their* software within Engage - meaning we can't just issue a license and let everyone have at it.
 
-So, for all the work we put into our licensing model to make it flexible, its still not flexible enough.  (Hard to believe isn't it?)  What's at issue is that there are situations where the Engage software needs to have licensing of specific capabilities and/or *counts* of capabilities.  For example: in general, an Engage Engine allows for an unlimited number of groups (channels) to be created.  But there are situations where we at RTS or our OEM partner needs to limit the number of groups - say to 4 - due to pricing constraints, government and/or corporate agreements, and so on.  In other instances we need to pay third parties for the use of *their* software within Engage - meaning we can't just issue a license and let everyone have at it.
-
-The solution to this is the notion of a `featureset`.  A featureset is configuration data (in JSON format), provided to the Engage which it uses in conjunction with the license (perpetual or otherwise) to enable one or more ... (you guessed it) ... features!  It looks kinda like this:
+The solution to this is the notion of a `featureset`.  A featureset is configuration data (in JSON format), provided to the Engage Engine which it uses in conjunction with the license (perpetual or otherwise) to enable one or more, you guessed it, features!  It looks something like this:
 
 ```json
 {
@@ -118,16 +116,18 @@ The solution to this is the notion of a `featureset`.  A featureset is configura
 
 In this example, the featureset provides for 16 audio groups, 1 presence group, unlimited recordings, and unlimited use of the 3rd-party MELPe audio CODEC.
 
-Pay attention to the `signature` field in this JSON - `DAE12D151AE10B41AEEB67197C94CCA72450D9FF2E08345C467454010DAF211D`.  That is a special blob of data that ties the featureset to the license provided to the Engage.  This means that this featureset can only be used in conjunction with a specific license.  But it is *NOT* tied to the activation code.  So it means that the featureset applies to *all* devices where the license is used - regardless of whether the license requires activation or not.  However, this only works if the *entire* license is valid - i.e. the license must not have expired, and it must be activated if deemed necessary.
+Pay attention to the `signature` field in this JSON - `DAE12D151AE10B41AEEB67197C94CCA72450D9FF2E08345C467454010DAF211D`.  That is a special bit of data that ties the featureset to the license provided to the Engage.  This means that this featureset can only be used in conjunction with a specific license.  But it is *NOT* tied to the activation code.  So it means that the featureset applies to *all* devices where the license is used - regardless of whether the license requires activation or not.  However, this only works if the *entire* license is valid - i.e. the license must not have expired, and it must be activated if deemed necessary.
+
+Not only does the signature tie the featureset to the license, it also locks down the *contents* of the featureset - invalidating it if changed.  For example: let's say you take the above featureset and change the audio group count from `16` to `32`.  If don't recalculate the signature, the featureset is invalidated and Engage will bark at you.  (Oh, by the way, the method by which the signature is calculated is a secret we're not sharing!)
 
 ## License Distribution
-We already discussed how activation codes make their way into Engage.  But we haven't talked about how to get licenses in the hands of end-users; nor featuresets.
+We already discussed how activation codes make their way into Engage.  But we haven't talked about how to get licenses and featuresets in the hands of end-users.
 
-Typically, those decisions are left to our OEM partners to decide what works best for them and their customers.  This can range from users typing in license keys, to scanning QR codes, to obtaining licenses from centralized servers, and so on.  No single apporach will work for everyone in every scenario; and we're certainly not going to dictate how our partners should do this stuff.
+Typically, those decisions are left to our OEM partners to decide what works best for them and their customers.  This can range from users typing in license keys, to scanning QR codes, to obtaining licenses from centralized servers, and so on.  No single approach will work for everyone in every scenario; and we're certainly not going to dictate how our partners should do this stuff.
 
 However, we can make *recommendations*.  Specifically in the area of distribution of more complex data such as featuresets where server-based license distribution is not possible such as in tactical military environments.
 
-Here, we propose simply a JSON file format comprising all or a subset of the `licensing` and `featureset` objects found in the Engage Engine policy JSON.
+Here, we recommend a simple JSON file format comprising all or a subset of the `licensing` and `featureset` objects found in the Engage Engine policy JSON (developers using the Engage Engine will know what this means).
 
 For example:
 ```json
@@ -167,7 +167,6 @@ For example:
 }
 ```
 
-This JSON could be shared as a simple clear-text file, encrypted text file, or copy-pasted email text.  In addition, this content may be encoded into a QR code.  On the receiving end it would be scanned to text either by camera or by processing a image file.  
+This JSON could be shared as a simple clear-text file, encrypted text file, or copy-pasted email text.  In addition, this content may be encoded into a QR code.  On the receiving end it would be scanned to text either by camera or by processing an image file.  For example:
 
-For example:
-![image](res/licensing/example1.png)
+<img src="res/licensing/example1.png" width=250>
