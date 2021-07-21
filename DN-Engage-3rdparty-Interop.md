@@ -31,12 +31,19 @@ Now, what ties this featureset to the license is the ``signature`` field.  This 
 ## Hooking Up With Trellisware
 *TODO*: Elaborate
 
-* Make sure ``ingress`` and ``egress`` multicast addresses on the Trellisware MNG are the same.
-* Make sure ``ingress`` and ``egress`` IP ports on the Trellisware MNG are the same (they're not by default).
-* Select a CODEC on the MNG that Engage supports (G.711, Opus, or MELPe).
+While Engage can communicate with MANET radios from Trellisware; there's a few items to be aware of:
+
+1. The ``ingress`` and ``egress`` multicast addresses on the Trellisware MNG need to be the same.
+
+2. The ``ingress`` and ``egress`` IP ports on the Trellisware MNG need to be the same (they're not by default).
+
+3. Trellisware does NOT support RTP traffic encryption on the enterprise network so, therefore, your group cannot have encryption.  In other words, the ``cryptoPassword`` field must be empty or simply not provided.
+
+4. Trellisware does not support all the CODECs that Engage supports so we need to be sure that the CODEC selected on Engage matches the CODEC selected on the MNG.
 
 
-**Group Configuration**
+
+### Group Configuration
 ```json
 {
     "id": "{E63EAFBB-FE39-46C4-B23C-88E52308AB79}",
@@ -87,4 +94,31 @@ Now, what ties this featureset to the license is the ``signature`` field.  This 
 
 * ``inboundRtpPayloadTypeTranslations`` Going on the above and understanding therefore that Trellisware is going to *transmit* a payload type of ``117``, we need to tell Engage what that means - i.e. *"Hey, Engage, when you see a RTP payload type of 117, you need to treat that as MELPe at 2,400."*  We do this by including the ``inboundRtpPayloadTypeTranslations`` object that tells Engage how to perform these translations.  This object is an *array* of translation objects so you could technically have a whole bunch of translations.  For our purposes though, we're just going to define a single element wherein we define the ``external`` value (that coming from Trellisware) to be ``117`` and the corresponding Engage value to be ``77``.
 
+
+**MELPe @ 0.6 kbps**
+|Item|Value|Comments|
+|-|-|-|
+|cryptoPassword|(null)||
+|txAudio / encoder|``50``||
+|txAudio / customRtpPayloadType|``117``|**NOT VERIFIED !!!**|
+|inboundRtpPayloadTypeTranslations / external|``117``|**NOT VERIFIED !!!**|
+|inboundRtpPayloadTypeTranslations / engage|``79``||
+
+**MELPe @ 1.2 kbps**
+|Item|Value|Comments|
+|-|-|-|
+|cryptoPassword|(null)||
+|txAudio / encoder|``51``||
+|txAudio / customRtpPayloadType|``117``|**NOT VERIFIED !!!**|
+|inboundRtpPayloadTypeTranslations / external|``117``|**NOT VERIFIED !!!**|
+|inboundRtpPayloadTypeTranslations / engage|``78``||
+
+**MELPe @ 2.4 kbps**
+|Item|Value|Comments|
+|-|-|-|
+|cryptoPassword|(null)||
+|txAudio / encoder|``52``||
+|txAudio / customRtpPayloadType|``117``||
+|inboundRtpPayloadTypeTranslations / external|``117``||
+|inboundRtpPayloadTypeTranslations / engage|``77``||
 
