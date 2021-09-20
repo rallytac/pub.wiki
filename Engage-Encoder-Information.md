@@ -64,3 +64,32 @@
 |Speex Narrowband @ 15kbps|35|97|
 |Speex Narrowband @ 18.2kbps|36|97|
 |Speex Narrowband @ 24.6kbps|37|97|
+
+# Codec2 (**EXPERIMENTAL**)
+- Coding delay varies based on encoder
+- RTP packetization varies based on encoder
+- Available with Engage 1.212.9050 onward
+- More information on [Wikipedia](https://en.wikipedia.org/wiki/Codec_2)
+
+|Codec|Value|Default RTP Payload ID|
+|-|-|-|
+|Codec2 @ 0.45kbps|40|88|
+|Codec2 @ 0.7kbps|41|87|
+|Codec2 @ 1.2kbps|42|85|
+|Codec2 @ 1.3kbps|43|84|
+|Codec2 @ 1.4kbps|44|83|
+|Codec2 @ 1.6kbps|45|82|
+|Codec2 @ 2.4kbps|46|81|
+|Codec2 @ 3.2kbps|47|80|
+
+# MELPe
+- Coding delay varies based on encoder
+- RTP packetization varies based on encoder
+- Available with Engage 1.212.9050 onward
+- More information on [Wikipedia](https://en.wikipedia.org/wiki/Mixed-excitation_linear_prediction)
+
+|Codec|Value|Default RTP Payload ID|
+|-|-|-|
+|MELPe @ 0.6kbps|50|79|
+|MELPe @ 1.2kbps|51|78|
+|MELPe @ 2.4kbps|52|77|
