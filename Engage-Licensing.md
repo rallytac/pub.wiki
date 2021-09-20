@@ -130,12 +130,18 @@ However, we can make *recommendations*.  Specifically in the area of distributio
 Here, we recommend a simple JSON file format comprising all or a subset of the `licensing` and `featureset` objects found in the Engage Engine policy JSON (developers using the Engage Engine will know what this means).
 
 For example:
+
+>PLEASE NOTE: This example does not represent real values for the various JSON fields.  These values are merely provided as an example.
+
+>ALSO: Our recommendation is that the way in which the application should process the JSON is in an *atomic* fashion - meaning that whatever is provided **FULLY REPLACES** whatever current licensing has been provided to the Engage Engine, Rallypoint, or whatever application is using the Engine - such as the Engage Activity Recorder, EngageBridge, our your own application.
+
 ```json
 {
     "licensing":{
         "entitlement": "{550F3A8B-A626-4C96-B9C8-0F280CFCB1BB}",
         "key": "37060A61010DBED2980A6DF2",
-        "manufacturerId": "{44ACD820-4534-4896-83D4-12398C55F0FD}"
+        "manufacturerId": "{44ACD820-4534-4896-83D4-12398C55F0FD}",
+        "activationCode": "CE369D67550F4106"
     },
 
     "featureset": {              
