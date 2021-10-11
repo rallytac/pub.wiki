@@ -37,16 +37,6 @@ We spoke earlier about device identifiers.  Let's expand on that a little.
 
 A device identifier is an anonymized representation of an-already unique ID for the device in question and varies based on operating system platform.  On most platforms, Engage obtains the ID by querying the operating system for the information.  On platforms where the OS does not provide this information, Engage either obtains the information by generating a pseudo identifier from hardware present on the device or by calling manufacturer-specific APIs to retrieve the data.  No matter the process involved in obtaining this data from the OS, hardware, or manufacturer; Engage further anonymizes the machine-provided information by generating a [one-way hash](https://en.wikipedia.org/wiki/Cryptographic_hash_function) of that data together with some other data (called *salts*) which, finally, result in a machine identifier that has no identifying information about the machine itselt.  (Yeah, this probably sounds confusing and overly complicated ... but just go with it.)
 
-|Perpetual Licenses|Non-Perpetual Licenses|
-|-|-|
-|Typically have an expiration date set within 1 year of issue|Typically have no effective expiration|
-|Don't require activation|Need to be activated - which determines expiration date (if any)|
-|Dangerous because, if leaked, can be used on an unlimited number of devices|Locked to a particular device|
-|Cannot be tracked|Has the option of being tracked|
-|No need for deactivation if the device is lost or factory reset|Need to be returned to the central activation pool|
-|Can be used on any number of devices without need for explicit transferral|Need explicit transferral from the "old" device to the "new" device|
-
-
 ### Getting Activiated
 A license that requires activation needs an extra step before it'll work.  That step is to send the license key along with the device identifier to our licensing system which, in turn, will issue the activation code.  Usually that's pretty straightforward and users don't need to get involved.  That's because the software will take care of contacting our Internet-based licensing system to get the activation code.
 
@@ -59,6 +49,15 @@ In the event your device cannot reach the Internet (maybe you're on a secret net
 Here what we do is to generate a QR code which the app displays on the screen.  Then, you scan that QR code with a scondary device (like your personal cell phone), and open the link in your phone's browser.  That link will, in turn, display a QR code, which is the activation code.  Back on the device you're trying to activate you need only scan this QR code (or type in the text of the QR code), and you're ready to go!
 
 If all that fails, contact your vendor (email/phone/other) with your license key and device identifier and they'll get you the activation code.  Pretty simple, huh!?
+
+>So, real quick, licensing can be roughly divided into two use-case categories
+>|Do not require activation|Require activation|
+>|-|-|
+>|Typically have an expiration date set within 1 year of issue|A lot more flexibility is available for the expiration date - anywhere from 24 hours from date of issue to no effective expiration at all|
+>|Dangerous because, if leaked, can be used on an unlimited number of devices|Locked to a particular device|
+>|Cannot be tracked|Has the option of being tracked|
+>|No need for deactivation if the device is lost or factory reset|Need to be returned to the central activation pool|
+>|Can be used on any number of devices without need for explicit transferral|Need explicit transferral from the "old" device to the "new" device|
 
 ## Going Deeper
 Alright, we've covered the basics of our licensing....  Actually, no, we haven't.  There's a bit more.
