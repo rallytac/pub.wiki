@@ -271,7 +271,7 @@ Here's an example:
 
       "timelines":{
          "enabled":true,
-         "maxStorageQuotaMb":20000,
+         "maxStorageMb":20000,
          "maxEventAgeSecs":604800,
          "maxEvents":1000000,
          "groomingIntervalSecs":3600,
@@ -347,7 +347,7 @@ Contains the baseline policy to be provided to the Engage Engine underneath EAR.
 
 ### enginePolicy.timelines
 * ``enabled`` needs to be `true` so that timelines (recording) will actually function.
-* ``maxStorageQuotaMb`` is the maximum storage size (in megabytes) to be used for recordings.  `20000` is the default - around 20GB.
+* ``maxStorageMb`` is the maximum storage size (in megabytes) to be used for recordings.  `20000` is the default - around 20GB.
 * ``maxEventAgeSecs`` is the maximum time (seconds) that the recording can be stored before being groomed.
 * ``maxEvents`` is the maximum number of events to store.
 * ``groomingIntervalSecs`` is the interval (seconds) at which EAR will check the age of recordings in order to get rid of those that are no longer to be stored.
@@ -482,7 +482,7 @@ Remember this part of the configuration?
 ```javascript
 "timelines":{
    "enabled":true,
-   "maxStorageQuotaMb":20000,
+   "maxStorageMb":20000,
    "maxEventAgeSecs":604800,
    "maxEvents":1000000,
    "groomingIntervalSecs":3600,
