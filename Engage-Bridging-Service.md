@@ -36,6 +36,8 @@ The major difference between EBS and Rallypoints, though, is that while Rallypoi
   - [More Complex Configurations](#more-complex-configurations)
     - [Bad Stuff](#bad-stuff)
 - [Monitoring](#monitoring-1)
+- [Examples](#examples)
+  - [Bridging Groups Between Networking Domains](#bridging-groups-between-networking-domains)
 
 # Prerequisites
 ## Operating System
@@ -641,3 +643,153 @@ Earlier on we discussed the status report produced by EBS which gives you a way 
 
 There's a number of ways to monitor this kind of JSON output, and we'll continue to provide tools to help you along the way.  Right now, there's a cool little Python script called ``ebm`` (for Engage Bridge Monitor) that you can grab from the [Rally Github public repository](https://github.com/rallytac/pub/tree/master/misc/ebm).
 
+# Examples
+As we learn about use-cases that folks are interested in, we'll share what we're allowed to below.
+
+## Bridging Groups Between Networking Domains
+So here's an interesting one ... a customer came to us and asked for a bridging setup where they'd like to bridge a stream of multicast RTP packets from a Land Mobile Radio (LMR) gateway to an Engage group.  But ... the gateway is on a totally different network to the network that the Engage clients are on.  So, what's being asked is that we not only bridge between the radio system (via the LMR Gateway), but also bridge between networking domains!  With EBS (and Engage as its underlying Engine) its a breeze.
+
+First, here's a rough visualization of the requirement:  We have a network named 'a' on the left where the LMR gateway lives and is attached to the radio system.  On the right we have another network named 'b' where the Engage clients are.  In both of these domains we have IP multicast but we don't have a means for multicast to flow between the domains.  (And we very specifically don't want multicast routing between these two domains for various logistical, technical, and security reasons.)  Also, even if we could get the underlying network infrastructure to route the multicast, we don't want the LMR gateway's packets to be accessible to the Engage clients (we won't go into details why not - just trust us).
+
+So, what we'll do is have EBS running on a computer (a Linux box in the case) which has two network interfaces.  Tne first interface (n1) goes to the LMR gateway network (network a) while the second interface (n2) goes to the network b side.  Then we need to congigure EBS with a bridge comprised of two groups - one pointed to the LMR gateway, the other to the Engage clients.  The key here is that these groups will be bound to *different* network interfaces, thereby creating not just a bridge between the two groups but also a bridge between two network domains.
+
+```
+
+                          network a                                                  network b
++*************************************************************+        +***************************************+
+*                                                             *        *                                       *
+*   +------------------+       +-------------+     +-------------------------------+                           *
+*   | p25 radio system | <---> | lmr gateway |     |              ebs              |                           *          
+*   +------------------+       +-------------+     +-  n1  ----------------  n2  --+                           *
+*                                     ^                ^      *        *    ^                                  *
+*                                     |                |      *        *    |                                  *
+*                                     v     trunk      v      *        *    v        p25                       *
+*                                  -------------------------  *        *   -------------------------           *
+*                                                             *        *         ^      ^      ^               *
++**************************************************************+       *         |      |      |               *
+                                                                       *         v      v      v               *
+                                                                       *        c1     c2     c3               *
+                                                                       *                                       *
+                                                                       +****************************************+
+
+```
+
+
+Here's what our configuration looks like.  First, the minimalist 'core' configuration for EBS:
+
+```json
+{
+   "id": "bridgeserver01",
+
+   "bridgingConfigurationFileName": "./bridging.json",
+
+   "certStoreFileName": "./all-rts-certs.certstore",
+
+   "enginePolicy": {
+      "licensing": {
+         "key": "<your license here>",
+         "entitlement": "<your entitlement here>"
+      }
+   }
+}
+```
+>Be aware that the core EBS confguration above is super-minimal to keep things simple.  There's a lot more stuff that you could or might need to add but for purposes of this example we'll have our configurations be as simple as possible.
+
+Next, here's the bridging configuration from the `bridging.json` file:
+
+```json
+{
+   "bridges": [
+      {
+         "id": "{a0e8996b-11c2-4b1d-b4e1-4944f181f7ee}",
+         "groups": [
+            "{fd5a4b9f-c8e9-4c49-baef-9f8f81fb723c}",
+            "{1778f110-6822-40a0-a1a1-626d87b09c31}"
+         ]
+      }
+   ],
+
+   "groups": [
+      {
+         "id": "{fd5a4b9f-c8e9-4c49-baef-9f8f81fb723c}",
+         "name": "Trunk",
+
+         "type": 3,
+         "interfaceName": "n1",
+
+         "rx": {
+            "address": "239.16.17.18",
+            "port": 15000
+         },
+
+         "tx": {
+            "address": "239.16.17.18",
+            "port": 15000
+         }
+      },
+
+      {
+         "id": "{1778f110-6822-40a0-a1a1-626d87b09c31}",
+         "name": "P25",
+
+         "type": 3,
+         "interfaceName": "n2",
+
+         "rx": {
+            "address": "239.119.138.104",
+            "port": 52296
+         },
+
+         "tx": {
+            "address": "239.119.138.104",
+            "port": 52296
+         }         
+      }
+   ]
+}
+```
+
+This bridging configuration is pretty straightforward and follows the same idea from other examples in htis Wiki.  However, pay attention to the `interfaceName` field in the group definitions.  For the `Trunk` group, we're telling EBS to use the `n1` network interface; while for the `P25` group we're telling EBS to use the `n2` network interface.
+
+Also, because we've stipulated type `3` for the groups, EBS won't be doing any processing of the packet payloads.  Instead, its just going to forward the packets back and forth between the `n1` and `n2` interfaces for those groups.
+
+>NOTE: The `P25` group is the group that the Engage clients participate on so you need to make sure that your Engage clients have this group configured with the same multicast address and port as in the bridging configuration for `P25`.  Also, we've opted not to encrypt the `P25` group in tius example for purposes of simplicity.  But that's easy to do by adding the `cryptoPassword` field to the `P25` group.
+
+Finally, here's what the `P25` group needs to look like on the Engage client side.  Of course, the multicast addresses and ports need to match the info from `bridging.json` above.  
+
+Notice how the group's ID of `{1778f110-6822-40a0-a1a1-626d87b09c31}` matches the ID of te `P25`.  While that's not necessary if we're only doing multicast, it becomes important if this group will be accessed via Rallypoints.  So best to make sure you use the same ID.
+
+The two most important elements to understand, though, is the `type` and `txAudio` items.  While we specified a `type` of `3` (raw) in the EBS bridging configuration; we specify a `type` of `1` (audio) in the Engage client configuration.  And, because of the audio group type, the Engage client will need to know how to transmit to that group.  So we need a `txAudio` element which, in this case, specifies G.711ulaw as the encoder (with a value of `1`).  This is super important because EBS is just going to relay the packets from the Engage clients to the LMR gateway - without any processing such as transcoding.  So the Engage clients need to transmit their packets in a format that the LMR gateway understands.
+
+```json
+{
+   .
+   .
+   .
+      {
+         "id": "{1778f110-6822-40a0-a1a1-626d87b09c31}",
+         "name": "P25",
+
+         "type": 1,
+
+         "rx": {
+            "address": "239.119.138.104",
+            "port": 52296
+         },
+
+         "tx": {
+            "address": "239.119.138.104",
+            "port": 52296
+         },
+
+         "txAudio": {
+            "encoder": 1,
+            "framingMs": 20,
+            "maxTxSecs": 30
+         }
+      }
+   .
+   .
+   .
+}
+```
