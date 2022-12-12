@@ -35,6 +35,7 @@ Here's a quick overview about what's here:
 - [Logging](Engage-Logging)
 - [Android Device Information Utility](RTS-DeviceInfo)
 - [Transmitting Audio Files With Engage-Cmd](Engage-Cmd-Transmit-Audio-File)
+- [Verifying RIFF Files](Using-riffverify)
 
 ## Briefs & Case Studies
 - [Load testing in Amazon Web Services](CS-AWS-Load-Testing)

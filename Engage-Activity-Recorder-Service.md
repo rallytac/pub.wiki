@@ -37,10 +37,10 @@ If you're familiar with `EBS` you're well on the path to understanding how `EAR`
     - [enginePolicy.licensing](#enginepolicylicensing)
     - [enginePolicy.networking](#enginepolicynetworking)
     - [enginePolicy.security.certificate](#enginepolicysecuritycertificate)
-- [Licensing & the Device Identifier](#licensing--the-device-identifier)
+- [Licensing \& the Device Identifier](#licensing--the-device-identifier)
 - [Recording](#recording)
 - [Monitoring](#monitoring-1)
-- [Distributed Recording & Archival](#distributed-recording--archival)
+- [Distributed Recording \& Archival](#distributed-recording--archival)
 
 # Prerequisites
 ## Operating System
@@ -496,3 +496,7 @@ Here we have `maxEventAgeSecs` of `604800` seconds - 1 week.  This means that En
 Other than this consideration, you're off the the races.
 
 Have fun!
+
+>PS. You may already know this, but by default Engage (and therefore ``EAR`` will digitally sign recordings to aid in the detection of tampering with recordings.  This signature (along with the X.509 certificate used to sign the recording) is stored inside the recorded file in a *RIFF chunk*.  If you want to verify that the file has been signed and not tampered with, use our [riffverify](Using-riffverify.md) utility.
+
+
