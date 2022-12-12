@@ -199,8 +199,10 @@ Using the elements in the certificate store is a function of the application usi
 .
 .
    "security":{
-      "certificate":"@certstore://rtsFactoryDefaultForClient",
-      "certificateKey":"@certstore://rtsFactoryDefaultForClient"
+      "certificate" : {
+         "certificate":"@certstore://rtsFactoryDefaultForClient",
+         "key":"@certstore://rtsFactoryDefaultForClient"
+      }
    }
 .
 .
