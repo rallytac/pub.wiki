@@ -1,5 +1,5 @@
 # Engage Recording Verification Tool
-Recordings made by Engage are, by defaulted, digitally signed to prevent against tampering.  This is done using [ECDSA](https://en.wikipedia.org/wiki/Elliptic_Curve_Digital_Signature_Algorithm) based on contents of the recorded file.  The resulting signature is stored inside the recorded file.
+Recordings made by Engage are, by default, digitally signed to prevent against tampering.  This is done using [ECDSA](https://en.wikipedia.org/wiki/Elliptic_Curve_Digital_Signature_Algorithm) based on contents of the recorded file.  The resulting signature is stored inside the recorded file.
 
 Now, ECDSA works it's magic using an X.509 certificate - specifically the public key of the certificate.  So if you want to check that a recording has not been tampered with, you're going to need that specific certificate.  Fortunately, you don't have to go hunting for it because Engage will automatically store the certificate in the recorded file as well.  Cool huh!?
 
