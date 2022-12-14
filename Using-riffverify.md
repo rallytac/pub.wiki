@@ -70,3 +70,75 @@ Doing the same for the bad file, we'll get ``0`` as the on-screen output and the
 $ ./riffverify bad.wav --quiet 2> /dev/null
 0
 ```
+
+### Seeing More Stuff
+How ``riffverify`` works it to call an API function inside it's Engage Engine to do the work of verification.  What comes back to ``riffverify`` is a whole lot of goop (called JSON) which describes the RIFF file.  Part of that description is a field named ``verified`` which ``riffverify`` returns as ``1`` or ``0`` depending on whether that value is true or false.  Now, seeing that you're likely normally simply interested in whether the RIFF is verified or not, ``riffverify`` doesn't send back all that JSON for you to dig around in.
+
+But ... if you're one of those fun-loving techie types who lives on the edge (...of your Aeron chair, frankly); you may be interested in all that fun JSON stuff.  So, you can tell ``riffverify`` to give it to you by specifying ``--descriptor`` on the command line, as follows:
+
+```shell
+$ ./riffverify good.wav --quiet --descriptor 2> /dev/null
+```
+
+That'll give you something like this:
+
+```shell
+{"certificate":"-----BEGIN CERTIFICATE-----\nMIIDZjCCAscCCQCty2HImU4h4TAKBggqhkjOPQQDAjCB9TELMAkGA1UEBhMCVVMx\nEzARBgNVBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxJTAjBgNVBAoM\nHFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4xSDBGBgNVBAsMPyhjKSAyMDE5\nIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4gLSBGb3IgYXV0aG9yaXplZCB1\nc2Ugb25seTEpMCcGA1UEAwwgUmFsbHkgVGFjdGljYWwgU3lzdGVtcyBSb290IENB\nIDExIzAhBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMB4XDTE5MDkw\nNzAxNTMwNloXDTI5MDkwNDAxNTMwNlowgfcxCzAJBgNVBAYTAlVTMRMwEQYDVQQI\nDApXYXNoaW5ndG9uMRAwDgYDVQQHDAdTAWF0dGxlMSUwIwYDVQQKDBxSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuMUgwRgYDVQQLDD8oYykgMjAxOSBSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuIC0gRm9yIGF1dGhvcml6ZWQgdXNlIG9ubHkx\nKzApBgNVBAMMIkVuZ2FnZSBGYWN0b3J5IERlZmF1bHQgQ2VydGlmaWNhdGUxIzAh\nBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMIGbMBAGByqGSM49AgEG\nBSuBBAAjA4GGAAQBFaIWniVXPmTjO4IcJmbXYCoKOSbqEjavLotDznTjEe0A+SJH\na4YLbIj5xTsfgq6RWRHpzFBuvOC2ToKbR6/92jIB0bHZlHL2vN6ADQi7qSC2RJEK\nJVIs1PLYfNfvNUhRvJJICPDJZ2D7xfXwxPpjLlZh+JhT6DBuGqR6QxtTRDNgpp4w\nCgYIKoZIzj0EAwIDgYwAMIGIAkIBCtpJbtTuIRs7V4xOH8It78m1dv00gfHqOG0c\nMrUJHXJFLlT9yBTjiqK4NQsaYQgWiSrYpGLQ1I9h6A/D1yVId78CQgFa33PUA2nW\nTLabPBpdN3lno75IMHBHZ/nIPWW+KhZHzcS2pEXFT9X+KuKLpCZzos7/ZYr+tWJr\nlsr93Xdm0Z9nJA==\n-----END CERTIFICATE-----\n","channels":1,"file":"good.wav","meta":"{\"engageEvent\":{\"alias\":\"USER-ENG\",\"audio\":{\"ms\":1200.0,\"samples\":9600},\"direction\":1,\"ended\":1665942587095,\"groupId\":\"engineering-00001\",\"groupName\":\"Engineering\",\"id\":\"{8a1c4db0-8ac9-4b81-818f-7df3476a716c}\",\"nodeId\":\"{e4b4974d-c823-4584-933a-ff9c03024735}\",\"rxTxFlags\":0,\"rxTxPriority\":0,\"rxTxSubchannelTag\":0,\"started\":1665942585749,\"thisNodeId\":\"{8f48de49-a46a-4fc9-9aab-1a6b3bdf68fa}\",\"txId\":0,\"type\":1,\"uri\":\"file://./data/timelines/engineering-00001/{8a1c4db0-8ac9-4b81-818f-7df3476a716c}.wav\"}}","sampleCount":9600,"signature":"30818702411E55E0CAD1E1B2FC0EEC61D8E27547D558E67C233C97E9D5C5FC333AE4DFAF744B0AB130652B00B446E6789DD2CD5957AACBDD4479979FD42FD804E4181C8DD226024201AB4B05BBD093CAF1E84419B1AFCBB552F46673FBA7FD9C3FD4040238EAFA8481A075B707A83B74179725925AEE4E3FC21D4EA95596902344F466FC8CF56C1E2B67","verified":true}
+```
+Just gorgeous, isn't it.  (And suuuuuper readable to boot!).
+
+But if you have the ``jq`` tool available, you can pipe this output into ``jq`` and make it look a little prettier, as below:
+
+```shell
+$ ./riffverify good.wav --quiet --descriptor 2> /dev/null | jq .
+```
+```json
+{
+  "certificate": "-----BEGIN CERTIFICATE-----\nMIIDZjCCAscCCQCty2HImU4h4TAKBggqhkjOPQQDAjCB9TELMAkGA1UEBhMCVVMx\nEzARBgNVBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxJTAjBgNVBAoM\nHFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4xSDBGBgNVBAsMPyhjKSAyMDE5\nIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4gLSBGb3IgYXV0aG9yaXplZCB1\nc2Ugb25seTEpMCcGA1UEAwwgUmFsbHkgVGFjdGljYWwgU3lzdGVtcyBSb290IENB\nIDExIzAhBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMB4XDTE5MDkw\nNzAxNTMwNloXDTI5MDkwNDAxNTMwNlowgfcxCzAJBgNVBAYTAlVTMRMwEQYDVQQI\nDApXYXNoaW5ndG9uMRAwDgYDVQQHDAdTAWF0dGxlMSUwIwYDVQQKDBxSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuMUgwRgYDVQQLDD8oYykgMjAxOSBSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuIC0gRm9yIGF1dGhvcml6ZWQgdXNlIG9ubHkx\nKzApBgNVBAMMIkVuZ2FnZSBGYWN0b3J5IERlZmF1bHQgQ2VydGlmaWNhdGUxIzAh\nBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMIGbMBAGByqGSM49AgEG\nBSuBBAAjA4GGAAQBFaIWniVXPmTjO4IcJmbXYCoKOSbqEjavLotDznTjEe0A+SJH\na4YLbIj5xTsfgq6RWRHpzFBuvOC2ToKbR6/92jIB0bHZlHL2vN6ADQi7qSC2RJEK\nJVIs1PLYfNfvNUhRvJJICPDJZ2D7xfXwxPpjLlZh+JhT6DBuGqR6QxtTRDNgpp4w\nCgYIKoZIzj0EAwIDgYwAMIGIAkIBCtpJbtTuIRs7V4xOH8It78m1dv00gfHqOG0c\nMrUJHXJFLlT9yBTjiqK4NQsaYQgWiSrYpGLQ1I9h6A/D1yVId78CQgFa33PUA2nW\nTLabPBpdN3lno75IMHBHZ/nIPWW+KhZHzcS2pEXFT9X+KuKLpCZzos7/ZYr+tWJr\nlsr93Xdm0Z9nJA==\n-----END CERTIFICATE-----\n",
+  "channels": 1,
+  "file": "good.wav",
+  "meta": "{\"engageEvent\":{\"alias\":\"USER-ENG\",\"audio\":{\"ms\":1200.0,\"samples\":9600},\"direction\":1,\"ended\":1665942587095,\"groupId\":\"engineering-00001\",\"groupName\":\"Engineering\",\"id\":\"{8a1c4db0-8ac9-4b81-818f-7df3476a716c}\",\"nodeId\":\"{e4b4974d-c823-4584-933a-ff9c03024735}\",\"rxTxFlags\":0,\"rxTxPriority\":0,\"rxTxSubchannelTag\":0,\"started\":1665942585749,\"thisNodeId\":\"{8f48de49-a46a-4fc9-9aab-1a6b3bdf68fa}\",\"txId\":0,\"type\":1,\"uri\":\"file://./data/timelines/engineering-00001/{8a1c4db0-8ac9-4b81-818f-7df3476a716c}.wav\"}}",
+  "sampleCount": 9600,
+  "signature": "30818702411E55E0CAD1E1B2FC0EEC61D8E27547D558E67C233C97E9D5C5FC333AE4DFAF744B0AB130652B00B446E6789DD2CD5957AACBDD4479979FD42FD804E4181C8DD226024201AB4B05BBD093CAF1E84419B1AFCBB552F46673FBA7FD9C3FD4040238EAFA8481A075B707A83B74179725925AEE4E3FC21D4EA95596902344F466FC8CF56C1E2B67",
+  "verified": true
+}
+```
+
+OK, admittedly that's not all that beautiful.  But that's mostly because your web browser or markdown reader isn't wide enough to accomodate those gigantic field values that come back.  No worries, though.  You can see it's JSON and there's fun to be had with it.  Let's check out the fields in that JSON.
+
+* ``certificate`` The public portion of X.509 certificate (PEM format) used to sign the file (if signed).
+
+* ``channels`` The number of audio channels in the file (if any).
+
+* ``file`` The full path to where the file was originally written by Engage.
+
+* ``meta`` A string of metadata associated with the file.  It's usually JSON but could be some other string too.  Present only if metadata was actually available and gathered by Engage when it made the recording.
+
+* ``sampleCount`` The number of audio samples in the file (if any).
+
+* ``signature`` The ECDSA signature in hex format (if signed).
+
+* ``verified`` True if the file passed verification, false if not.
+
+Lots of this stuff is obviously useful in different ways but its worth pointing out that the ``certificate`` field is important.  Its important because all that Engage can tell you is that the RIFF was signed with tha certificate.  It cannot tell you whether the certificate is one you trust (maybe the file you're looking at is entirely spoofed by a bad guy?).  So, to be sure to be sure (as Hollywood would have us believe everyone in Ireland says on a regular basis), you can use this certificate data to check the certificate according to your particular requirements.
+
+>BONUS ITEM: For those sufficiently astute/anal retentive, you be wondering about the file name in the JSON vs the file name used in the examples above (``good.wav`` and ``bad.wav``).  Might ``good.wav`` and ``bad.wav`` have a relationship with the ``file`` field in the JSON?  .... You'd be right.  Our two example files are just copies of the original (and then ``bad.wav`` was made bad by changing a byte it).  Now, even though the name on the file system is, say, ``good.wav``; if you look inside it, the meta data tells you that the file was originally written to ``file://./data/timelines/engineering-00001/{8a1c4db0-8ac9-4b81-818f-7df3476a716c}.wav``.  Sweet!!
+
+## Going Full Geek
+For those interested in exactly *how* the RIFF file is signed, here's the breakdown...
+
+The RIFF consists of a number of chunks.  Of significance to Engage when it's processing a RIFF for signing, it creates an ECDSA signer object and writes those chunks as follows:
+
+|Chunk|Included In Signature|
+|-|-|
+|RIFF Header (``RIFF``)|No|
+|Format Header (``WAVE``)|Yes|
+|Engage JSON Meta Data (``json``)|Yes|
+|RIFF Format (``fmt ``)|Yes|
+|Data (``data``)|Yes|
+|Engage X.509 Certificate (``cert``)|Yes|
+|Engage ECDSA Signature (``sig ``)|No|
+
+When Engage processes a RIFF file for verification.  It processes the chunks that were included in the signer - being ``WAVE``, ``json``, ``fmt ``, ``data``, and ``cert`` - in that order.
+
+We're telling you this so in the event you want to do perform independent verification, you can do so pretty easily.  [Well, easy if you know how to work with certificates, ECDSA verifiers, keys, and other fun stuff.  That is edge of (Aeron) chair stuff right here!]
