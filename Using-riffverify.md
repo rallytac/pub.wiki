@@ -120,23 +120,25 @@ OK, admittedly that's not all that beautiful.  But that's mostly because your we
 
 * ``verified`` True if the file passed verification, false if not.
 
-Lots of this stuff is obviously useful in different ways but its worth pointing out that the ``certificate`` field is important.  Its important because all that Engage can tell you is that the RIFF was signed with tha certificate.  It cannot tell you whether the certificate is one you trust (maybe the file you're looking at is entirely spoofed by a bad guy?).  So, to be sure to be sure (as Hollywood would have us believe everyone in Ireland says on a regular basis), you can use this certificate data to check the certificate according to your particular requirements.
+Lots of this stuff is obviously useful in different ways but its worth pointing out the importance of that ``certificate`` field.  Its important because all that Engage can tell you is that the RIFF was signed with that certificate.  It cannot tell you whether the certificate is one you trust (maybe the file you're looking at is entirely spoofed by a bad guy?).  So, to be sure to be sure (as Hollywood would have us believe everyone in Ireland says on a regular basis), you can use this certificate data to check the certificate according to your particular requirements.
 
->BONUS ITEM: For those sufficiently astute/anal retentive, you be wondering about the file name in the JSON vs the file name used in the examples above (``good.wav`` and ``bad.wav``).  Might ``good.wav`` and ``bad.wav`` have a relationship with the ``file`` field in the JSON?  .... You'd be right.  Our two example files are just copies of the original (and then ``bad.wav`` was made bad by changing a byte it).  Now, even though the name on the file system is, say, ``good.wav``; if you look inside it, the meta data tells you that the file was originally written to ``file://./data/timelines/engineering-00001/{8a1c4db0-8ac9-4b81-818f-7df3476a716c}.wav``.  Sweet!!
+You may, for example, want to verify that the certificate is one you trust by looking at who signed it (the Certificate Authority) or simply to see if it's one of yours by getting the signature of the certificate itself.
+
+>BONUS ITEM: For those sufficiently inquisitive, you may be wondering about the file name in the JSON vs the file name used in the examples above (``good.wav`` and ``bad.wav``).  Might ``good.wav`` and ``bad.wav`` have a relationship with the ``file`` field in the JSON?  .... You'd be right.  Our two example files are just copies of the original (and then ``bad.wav`` was made bad by changing a byte it).  Now, even though the name on the file system is, say, ``good.wav``; if you look inside it, the meta data tells you that the file was originally written to ``file://./data/timelines/engineering-00001/{8a1c4db0-8ac9-4b81-818f-7df3476a716c}.wav``.  Sweet!!
 
 ## Going Full Geek
 For those interested in exactly *how* the RIFF file is signed, here's the breakdown...
 
-The RIFF consists of a number of chunks.  Of significance to Engage when it's processing a RIFF for signing, it creates an ECDSA signer object and writes those chunks as follows:
+The RIFF consists of a number of chunks.  When Engage is processing a RIFF for signing as part of the process of writing the file to storage, it creates an ECDSA signer object and writes those chunks as follows:
 
 |Chunk|Included In Signature|
 |-|-|
 |RIFF Header (``RIFF``)|No|
-|Format Header (``WAVE``)|Yes|
-|Engage JSON Meta Data (``json``)|Yes|
-|RIFF Format (``fmt ``)|Yes|
-|Data (``data``)|Yes|
-|Engage X.509 Certificate (``cert``)|Yes|
+|Format Header (``WAVE``)|**Yes**|
+|Engage JSON Meta Data (``json``)|**Yes**|
+|RIFF Format (``fmt ``)|**Yes**|
+|Data (``data``)|**Yes**|
+|Engage X.509 Certificate (``cert``)|**Yes**|
 |Engage ECDSA Signature (``sig ``)|No|
 
 When Engage processes a RIFF file for verification.  It processes the chunks that were included in the signer - being ``WAVE``, ``json``, ``fmt ``, ``data``, and ``cert`` - in that order.
