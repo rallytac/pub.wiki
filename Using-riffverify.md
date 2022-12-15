@@ -83,7 +83,7 @@ $ ./riffverify good.wav --quiet --descriptor 2> /dev/null
 That'll give you something like this:
 
 ```shell
-{"certificate":"-----BEGIN CERTIFICATE-----\nMIIDZjCCAscCCQCty2HImU4h4TAKBggqhkjOPQQDAjCB9TELMAkGA1UEBhMCVVMx\nEzARBgNVBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxJTAjBgNVBAoM\nHFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4xSDBGBgNVBAsMPyhjKSAyMDE5\nIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4gLSBGb3IgYXV0aG9yaXplZCB1\nc2Ugb25seTEpMCcGA1UEAwwgUmFsbHkgVGFjdGljYWwgU3lzdGVtcyBSb290IENB\nIDExIzAhBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMB4XDTE5MDkw\nNzAxNTMwNloXDTI5MDkwNDAxNTMwNlowgfcxCzAJBgNVBAYTAlVTMRMwEQYDVQQI\nDApXYXNoaW5ndG9uMRAwDgYDVQQHDAdTAWF0dGxlMSUwIwYDVQQKDBxSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuMUgwRgYDVQQLDD8oYykgMjAxOSBSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuIC0gRm9yIGF1dGhvcml6ZWQgdXNlIG9ubHkx\nKzApBgNVBAMMIkVuZ2FnZSBGYWN0b3J5IERlZmF1bHQgQ2VydGlmaWNhdGUxIzAh\nBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMIGbMBAGByqGSM49AgEG\nBSuBBAAjA4GGAAQBFaIWniVXPmTjO4IcJmbXYCoKOSbqEjavLotDznTjEe0A+SJH\na4YLbIj5xTsfgq6RWRHpzFBuvOC2ToKbR6/92jIB0bHZlHL2vN6ADQi7qSC2RJEK\nJVIs1PLYfNfvNUhRvJJICPDJZ2D7xfXwxPpjLlZh+JhT6DBuGqR6QxtTRDNgpp4w\nCgYIKoZIzj0EAwIDgYwAMIGIAkIBCtpJbtTuIRs7V4xOH8It78m1dv00gfHqOG0c\nMrUJHXJFLlT9yBTjiqK4NQsaYQgWiSrYpGLQ1I9h6A/D1yVId78CQgFa33PUA2nW\nTLabPBpdN3lno75IMHBHZ/nIPWW+KhZHzcS2pEXFT9X+KuKLpCZzos7/ZYr+tWJr\nlsr93Xdm0Z9nJA==\n-----END CERTIFICATE-----\n","channels":1,"file":"good.wav","meta":"{\"engageEvent\":{\"alias\":\"USER-ENG\",\"audio\":{\"ms\":1200.0,\"samples\":9600},\"direction\":1,\"ended\":1665942587095,\"groupId\":\"engineering-00001\",\"groupName\":\"Engineering\",\"id\":\"{8a1c4db0-8ac9-4b81-818f-7df3476a716c}\",\"nodeId\":\"{e4b4974d-c823-4584-933a-ff9c03024735}\",\"rxTxFlags\":0,\"rxTxPriority\":0,\"rxTxSubchannelTag\":0,\"started\":1665942585749,\"thisNodeId\":\"{8f48de49-a46a-4fc9-9aab-1a6b3bdf68fa}\",\"txId\":0,\"type\":1,\"uri\":\"file://./data/timelines/engineering-00001/{8a1c4db0-8ac9-4b81-818f-7df3476a716c}.wav\"}}","sampleCount":9600,"signature":"30818702411E55E0CAD1E1B2FC0EEC61D8E27547D558E67C233C97E9D5C5FC333AE4DFAF744B0AB130652B00B446E6789DD2CD5957AACBDD4479979FD42FD804E4181C8DD226024201AB4B05BBD093CAF1E84419B1AFCBB552F46673FBA7FD9C3FD4040238EAFA8481A075B707A83B74179725925AEE4E3FC21D4EA95596902344F466FC8CF56C1E2B67","verified":true}
+{"certDescriptor":{"fingerprint":"7D:1A:6C:E6:C0:EC:53:1C:9D:99:20:48:81:E3:C3:87:43:31:C3:26","issuer":"/C=US/ST=Washington/L=Seattle/O=Rally Tactical Systems, Inc./OU=(c) 2019 Rally Tactical Systems, Inc. - For authorized use only/CN=Rally Tactical Systems Root CA 1/emailAddress=support@rallytac.com","notAfter":"Sep  4 01:53:06 2029 GMT","notBefore":"Sep  7 01:53:06 2019 GMT","selfSigned":false,"serial":"AD:CB:61:C8:99:4E:21:E1","subject":"/C=US/ST=Washington/L=Seattle/O=Rally Tactical Systems, Inc./OU=(c) 2019 Rally Tactical Systems, Inc. - For authorized use only/CN=Engage Factory Default Certificate/emailAddress=support@rallytac.com","version":1},"certPem":"-----BEGIN CERTIFICATE-----\nMIIDZjCCAscCCQCty2HImU4h4TAKBggqhkjOPQQDAjCB9TELMAkGA1UEBhMCVVMx\nEzARBgNVBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxJTAjBgNVBAoM\nHFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4xSDBGBgNVBAsMPyhjKSAyMDE5\nIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4gLSBGb3IgYXV0aG9yaXplZCB1\nc2Ugb25seTEpMCcGA1UEAwwgUmFsbHkgVGFjdGljYWwgU3lzdGVtcyBSb290IENB\nIDExIzAhBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMB4XDTE5MDkw\nNzAxNTMwNloXDTI5MDkwNDAxNTMwNlowgfcxCzAJBgNVBAYTAlVTMRMwEQYDVQQI\nDApXYXNoaW5ndG9uMRAwDgYDVQQHDAdTZWF0dGxlMSUwIwYDVQQKDBxSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuMUgwRgYDVQQLDD8oYykgMjAxOSBSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuIC0gRm9yIGF1dGhvcml6ZWQgdXNlIG9ubHkx\nKzApBgNVBAMMIkVuZ2FnZSBGYWN0b3J5IERlZmF1bHQgQ2VydGlmaWNhdGUxIzAh\nBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMIGbMBAGByqGSM49AgEG\nBSuBBAAjA4GGAAQBFaIWniVXPmTjO4IcJmbXYCoKOSbqEjavLotDznTjEe0A+SJH\na4YLbIj5xTsfgq6RWRHpzFBuvOC2ToKbR6/92jIB0bHZlHL2vN6ADQi7qSC2RJEK\nJVIs1PLYfNfvNUhRvJJICPDJZ2D7xfXwxPpjLlZh+JhT6DBuGqR6QxtTRDNgpp4w\nCgYIKoZIzj0EAwIDgYwAMIGIAkIBCtpJbtTuIRs7V4xOH8It78m1dv00gfHqOG0c\nMrUJHXJFLlT9yBTjiqK4NQsaYQgWiSrYpGLQ1I9h6A/D1yVId78CQgFa33PUA2nW\nTLabPBpdN3lno75IMHBHZ/nIPWW+KhZHzcS2pEXFT9X+KuKLpCZzos7/ZYr+tWJr\nlsr93Xdm0Z9nJA==\n-----END CERTIFICATE-----\n","channels":9600,"file":"good.wav","meta":"{\"engageEvent\":{\"alias\":\"MGR-ENG001\",\"audio\":{\"ms\":1200.0,\"samples\":9600},\"direction\":1,\"ended\":1665942587095,\"groupId\":\"eng001\",\"groupName\":\"Engineering\",\"id\":\"{8a1c4db0-8ac9-4b81-818f-7df3476a716c}\",\"nodeId\":\"{e4b4974d-c823-4584-933a-ff9c03024735}\",\"rxTxFlags\":0,\"rxTxPriority\":0,\"rxTxSubchannelTag\":0,\"started\":1665942585749,\"thisNodeId\":\"{8f48de49-a46a-4fc9-9aab-1a6b3bdf68fa}\",\"txId\":0,\"type\":1,\"uri\":\"file://./data/timelines/eng001/{8a1c4db0-8ac9-4b81-818f-7df3476a716c}.wav\"}}","sampleCount":0,"signature":"30818702411E55E0CAD1E1B2FC0EEC61D8E27547D558E67C233C97E9D5C5FC333AE4DFAF744B0AB130652B00B446E6789DD2CD5957AACBDD4479979FD42FD804E4181C8DD226024201AB4B05BBD093CAF1E84419B1AFCBB552F46673FBA7FD9C3FD4040238EAFA8481A075B707A83B74179725925AEE4E3FC21D4EA95596902344F466FC8CF56C1E2B67","verified":false}
 ```
 Just gorgeous, isn't it.  (And suuuuuper readable to boot!).
 
@@ -94,19 +94,47 @@ $ ./riffverify good.wav --quiet --descriptor 2> /dev/null | jq .
 ```
 ```json
 {
-  "certificate": "-----BEGIN CERTIFICATE-----\nMIIDZjCCAscCCQCty2HImU4h4TAKBggqhkjOPQQDAjCB9TELMAkGA1UEBhMCVVMx\nEzARBgNVBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxJTAjBgNVBAoM\nHFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4xSDBGBgNVBAsMPyhjKSAyMDE5\nIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4gLSBGb3IgYXV0aG9yaXplZCB1\nc2Ugb25seTEpMCcGA1UEAwwgUmFsbHkgVGFjdGljYWwgU3lzdGVtcyBSb290IENB\nIDExIzAhBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMB4XDTE5MDkw\nNzAxNTMwNloXDTI5MDkwNDAxNTMwNlowgfcxCzAJBgNVBAYTAlVTMRMwEQYDVQQI\nDApXYXNoaW5ndG9uMRAwDgYDVQQHDAdTAWF0dGxlMSUwIwYDVQQKDBxSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuMUgwRgYDVQQLDD8oYykgMjAxOSBSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuIC0gRm9yIGF1dGhvcml6ZWQgdXNlIG9ubHkx\nKzApBgNVBAMMIkVuZ2FnZSBGYWN0b3J5IERlZmF1bHQgQ2VydGlmaWNhdGUxIzAh\nBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMIGbMBAGByqGSM49AgEG\nBSuBBAAjA4GGAAQBFaIWniVXPmTjO4IcJmbXYCoKOSbqEjavLotDznTjEe0A+SJH\na4YLbIj5xTsfgq6RWRHpzFBuvOC2ToKbR6/92jIB0bHZlHL2vN6ADQi7qSC2RJEK\nJVIs1PLYfNfvNUhRvJJICPDJZ2D7xfXwxPpjLlZh+JhT6DBuGqR6QxtTRDNgpp4w\nCgYIKoZIzj0EAwIDgYwAMIGIAkIBCtpJbtTuIRs7V4xOH8It78m1dv00gfHqOG0c\nMrUJHXJFLlT9yBTjiqK4NQsaYQgWiSrYpGLQ1I9h6A/D1yVId78CQgFa33PUA2nW\nTLabPBpdN3lno75IMHBHZ/nIPWW+KhZHzcS2pEXFT9X+KuKLpCZzos7/ZYr+tWJr\nlsr93Xdm0Z9nJA==\n-----END CERTIFICATE-----\n",
-  "channels": 1,
+  "certDescriptor": {
+    "fingerprint": "7D:1A:6C:E6:C0:EC:53:1C:9D:99:20:48:81:E3:C3:87:43:31:C3:26",
+    "issuer": "/C=US/ST=Washington/L=Seattle/O=Rally Tactical Systems, Inc./OU=(c) 2019 Rally Tactical Systems, Inc. - For authorized use only/CN=Rally Tactical Systems Root CA 1/emailAddress=support@rallytac.com",
+    "notAfter": "Sep  4 01:53:06 2029 GMT",
+    "notBefore": "Sep  7 01:53:06 2019 GMT",
+    "selfSigned": false,
+    "serial": "AD:CB:61:C8:99:4E:21:E1",
+    "subject": "/C=US/ST=Washington/L=Seattle/O=Rally Tactical Systems, Inc./OU=(c) 2019 Rally Tactical Systems, Inc. - For authorized use only/CN=Engage Factory Default Certificate/emailAddress=support@rallytac.com",
+    "version": 1
+  },
+  "certPem": "-----BEGIN CERTIFICATE-----\nMIIDZjCCAscCCQCty2HImU4h4TAKBggqhkjOPQQDAjCB9TELMAkGA1UEBhMCVVMx\nEzARBgNVBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxJTAjBgNVBAoM\nHFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4xSDBGBgNVBAsMPyhjKSAyMDE5\nIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4gLSBGb3IgYXV0aG9yaXplZCB1\nc2Ugb25seTEpMCcGA1UEAwwgUmFsbHkgVGFjdGljYWwgU3lzdGVtcyBSb290IENB\nIDExIzAhBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMB4XDTE5MDkw\nNzAxNTMwNloXDTI5MDkwNDAxNTMwNlowgfcxCzAJBgNVBAYTAlVTMRMwEQYDVQQI\nDApXYXNoaW5ndG9uMRAwDgYDVQQHDAdTZWF0dGxlMSUwIwYDVQQKDBxSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuMUgwRgYDVQQLDD8oYykgMjAxOSBSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuIC0gRm9yIGF1dGhvcml6ZWQgdXNlIG9ubHkx\nKzApBgNVBAMMIkVuZ2FnZSBGYWN0b3J5IERlZmF1bHQgQ2VydGlmaWNhdGUxIzAh\nBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMIGbMBAGByqGSM49AgEG\nBSuBBAAjA4GGAAQBFaIWniVXPmTjO4IcJmbXYCoKOSbqEjavLotDznTjEe0A+SJH\na4YLbIj5xTsfgq6RWRHpzFBuvOC2ToKbR6/92jIB0bHZlHL2vN6ADQi7qSC2RJEK\nJVIs1PLYfNfvNUhRvJJICPDJZ2D7xfXwxPpjLlZh+JhT6DBuGqR6QxtTRDNgpp4w\nCgYIKoZIzj0EAwIDgYwAMIGIAkIBCtpJbtTuIRs7V4xOH8It78m1dv00gfHqOG0c\nMrUJHXJFLlT9yBTjiqK4NQsaYQgWiSrYpGLQ1I9h6A/D1yVId78CQgFa33PUA2nW\nTLabPBpdN3lno75IMHBHZ/nIPWW+KhZHzcS2pEXFT9X+KuKLpCZzos7/ZYr+tWJr\nlsr93Xdm0Z9nJA==\n-----END CERTIFICATE-----\n",
+  "channels": 9600,
   "file": "good.wav",
-  "meta": "{\"engageEvent\":{\"alias\":\"USER-ENG\",\"audio\":{\"ms\":1200.0,\"samples\":9600},\"direction\":1,\"ended\":1665942587095,\"groupId\":\"engineering-00001\",\"groupName\":\"Engineering\",\"id\":\"{8a1c4db0-8ac9-4b81-818f-7df3476a716c}\",\"nodeId\":\"{e4b4974d-c823-4584-933a-ff9c03024735}\",\"rxTxFlags\":0,\"rxTxPriority\":0,\"rxTxSubchannelTag\":0,\"started\":1665942585749,\"thisNodeId\":\"{8f48de49-a46a-4fc9-9aab-1a6b3bdf68fa}\",\"txId\":0,\"type\":1,\"uri\":\"file://./data/timelines/engineering-00001/{8a1c4db0-8ac9-4b81-818f-7df3476a716c}.wav\"}}",
-  "sampleCount": 9600,
+  "meta": "{\"engageEvent\":{\"alias\":\"MGR-ENG001\",\"audio\":{\"ms\":1200.0,\"samples\":9600},\"direction\":1,\"ended\":1665942587095,\"groupId\":\"eng001\",\"groupName\":\"Engineering\",\"id\":\"{8a1c4db0-8ac9-4b81-818f-7df3476a716c}\",\"nodeId\":\"{e4b4974d-c823-4584-933a-ff9c03024735}\",\"rxTxFlags\":0,\"rxTxPriority\":0,\"rxTxSubchannelTag\":0,\"started\":1665942585749,\"thisNodeId\":\"{8f48de49-a46a-4fc9-9aab-1a6b3bdf68fa}\",\"txId\":0,\"type\":1,\"uri\":\"file://./data/timelines/eng001/{8a1c4db0-8ac9-4b81-818f-7df3476a716c}.wav\"}}",
+  "sampleCount": 0,
   "signature": "30818702411E55E0CAD1E1B2FC0EEC61D8E27547D558E67C233C97E9D5C5FC333AE4DFAF744B0AB130652B00B446E6789DD2CD5957AACBDD4479979FD42FD804E4181C8DD226024201AB4B05BBD093CAF1E84419B1AFCBB552F46673FBA7FD9C3FD4040238EAFA8481A075B707A83B74179725925AEE4E3FC21D4EA95596902344F466FC8CF56C1E2B67",
-  "verified": true
+  "verified": false
 }
 ```
 
 OK, admittedly that's not all that beautiful.  But that's mostly because your web browser or markdown reader isn't wide enough to accomodate those gigantic field values that come back.  No worries, though.  You can see it's JSON and there's fun to be had with it.  Let's check out the fields in that JSON.
 
-* ``certificate`` The public portion of X.509 certificate (PEM format) used to sign the file (if signed).
+* ``certDescriptor`` The public portion of X.509 certificate (parsed) used to sign the file (if signed).
+
+* ``certDescriptor.fingerprint`` The certificate's fingerprint as calculated by the underlying crypto module.
+
+* ``certDescriptor.issuer`` The certificate's issuing entity - the CA.
+
+* ``certDescriptor.notAfter`` The timestamp after which the certificate is no longer valid.
+
+* ``certDescriptor.notBefore`` The timestamp before which the certificate is not valid.
+
+* ``certDescriptor.selfSigned`` Indicates whether the certificate was self-signed.
+
+* ``certDescriptor.serial`` The certificate's serial number as calculated by the underlying crypto module.
+
+* ``certDescriptor.subject`` The certificate's subject data.
+
+* ``certDescriptor.version`` The certificate's X.509 version number.
+
+* ``certPem`` The public portion of X.509 certificate (PEM format) used to sign the file (if signed).
 
 * ``channels`` The number of audio channels in the file (if any).
 
@@ -124,7 +152,7 @@ Lots of this stuff is obviously useful in different ways but its worth pointing 
 
 You may, for example, want to verify that the certificate is one you trust by looking at who signed it (the Certificate Authority) or simply to see if it's one of yours by getting the signature of the certificate itself.
 
->BONUS ITEM: For those sufficiently inquisitive, you may be wondering about the file name in the JSON vs the file name used in the examples above (``good.wav`` and ``bad.wav``).  Might ``good.wav`` and ``bad.wav`` have a relationship with the ``file`` field in the JSON?  .... You'd be right.  Our two example files are just copies of the original (and then ``bad.wav`` was made bad by changing a byte it).  Now, even though the name on the file system is, say, ``good.wav``; if you look inside it, the meta data tells you that the file was originally written to ``file://./data/timelines/engineering-00001/{8a1c4db0-8ac9-4b81-818f-7df3476a716c}.wav``.  Sweet!!
+>BONUS ITEM: For those sufficiently inquisitive, you may be wondering about the file name in the JSON vs the file name used in the examples above (``good.wav`` and ``bad.wav``).  Might ``good.wav`` and ``bad.wav`` have a relationship with the ``file`` field in the JSON?  .... You'd be right.  Our two example files are just copies of the original (and then ``bad.wav`` was made bad by changing a byte it).  Now, even though the name on the file system is, say, ``good.wav``; if you look inside it, the meta data tells you that the file was originally written to ``file://./data/timelines/eng001/{8a1c4db0-8ac9-4b81-818f-7df3476a716c}.wav``.  Sweet!!
 
 ## Going Full Geek
 For those interested in exactly *how* the RIFF file is signed, here's the breakdown...
