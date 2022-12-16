@@ -20,23 +20,108 @@ Something like this:
 
 Now, for purposes of, say, redundancy, we setup two EBS instances so that if one of them falls over (actually that would never happen because our software has absolutely no bugs and has NEVER EVER EVER been known to crash!), we'd want the other one to automatically take over.  Also, we need to be absolutely sure that only one EBS is active at any one time because if two are active, we'd end up with a packet loop and nasty things would ensue.
 
-This situation would create a loop and kill the system pretty quickly.
+This situation would create a loop and kill the system pretty quickly as both instances of EBS will be passing the *SAME* traffic between the MANET and the enterprise network - and therefore *EACH OTHER*!
 <p  style="text-align:center">
 <img src="res/nsm/nsm-p2.png" width="300">
 </p>
 
 
-We want something like this!
+We want something like the following where only one EBS is active (green) while the other is idle (orange).
 <p  style="text-align:center">
 <img src="res/nsm/nsm-p3.png" width="300">
 </p>
 
-
-Of course we could modify EBS to check in with it's "partner" and coordinate with it who is active.  But say we're not using EBS.  Maybe we're using Rallypoints, or Engage Activity Recorders, or someone else's software that we have no hope of changing.  Even if we could change the software to support this kind of thing, we'd need to change all of those components.  And for those that cannot be changed, we're SOL!  So we need something else to take care of this very specialized task and which can be used in a generic fashion for all situations where we want to apply the "Highlander Principle" ("*The can be only one*").
+Of course we could modify EBS to check in with it's "partner" and coordinate with it who is active.  But say we're not using EBS.  Maybe we're using Rallypoints, or Engage Activity Recorders, or someone else's software that we have no hope of changing.  Even if we could change the software to support this kind of thing, we'd need to change all of those components.  And for those that cannot be changed, we're S-O-L!  So we need something else to take care of this very specialized task and which can be used in a generic fashion for all situations where we want to apply the "Highlander Principle" ("*There can be only one*").
 
 >OK, we made up that business of "Highlander Principle".  It's not a thing.  But it does sound cool - no?
 
 Anyway ... let's just add a little to our requirement.  Perhaps, instead of just 2 instances of EBS in our example, we want 3.  Maybe 4?  Maybe 137?  (Yeah, we've seen that kind of thing before.)  And ... let's say that instead of just EBS, we have a combination of stuff on each gateway machine - let's say an instance of EBS and an RP on each of our 137 machines.  Modifying all those components for each machine and having each instance on each machine coordinating with other instances of itself on the other 136 machines; will become quite painful and messy very quickly.
 
+Here's an idea of that - gnarly huh?
+<p  style="text-align:center">
+<img src="res/nsm/nsm-p3.a.png" width="300">
+</p>
+
 So, we figured that we'd build something outside of all this that is solely responsible for this hairy scary coordination business and leave the other goodies to perform the jobs they're specialized in.
 
+How ``nsm`` works is by communicating with other instances of itself on other machines on the network to determine who is responsible for a resource.  Now, as *resource* is simply something you give a name to.  The term doesn't mean anything special to ``nsm``, its just a name that has meaning for your setup.  In our example, we'll name our resource "*ebs-gateway*" to represent EBS.  We want ``nsm`` to determine which *ebs-gateway* is to be active and, when that determination is made, take some form of action.
+
+We'll get to the action stuff and dive more into multiple resources and other fun stuff further on.  Right now we'll take a look at how ``nsm`` operates.
+
+## How's It Work?
+In our example where we have two EBS instances, we'll add ``nsm`` to each computer housing an EBS instance.  Then, we configure ``nsm`` to communicate with other ``nsm`` instances over the **MANET** - and exclusively over the MANET.  We say exclusively because what we're fundamentally interested in having only one EBS at a time connected to the ... **MANET**!
+
+It looks something like this.
+<p  style="text-align:center">
+<img src="res/nsm/nsm-p4.png" width="300">
+</p>
+
+Here we've installed ``nsm`` on each machine, told it to use the network interface card that connects to the MANET, and gave it a shared address inside the MANET to chat on - this is typically IP multicast but you also tell ``nsm`` to use IP broadcast.
+
+And there we have it: the little blue boxes talk to each other over the shared blue "pipe" inside the MANET, coordinating between each other who's in charge of what.
+
+Its really important to understand that the "pipe" inside the MANET cannot be a point-to-point connection.  Rather, it has to be a point-to-multipoint connection like multicast or broadcast.  The reason for this is twofold: first, you'd have to know the IP addresses of the machines running NSM and keep those updated on each NSM instance as things change.  Second, if we have more than two instances of NSM, it quickly becomes more and more cumbersome to manage that IP addressing business.  So, simply using multicast (or broadcast if you really have to) solves the problem.
+
+Also, and probably most important frankly, is that ``nsm`` speaks to its peers over the MANET - not the enterprise network.  That's because what we're trying to figue out is who is connected to the *MANET*, not who's connected to the enterprise network.  Hopfully that makes sense.
+
+### States
+As it's name hopefully conveys, ``nsm`` is a *state machine* that operates over a network.  Those states are ``idle``, ``goingActive``, and ``active``.
+
+- ``idle`` means that ``nsm`` is just that - idle.  It's not doing anything other than listening to the network (that shared pipe on the MANET).
+
+- ``goingActive`` means that ``nsm`` has decided it should activate soon - but it's not active yet.
+
+- ``active``, of course, means that its active.
+
+When ``nsm`` starts up, it starts in the ``idle`` state.  It attaches to the shared pipe and listens for a little while to see if there are any *declarations* from other ``nsm`` instances about their state(s).  If it doesn't hear any declarations ``nsm`` transitions to a ``goingActive`` state and begins sending out declarations of its own indicating its ***intent to go active***.  This goes on for a little while and, assuming ``nsm`` doesn't receive declarations from other ``nsm`` instances about them either going active or active, it finally transitions to an active state.
+
+Now, in the ``idle`` state, ``nsm`` does not transmit any traffic - it just listens.  When it goes into the ``goingActive`` state, it begins sending traffic (the declaration) asserting that it is going active.  When it transitions to the ``active`` state, it continues sending traffic but, this time, the content of the traffic is an indication that the ``nsm`` is now active.  Pretty straightforward.
+
+>These declarations - be they for ``goingActive`` or ``active`` - are typically sent every second.  You might think this will use up a ton of bandwidth.  And you'd be right depending on what you think a *ton* is.  For us, a *ton of traffic* is anything more than 1kbps.  ``nsm`` typically uses 1-3kbps bandwidth.  So, on networks that have megabits of bandwidth or even hundreds of kilobits of bandwidth, ``nsm``'s minor traffic load is not even noise.  But here at RTS we don't like using bandwidth that much, so we're always trying to get that traffic profile down as much as we can.  We'll just agree that we're being paranoid and leave it at that.
+
+Anyway ... once an ``nsm`` instance has gone active, all the other ``nsm`` instances go into ``idle`` state and stop sending any traffic.  So the bottom-line is that 99% of the time, only the active ``nsm`` instance is sending traffic on the network.  That remaining 1% covers the situation where the MANET is not delivering packets quickly enough (around 5 seconds delay) to the other ``nsm`` instances which, in turn, will start their transitioning process and begin sending their own traffic.  However, as soon as an instance that is ``goingActive`` (or even ``active``) sees a declaration from another instance that it's either going active or is, in fact, already active with a higher *election token*; the receiving instance shuts up immediately and goes back to an idle state.  Its kinda cool!
+
+### Election Token
+We mentioned the term *election token* above.  There's nothing particularly magical about it.  All the token is is a random number that ``nsm`` dynamically calculates for each resource its responsible for (we'll talk about multiple resources shortly).  The token is used to determine who should actually go active in the event two or more instances of ``nsm`` figure they're the one to go active.  Imagine this: two ``nsm`` instances - **A** and **B**.  Imagine they start up on their respective machines at the same time, attach to the MANET at the same time, and start their timing counters at the same time.  In practice there's about a 0.000001% (not an empircal number by the way) chance of that actually happening.  But, imagine it does.
+
+In that situation, **A** and **B** are going to get into a situaiton where they'll simultaneously enter ``goingActive`` and begin transmitting their declarations.  Of course, each peer will ostensibly receive the other peer's packet at around the same time.  Without a token of some sort, neither end will know whether to continue going active or to back down to an idle state.  So we have a token.  Let's say **A** calculates a token of ``55`` and **B** calculates a token of ``137``.  When **A** receives **B**'s declaration, it compares **B**'s token of ``137`` to its own token of ``55``.  Its obvious that **A** at that point determines that **B** must win and **A** (being the good citizen it is), acknowledges **B** winning the "election" and backs down to an idle state.  **B** on the other hand does the same thing and determines that it should continue on its path to declare its intention to go active for a little while and, eventually transition to an active state.
+
+All the while while **B** stays online and ``active``, **A** will just listen for declarations and stay in its ``idle`` state.  However, if **B** goes away, **A** will reach a timeout point and transition to the ``goingActive`` state.  At that point it recalculates its token; tossing away the previous value of ``55``.  From then on - at least for the duration of ``goingActive`` and (potentially) ``active``, the new token value is used.  Let's say its ``7721``.
+
+OK, let's assume that in this scenario, **B** didn't actualy "go away", **A** just stopped receiving **B**' declarations - maybe because the network wasn't feeling well, tons of packets got corrupted, the MANET briefly partioned, or whatever.  So now we have both **A** and **B** active!
+
+That would be bad if ``nsm`` was stupid software.  But it's not (we think).  Rather, both **A** and **B**, upon receiving the others' declaration both do the same thing as before - looking at that token to decide who wins.  Well, **A** will see **B**'s value of ``137`` and compare it to its token of ``7721``.  **A** won't do anything - it'll just stay active.  **B** on the other hand does the same thing and, obviously, figures out right away its lost an "election" it wasn't even part of an has effectively been ousted from office so to speak.  (This is sounding too political right now, isn't it?)
+
+Anyway, the point is that ``nsm`` works really hard to ensure that only one instance is ``active`` at a time and in the event of two (or more) active instances, quickly resolves the dispute.  Given timing issues (such as network propagation delay and other nasties), there's always a chance in those situations that there will briefly be two or more active instances of ``nsm`` but that kind of "glaring" is rare and very short-lived - generally no longer than a second or two if it ever happens at all.
+
+### So ... What Now?
+OK, we've covered how ``nsm`` works and how it talks to its peers.  But, so what?  What does ``nsm`` actually do with this terrific capability.  Well, the answer is ... nothing!
+
+Actually, it doesn't do nothing.  It does something.  But something generic in nature.  We didn't want to have custom versions of ``nsm`` for every customer and for every scenario.  So, we've kept the core ``nsm`` logic simple and straightforward (and unchanged) and put in place the ability for ``nsm`` to run operating system command-lines every time a state transition happens.  Those command-lines are defined by you rather than ``nsm`` so you can do anything you want when your command-line (usually a script of some sort) is invoked.
+
+When ``nsm`` enters its ``idle`` state, it runs a command-line specified as ``onIdle`` in its configuration.  Likewise, when it transitions to ``goingActive`` or ``active``, it'll run the ``onGoingActive`` and ``onActive`` command-line respectively.  The contents of those command-lines/scripts/whatever is entirely up to you to define.
+
+In our example of ensuring that only one EBS is active, you can imagine that we'd want to start EBS running when ``nsm`` goes ``active``, and stop EBS running otherwise.
+
+Here's some examples where we have EBS on a Linux machine running under ``systemd``:
+
+#### onIdle.sh
+```shell
+#!/bin/bash
+sudo systemctl stop engagebridged
+```
+
+#### onGoingActive.sh
+```shell
+#!/bin/bash
+# Nothing to be done for EBS during goingActive
+```
+
+
+#### onActive.sh
+```shell
+#!/bin/bash
+sudo systemctl start engagebridged
+```
+
+These scripts are only invoked during state transition - so you don't need to be concerned about the script being called multiple times for the same state.  However, to be safe, you may want to do some checking of your own for the state of your goodies.  In our example of using ``systemd``, its no big problem as we can call ``systemd`` to start EBS as often as we want - it'll just ignore a start request if EBS is already running.  Same goes for stopping it.
