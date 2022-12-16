@@ -60,7 +60,7 @@ Here we've installed ``nsm`` on each machine, told it to use the network interfa
 
 And there we have it: the little blue boxes talk to each other over the shared blue "pipe" inside the MANET, coordinating between each other who's in charge of what.
 
-Its really important to understand that the "pipe" inside the MANET cannot be a point-to-point connection.  Rather, it has to be a point-to-multipoint connection like multicast or broadcast.  The reason for this is twofold: first, you'd have to know the IP addresses of the machines running NSM and keep those updated on each NSM instance as things change.  Second, if we have more than two instances of NSM, it quickly becomes more and more cumbersome to manage that IP addressing business.  So, simply using multicast (or broadcast if you really have to) solves the problem.
+Its really important to understand that the "pipe" inside the MANET cannot be a point-to-point connection.  Rather, it has to be a point-to-multipoint connection like multicast or broadcast.  The reason for this is twofold: first, you'd have to know the IP addresses of the machines running ``nsm`` and keep those updated on each ``nsm`` instance as things change.  Second, if we have more than two instances of ``nsm``, it quickly becomes more and more cumbersome to manage that IP addressing business.  So, simply using multicast (or broadcast if you really have to) solves the problem.
 
 Also, and probably most important frankly, is that ``nsm`` speaks to its peers over the MANET - not the enterprise network.  That's because what we're trying to figue out is who is connected to the *MANET*, not who's connected to the enterprise network.  Hopfully that makes sense.
 
@@ -99,7 +99,7 @@ OK, we've covered how ``nsm`` works and how it talks to its peers.  But, so what
 
 Actually, it doesn't do nothing.  It does something.  But something generic in nature.  We didn't want to have custom versions of ``nsm`` for every customer and for every scenario.  So, we've kept the core ``nsm`` logic simple and straightforward (and unchanged) and put in place the ability for ``nsm`` to run operating system command-lines every time a state transition happens.  Those command-lines are defined by you rather than ``nsm`` so you can do anything you want when your command-line (usually a script of some sort) is invoked.
 
-When ``nsm`` enters its ``idle`` state, it runs a command-line specified as ``onIdle`` in its configuration.  Likewise, when it transitions to ``goingActive`` or ``active``, it'll run the ``onGoingActive`` and ``onActive`` command-line respectively.  The contents of those command-lines/scripts/whatever is entirely up to you to define.
+When ``nsm`` enters its ``idle`` state, it runs a command-line specified as ``onIdle`` in its configuration.  Likewise, when it transitions to ``goingActive`` or ``active``, it'll run the ``onGoingActive`` and ``onActive`` command-lines respectively.  The contents of those command-lines/scripts/whatever is entirely up to you to define.
 
 In our example of ensuring that only one EBS is active, you can imagine that we'd want to start EBS running when ``nsm`` goes ``active``, and stop EBS running otherwise.
 
@@ -125,3 +125,57 @@ sudo systemctl start engagebridged
 ```
 
 These scripts are only invoked during state transition - so you don't need to be concerned about the script being called multiple times for the same state.  However, to be safe, you may want to do some checking of your own for the state of your goodies.  In our example of using ``systemd``, its no big problem as we can call ``systemd`` to start EBS as often as we want - it'll just ignore a start request if EBS is already running.  Same goes for stopping it.
+
+### Configuration
+Configuring ``nsm`` - like pretty much all our softwae - is done using a JSON file.  By default, ``nsm`` will look for ``nsm_conf.json`` in the directory where the ``nsm`` executable is located but you can override this with a command-line option (see below).
+
+Here's abbreviated example of a bare-minimum configuration.  We'll look at the full configuration later one.
+
+```json
+{
+    "id": "nsm-kit-01",
+
+    "networking": {
+        "interfaceName": "en0",
+        "address": "239.17.18.19",
+        "port": 8513
+    },
+
+    "resources":[        
+        "ebs-gateway"
+    ],
+
+    "run": {
+        "onIdle": "./onIdle.sh",
+        "beforeGoingActive": "./beforeGoingActive.sh",
+        "onGoingActive": "./onGoingActive.sh",
+        "beforeActive": "./beforeActive.sh",
+        "onActive": "./onActive.sh"
+    }
+}
+
+```
+
+The ``id`` field must UNIQUELY identify the instance of ``nsm``.  If you screw this up and have duplicate ``id``'s in your environment, bad things will happen.  In the example we've given the instance and ID but, if you don't, ``nsm`` will automatically generate one every time it starts.  Actually, unless you specifically want to set your own IDs, just leave the ``id`` blank and let ``nsm`` take care of it.
+
+Next, the ``interfaceName`` is important because it tells ``nsm`` which of the computer's network interfaces are to be used for connectivity to the MANET.
+
+The ``address`` and ``port`` are the multicast address and port to use - all instances need to use the same address and port obviously.  (If you want to use broadcast, set the ``address`` to ``255.255.255.255`.)
+
+Next, there's an **array**/**list** of resource names.  For our initial example, we've just got one resource name: ``ebs-gateway``.
+
+Finally, the ``run`` section tells ``nsm`` what commands to run at various times.  We already spoke about ``onIdle``, ``onGoingActive``, and ``onActive``.  But what about those others?  Well, ``beforeGoingActive`` will be invoked before ``nsm`` even tries to enter the ``goingActive`` state.  Similarly ``beforeActive`` will be invoked before ``nsm`` actually tries to go active.  
+
+In the case of ``beforeGoingActive``, ``nsm`` expects the invocation to return a string that defines/overrides the range within which its random token is to be calculated.  By default, this range is from ``1000000`` to ``2000000``, meaning that the token will be calculated to fall inside this range.  But, let's say that you've got some cool logic on your box which you use to determine that the local machine is more "important" than any other "common" machine.  If that's the case, your script for ``beforeGoingActive`` would, say, return something like ``2000001-3000000``.
+
+Now, your local ``nsm``'s token is totally going to win whatever election dispute there is because it's token has tipped the scales to its own advantage.  (Here we go again with the polictical stuff ...!)
+
+Whatever logic you want to use to determine your token range is entirely up to you.  Some thoughts, though, on this:
+
+- The machine is a beefed-up core server system vs a mobile kit machine.
+- The machine has better networking capabilities than anyone else.
+- CPU or memory or network utilization on the machine has trended low.
+- Organizational security policy dictates the machine must be used if available.
+- Whatever else takes your fancy.
+
+The ``beforeActive`` script, on the other hand, is pretty much like a sanity check where ``nsm`` gets is final permission to enter the ``active`` state.  So, let's say that at the last-minute we want our machine to back off for whatever reason, we can cancel the operation.  All that ``nsm`` cares about here is whether the script returns ``1`` or ``0``.  If it returns ``1``, ``nsm`` will proceed to ``active``.  If the script returns ``0``, ``nsm`` will back off and return to an ``idle`` state.
