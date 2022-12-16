@@ -21,7 +21,7 @@ Now, for purposes of, say, redundancy, we setup two EBS instances so that if one
 
 This situation would create a loop and kill the system pretty quickly.
 <p>
-<img src="/res/nsm/nsm-p2.png" width="400">
+<img src="res/nsm/nsm-p2.png" width="400">
 </p>
 
 
