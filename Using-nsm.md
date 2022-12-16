@@ -20,7 +20,9 @@ Something like this:
 Now, for purposes of, say, redundancy, we setup two EBS instances so that if one of them falls over (actually that would never happen because our software has absolutely no bugs and has NEVER EVER EVER been known to crash!), we'd want the other one to automatically take over.  Also, we need to be absolutely sure that only one EBS is active at any one time because if two are active, we'd end up with a packet loop and nasty things would ensue.
 
 This situation would create a loop and kill the system pretty quickly.
-![image](res/nsm/nsm-p2.png)
+<p>
+<img src="/res/nsm/nsm-p2.png" width="400">
+</p>
 
 
 We want something like this!
