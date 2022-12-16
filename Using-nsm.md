@@ -22,7 +22,9 @@ Now, for purposes of, say, redundancy, we setup two EBS instances so that if one
 This situation would create a loop and kill the system pretty quickly.
 ![image](res/nsm/nsm-p2.png)
 
+
 We want something like this!
+
 ![image](res/nsm/nsm-p3.png)
 
 Of course we could modify EBS to check in with it's "partner" and coordinate with it who is active.  But say we're not using EBS.  Maybe we're using Rallypoints, or Engage Activity Recorders, or someone else's software that we have no hope of changing.  Even if we could change the software to support this kind of thing, we'd need to change all of those components.  And for those that cannot be changed, we're SOL!  So we need something else to take care of this very specialized task and which can be used in a generic fashion for all situations where we want to apply the "Highlander Principle" ("*The can be only one*").
