@@ -178,7 +178,7 @@ Whatever logic you want to use to determine your token range is entirely up to y
 - Organizational security policy dictates the machine must be used if available.
 - Whatever else takes your fancy.
 
-The ``beforeActive`` script, on the other hand, is pretty much like a sanity check where ``nsm`` gets its final permission to enter the ``active`` state.  So, let's say that at the last-minute we want our machine to back off for whatever reason, we can cancel the operation.  All that ``nsm`` cares about here is whether the script returns ``1`` or ``0``.  If it returns ``1``, ``nsm`` will proceed to ``active``.  If the script returns ``0``, ``nsm`` will back off and return to an ``idle`` state.
+The ``beforeActive`` script, on the other hand, is pretty much like a sanity check where ``nsm`` gets final permission to enter the ``active`` state.  So, let's say that at the last-minute we want our machine to back off for whatever reason, we can cancel the operation.  All that ``nsm`` cares about here is whether the script returns ``1`` or ``0``.  If it returns ``1``, ``nsm`` will proceed to ``active``.  If the script returns ``0``, ``nsm`` will back off and return to an ``idle`` state.
 
 
 Here's some examples:
@@ -198,3 +198,153 @@ else
     echo "0"
 fi
 ```
+
+## Detailed Configuration
+Finally, the good geek stuff.  Here's a full example of ``nsm_conf.json``:
+
+```json
+{
+        "id": "",
+        "favorUptime": false,
+        "networking": {
+                "interfaceName": "en0",
+                "address": "239.17.18.19",
+                "port": 8513,
+                "ttl": 64,
+                "txOversend": 0,
+                "rxLossPercentage": 0,
+                "rxErrorPercentage": 0,
+                "txLossPercentage": 0,
+                "txErrorPercentage": 0,
+                "cryptoPassword": ""
+        },
+        "resources": [
+                "ebs_gateway"
+        ],
+        "run": {
+                "onIdle": "./onIdle.sh",
+                "beforeGoingActive": "./beforeGoingActive.sh",
+                "onGoingActive": "./onGoingActive.sh",
+                "beforeActive": "./beforeActive.sh",
+                "onActive": "./onActive.sh"
+        },
+        "timing": {
+                "txIntervalSecs": 1,
+                "transitionWaitSecs": 5,
+                "internalMultiplier": 1
+        },
+        "electionToken": {
+                "start": 1000000,
+                "end": 2000000
+        },
+        "logging": {
+                "level": 4,
+                "dashboard": true,
+                "logCommandOutput": false
+        }
+}
+```
+
+And here's the breakdown:
+- ``id`` As explained earlier, this is the unique ID for this instance of ``nsm``.  Unless you have a specific need to track instances, just leave this field empty.
+
+- ``favorUptime`` When calculating it's election token ``nsm`` doesn't just take into account the range in which the random value must fall.  It leaves a few bits available in the final calculated value to take into account how long the instance of ``nsm`` has been running.  If this value is ``false``, ``nsm`` will leave those bits at zero.  However, if set to ``true``, ``nsm`` will factor in the number of seconds that its been running to skew the election to itself.  The logic being that an instance of ``nsm`` thats been running longer is likely more stable and therefore better qualified to be active over other instances.
+
+- ``networking.interfaceName`` The name of the network card/device that connects the machine to the MANET.
+
+- ``networking.address``  The multicast IP address that all instances of ``nsm`` will communicate on via the MANET.  Specify ``255.255.255.255`` if you'd rather have ``nsm`` use broadcast than multicast.
+
+- ``networking.port`` The multicast/broadcast IP port that ``nsm`` must use.
+
+- ``networking.ttl`` The Time-To-Live value that ``nsm`` will set on the UDP packets it transmits.  Make sure this value is sufficiently large for packets to traverse the entire MANET.
+
+- ``networking.txOversend`` Tells ``nsm`` how many *additional* packets to send every tie it transmits.  A zero value will only result in a single packet being sent each time.  A value of ``1`` will cause 1 extra to be sent each time, ``2`` for two extra packets, and so on.  This is useful if you're experience significant packet loss on your MANET - in which case you should probably sort that problem out as soon as possible.
+
+- ``networking.rxLossPercentage`` Specifies the percentage of received packets that ``nsm`` should throw away.  This is only really useful if you're troubelshooting your system and want to see how ``nsm`` will deal with packet loss.  For example, if you want to simulate 15% packets loss on your MANET, plug in ``15`` here.  Generally, though, leave this at ``0``.
+
+- ``networking.rxErrorPercentage`` Sort of like ``networking.rxLossPercentage`` but, in this case, simulates corruption of packets on your MANET.
+
+- ``networking.txLossPercentage`` Pretty much the same as ``networking.rxLossPercentage`` but simulates loss at the transmitting end.
+
+- ``networking.txErrorPercentage`` Same as ``networking.rxErrorPercentage`` but, in this case, simulates corruption at the transmitting end.
+
+- ``resources`` This is an array/list of resources that you want ``nsm`` to manage.  All instances of ``nsm`` managing the same resources need to have the same list - obviously.  Now, the reason this is a list and not just a single value is that ``nsm`` can handle multiple resources simultaneously.  We'll delve into that in the next section.
+
+- ``run.onIdle`` You know what this is from earlier - run this command when ``nsm`` transitions to an ``idle`` state.
+
+- ``run.beforeGoingActive`` Run this before transitioning to ``goingActive``.  See above for more.
+
+- ``run.onGoingActive`` Run this once transitioned to ``goingActive``.
+
+- ``run.beforeActive`` Explained before.  If this command returns ``1`` continue to transitioning to ``active``.  Otherwise, revert to ``idle``.
+
+- ``run.onActive`` Run this once ``nsm`` has transitioned to ``active``.
+
+- ``timing.txIntervalSecs`` How often to transmit packets when in ``goingActive`` or ``active`` state.  Generally you should leave this at ``1`` or you run the risk of causing some network-wide race conditions.
+
+- ``timing.transitionWaitSecs`` How long to wait before transitioning to a new state.  The default of ``5`` is a pretty good number but feel free to play with it.  However, if you try to make it less that ``3`` seconds, ``nsm`` will bark at you and refuse to operate because there's all kinds of race conditions across you network that can be created if you mess this up.
+
+- ``timing.internalMultiplier`` By default this is set to ``1`` - and you should leave it that way.  However, if you want to play with ``nsm`` or want transitions, packet transmissions, and all that happen faster or slower, set a value here that will be multiplied with ``timing.txIntervalSecs`` and ``timing.transitionWaitSecs``.  For example: if you want to artificially slow things down - say to half the normal speed - set a value of ``2``.  If you want to speed things up - say to double the normal pace - set a value of ``0.5``.  Be careful with this setting (and the other ``timing`` values for that matter) as misconfiguration and mismatched timings on different ``nsm`` instances can have serious ramifications for the network-wide state machine.
+
+>This is where we absolve ourselves of any responsibility for things going south on you if you configure ``nsm`` incorrectly.  Consider your settings changes VERY carefully when you make them.
+
+### Multiple Resources
+As promised, let's take a quick look at the ``resources`` section of the configuration file.  In our examples we've only shown a single named resource (``ebs-gateway``) being managed.  But you can specific a whole lot of resources if that makes sense.  For example:
+
+```json
+.
+.
+.
+    "resources": [
+                "ebs_gateway",
+                "pli_monitor",
+                "netmonitor",
+                "system_database",
+                "video_stream1",
+                "video_stream2"
+        ],
+.
+.
+.
+```
+
+The logic described in this document applies to each resource in this list, independently.  So, let's say that on the machines in the network, we have EBS (as in our examples), and we also have an application that is handling Position Location Information (PLI), a network monitor, some sort of distributed database, and two video streams.  And we want to make sure that only one instance of each of those resources is ``active`` at any one time.
+
+Now, we could just do this on a machine-by-machine basis and use a single resource - say ``primary_server`` - and when it goes active, turn on our EBS, PLI, network monitor, database, and the video streams.  Everything will, of course, happen on that one machine.
+
+But if we'd like ``nsm`` to effectively distribute those resource management tasks across the network according to its election algorithm, we split our resources out as shown in the list above.  In that case, an instance of ``nsm`` might be active for the EBS resource, while another is handling the database and the first video stream, while a third instance is handling the PLI business and the second video stream.
+
+That is hopefully pretty straightforward to understand but there's the question of those command lines ...  how do they know ***which** resource they're being invoked for?
+
+Well, that's simple - ``nsm`` will pass the resource name as the first parameter to the command line.  So, say for instance we specify ``./onActive.sh`` for the ``run.onActive`` element in the configuration, the actual command that ``nsm`` will execute will be:
+
+```shell
+./onActive.sh <resource_name>
+```
+
+So, if the ``ebs_gateway`` resource goes active, the command invoked will be:
+
+```shell
+./onActive.sh ebs_gateway
+```
+
+
+If the ``video_stream1`` resource goes active, the command invoked will be:
+
+```shell
+./onActive.sh video_stream1
+```
+
+... and so on.
+
+Also, these commands are invoked seperately for each resource's state transition - ``nsm`` does not batch up command-line invocations for multiple resources as it doesn't really make much sense given that each resource can transition at different times to the others.
+
+## Other Areas Of Use
+
+Hopefully you think that ``nsm`` is just the coolest toy you've ever seen and are in awe of the spectular software we develop here at RTS.  (*Please say you are!*)
+
+Regardless, you're likely thinking that this thing can be used for other purposes than just MANET interaction.  You're right - ``nsm`` doesn't *really* care if you're using a MANET.  All it wants to do is communicate with other instances of itself and automatically elect an active instance.  It doesn't even need to connect to a MANET for its shared pipe - you can happily use ``nsm`` on your regular network for all kinds of situations where you need to apply the *Highlander Principle*  (OK, now that term is a thing - we like it too!)
+
+For example, use ``nsm`` to build out hot-standby systems for redundancy purposes.  Or use it to solve issues with routing and ingress/egress on your enterprise network.  Maybe you want to do something like have a guarantee that only a single controller entity will be active for your sexy new distributed logic engine (nah, we don't even know what that means but it sounds awesome).
+
+Have fun!
