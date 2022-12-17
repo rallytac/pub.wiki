@@ -349,6 +349,7 @@ If the ``video_stream1`` resource goes active, the command invoked will be:
 
 Also, these commands are invoked seperately for each resource's state transition - ``nsm`` does not batch up command-line invocations for multiple resources as it doesn't really make much sense given that each resource can transition at different times to the others.
 
+### Asymmetric Resource Lists
 By the way not all ``nsm`` instances have to have the same resource list.  So you might have instance **A** have:
 
 ```json
