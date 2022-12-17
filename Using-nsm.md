@@ -90,12 +90,12 @@ All the while while **B** stays online and ``active``, **A** will just listen fo
 
 OK, let's assume that in this scenario, **B** didn't actualy "go away", **A** just stopped receiving **B**' declarations - maybe because the network wasn't feeling well, tons of packets got corrupted, the MANET briefly partioned, or whatever.  So now we have both **A** and **B** active!
 
-That would be bad if ``nsm`` was stupid software.  But it's not (we think).  Rather, both **A** and **B**, upon receiving the others' declaration both do the same thing as before - looking at that token to decide who wins.  Well, **A** will see **B**'s value of ``137`` and compare it to its token of ``7721``.  **A** won't do anything - it'll just stay active.  **B** on the other hand does the same thing and, obviously, figures out right away its lost an "election" it wasn't even part of an has effectively been ousted from office so to speak.  (This is sounding too political right now, isn't it?)
+That would be bad if ``nsm`` was stupid software.  But it's not (we think).  Rather, both **A** and **B**, upon receiving the others' declaration both do the same thing as before - looking at that token to decide who wins.  Well, **A** will see **B**'s value of ``137`` and compare it to its token of ``7721``.  **A** won't do anything - it'll just stay active.  **B** on the other hand does the same thing and, obviously, figures out right away its lost an "election" it wasn't even part of and has effectively been ousted from office so to speak.  (This is sounding too political right now, isn't it?)
 
 Anyway, the point is that ``nsm`` works really hard to ensure that only one instance is ``active`` at a time and in the event of two (or more) active instances, quickly resolves the dispute.  Given timing issues (such as network propagation delay and other nasties), there's always a chance in those situations that there will briefly be two or more active instances of ``nsm`` but that kind of "glaring" is rare and very short-lived - generally no longer than a second or two if it ever happens at all.
 
 ### So ... What Now?
-OK, we've covered how ``nsm`` works and how it talks to its peers.  But, so what?  What does ``nsm`` actually do with this terrific capability.  Well, the answer is ... nothing!
+Right, we've covered how ``nsm`` works and how it talks to its peers.  But, so what?  What does ``nsm`` actually do with this terrific capability.  Well, the answer is ... nothing!
 
 Actually, it doesn't do nothing.  It does something.  But something generic in nature.  We didn't want to have custom versions of ``nsm`` for every customer and for every scenario.  So, we've kept the core ``nsm`` logic simple and straightforward (and unchanged) and put in place the ability for ``nsm`` to run operating system command-lines every time a state transition happens.  Those command-lines are defined by you rather than ``nsm`` so you can do anything you want when your command-line (usually a script of some sort) is invoked.
 
@@ -127,9 +127,9 @@ sudo systemctl start engagebridged
 These scripts are only invoked during state transition - so you don't need to be concerned about the script being called multiple times for the same state.  However, to be safe, you may want to do some checking of your own for the state of your goodies.  In our example of using ``systemd``, its no big problem as we can call ``systemd`` to start EBS as often as we want - it'll just ignore a start request if EBS is already running.  Same goes for stopping it.
 
 ### Configuration
-Configuring ``nsm`` - like pretty much all our softwae - is done using a JSON file.  By default, ``nsm`` will look for ``nsm_conf.json`` in the directory where the ``nsm`` executable is located but you can override this with a command-line option (see below).
+Configuring ``nsm`` - like pretty much all our software - is done using a JSON file.  By default, ``nsm`` will look for ``nsm_conf.json`` in the directory where the ``nsm`` executable is located but you can override this with a command-line option (see below).
 
-Here's abbreviated example of a bare-minimum configuration.  We'll look at the full configuration later one.
+Here's abbreviated example of a bare-minimum configuration.  We'll look at the full configuration later on.
 
 ```json
 {
@@ -156,11 +156,11 @@ Here's abbreviated example of a bare-minimum configuration.  We'll look at the f
 
 ```
 
-The ``id`` field must UNIQUELY identify the instance of ``nsm``.  If you screw this up and have duplicate ``id``'s in your environment, bad things will happen.  In the example we've given the instance and ID but, if you don't, ``nsm`` will automatically generate one every time it starts.  Actually, unless you specifically want to set your own IDs, just leave the ``id`` blank and let ``nsm`` take care of it.
+The ``id`` field must UNIQUELY identify the instance of ``nsm``.  If you screw this up and have duplicate ``id``'s in your environment, bad things will happen.  In the example we've given the instance an ID but, if you don't, ``nsm`` will automatically generate one every time it starts.  Actually, unless you specifically want to set your own IDs, just leave the ``id`` blank and let ``nsm`` take care of it.
 
 Next, the ``interfaceName`` is important because it tells ``nsm`` which of the computer's network interfaces are to be used for connectivity to the MANET.
 
-The ``address`` and ``port`` are the multicast address and port to use - all instances need to use the same address and port obviously.  (If you want to use broadcast, set the ``address`` to ``255.255.255.255`.)
+The ``address`` and ``port`` are the multicast address and port to use - all instances need to use the same address and port obviously.  (If you want to use broadcast, set the ``address`` to ``255.255.255.255``.)
 
 Next, there's an **array**/**list** of resource names.  For our initial example, we've just got one resource name: ``ebs-gateway``.
 
@@ -174,7 +174,7 @@ Whatever logic you want to use to determine your token range is entirely up to y
 
 - The machine is a beefed-up core server system vs a mobile kit machine.
 - The machine has better networking capabilities than anyone else.
-- CPU or memory or network utilization on the machine has trended low.
+- CPU or memory or network utilization on the machine has historically trended low.
 - Organizational security policy dictates the machine must be used if available.
 - Whatever else takes your fancy.
 
@@ -200,7 +200,7 @@ fi
 ```
 
 ## Detailed Configuration
-Finally, the good geek stuff.  Here's a full example of ``nsm_conf.json``:
+Finally, the delicious geeky stuff.  Here's a full example of ``nsm_conf.json``:
 
 ```json
 {
@@ -260,9 +260,9 @@ And here's the breakdown:
 
 - ``networking.cryptoPassword`` If specified, this string will be used as a baseline to generate an AES128 key with which to encrypt UDP traffic.  Be aware that the encryption logic that ``nsm`` uses is more than simple AES128. Rather, each packet contains not just the encrypted data but some additional goodies to help protect against intrusion, replay attacks, timing attacks, and so on.  Its probably a little bit of overkill but we're kinda paranoid around here.  Of course, each ``nsm`` instance needs to use the same key.  And one more thing, the encryption increases bandwidth utilization by around 75%.  That sounds like a lot - and it is - but its that way because ``nsm``'s payload is so small that the overhead added by the encryption will take it from around 200 bytes per packet (depending on resource count) to around 350 bytes per packet.
 
-- ``networking.txOversend`` Tells ``nsm`` how many *additional* packets to send every tie it transmits.  A zero value will only result in a single packet being sent each time.  A value of ``1`` will cause 1 extra to be sent each time, ``2`` for two extra packets, and so on.  This is useful if you're experience significant packet loss on your MANET - in which case you should probably sort that problem out as soon as possible.
+- ``networking.txOversend`` Tells ``nsm`` how many *additional* packets to send every time it transmits.  A zero value will only result in a single packet being sent each time.  A value of ``1`` will cause 1 extra to be sent each time, ``2`` for two extra packets, and so on.  This is useful if you're experiencing significant packet loss on your MANET - in which case you should probably sort that problem out as soon as possible.
 
-- ``networking.rxLossPercentage`` Specifies the percentage of received packets that ``nsm`` should throw away.  This is only really useful if you're troubelshooting your system and want to see how ``nsm`` will deal with packet loss.  For example, if you want to simulate 15% packets loss on your MANET, plug in ``15`` here.  Generally, though, leave this at ``0``.
+- ``networking.rxLossPercentage`` Specifies the percentage of received packets that ``nsm`` should throw away.  This is only really useful if you're troubelshooting your system and want to see how ``nsm`` will deal with packet loss.  For example, if you want to simulate 15% packet loss on your MANET, plug in ``15`` here.  Generally, though, leave this at ``0``.
 
 - ``networking.rxErrorPercentage`` Sort of like ``networking.rxLossPercentage`` but, in this case, simulates corruption of packets on your MANET.
 
@@ -298,7 +298,7 @@ And here's the breakdown:
  
  - ``logging.logCommandOutput`` If *NOT* in dashboard mode, shows the output from the commands invoked during state transitions.  Useful if you're debugging your commands.  Generally leave this at ``false``.
   
->This is where we absolve ourselves of any responsibility for things going south on you if you configure ``nsm`` incorrectly.  Consider your settings changes VERY carefully when you make them.
+>***IMPORTANT***: This is where we absolve ourselves of any responsibility for things going south on you if you configure ``nsm`` incorrectly.  Consider your settings changes VERY carefully when you make them.
 
 ### Multiple Resources
 As promised, let's take a quick look at the ``resources`` section of the configuration file.  In our examples we've only shown a single named resource (``ebs-gateway``) being managed.  But you can specific a whole lot of resources if that makes sense.  For example:
@@ -352,7 +352,7 @@ If the ``video_stream1`` resource goes active, the command invoked will be:
 Also, these commands are invoked seperately for each resource's state transition - ``nsm`` does not batch up command-line invocations for multiple resources as it doesn't really make much sense given that each resource can transition at different times to the others.
 
 ### Asymmetric Resource Lists
-By the way not all ``nsm`` instances have to have the same resource list.  So you might have instance **A** have:
+By the way, not all ``nsm`` instances have to have the same resource list.  So you might have instance **A** have:
 
 ```json
 .
@@ -386,6 +386,11 @@ And instance **B** have:
 ```
 
 In that example, **A** will always "win" for ``netmonitor`` and ``system_database``, while **B** will always win for ``pli_monitor``, ``video_stream1``, and ``video_stream2``.  Responsibility for the shared resource - ``ebs_gateway`` - would be duked out by **A** and **B**.
+
+## Many, Many Instances
+Our examples have just shown two instances: **A** and **B**.  Don't let that fool you, ``nsm`` will (should?) scale as much as you need.  If you have 10 instances or 100 or 1,000; it's core logic remains unchanged.  And, because ``nsm`` uses multicast (or broadcast) and because only the active (or going active) instance actually transmits traffic on the network, there's very little bandwidth being used no matter how many instances you have.
+
+In our internal testing we scaled an ``nsm`` setup to just shy of 100 instances and all worked well with network bandwidth seldom exceeding 2kbps.  When we started forcing errors and purposefully mismatch timings, we did have some spikes - but those spikes seldom went above 10kbps.  And that was at 65% packet loss, all kinds of corruption, and so on.
 
 ## Other Areas Of Use
 
