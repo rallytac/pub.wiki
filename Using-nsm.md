@@ -178,4 +178,23 @@ Whatever logic you want to use to determine your token range is entirely up to y
 - Organizational security policy dictates the machine must be used if available.
 - Whatever else takes your fancy.
 
-The ``beforeActive`` script, on the other hand, is pretty much like a sanity check where ``nsm`` gets is final permission to enter the ``active`` state.  So, let's say that at the last-minute we want our machine to back off for whatever reason, we can cancel the operation.  All that ``nsm`` cares about here is whether the script returns ``1`` or ``0``.  If it returns ``1``, ``nsm`` will proceed to ``active``.  If the script returns ``0``, ``nsm`` will back off and return to an ``idle`` state.
+The ``beforeActive`` script, on the other hand, is pretty much like a sanity check where ``nsm`` gets its final permission to enter the ``active`` state.  So, let's say that at the last-minute we want our machine to back off for whatever reason, we can cancel the operation.  All that ``nsm`` cares about here is whether the script returns ``1`` or ``0``.  If it returns ``1``, ``nsm`` will proceed to ``active``.  If the script returns ``0``, ``nsm`` will back off and return to an ``idle`` state.
+
+
+Here's some examples:
+
+#### beforeGoingActive.sh
+```shell
+#!/bin/bash
+echo "2000001-3000000"
+```
+
+#### beforeActive.sh
+```shell
+#!/bin/bash
+if [ some_magic_condition_is_satisfied_and_we_can_continue_to_active ]; then
+    echo "1"
+else
+    echo "0"
+fi
+```
