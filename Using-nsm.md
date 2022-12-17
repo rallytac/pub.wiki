@@ -349,6 +349,41 @@ If the ``video_stream1`` resource goes active, the command invoked will be:
 
 Also, these commands are invoked seperately for each resource's state transition - ``nsm`` does not batch up command-line invocations for multiple resources as it doesn't really make much sense given that each resource can transition at different times to the others.
 
+By the way not all ``nsm`` instances have to have the same resource list.  So you might have instance **A** have:
+
+```json
+.
+.
+.
+    "resources": [
+                "ebs_gateway",
+                "netmonitor",
+                "system_database",
+        ],
+.
+.
+.
+```
+
+And instance **B** have:
+
+```json
+.
+.
+.
+    "resources": [
+                "ebs_gateway",
+                "pli_monitor",
+                "video_stream1",
+                "video_stream2"
+        ],
+.
+.
+.
+```
+
+In that example, **A** will always "win" for ``netmonitor`` and ``system_database``, while **B** will always win for ``pli_monitor``, ``video_stream1``, and ``video_stream2``.  Responsibility for the shared resource - ``ebs_gateway`` - would be duked out by **A** and **B**.
+
 ## Other Areas Of Use
 
 Hopefully you think that ``nsm`` is just the coolest toy you've ever seen and are in awe of the spectular software we develop here at RTS.  (*Please say you are!*)
