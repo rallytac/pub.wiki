@@ -238,8 +238,8 @@ Finally, the good geek stuff.  Here's a full example of ``nsm_conf.json``:
                 "end": 2000000
         },
         "logging": {
-                "level": 4,
-                "dashboard": true,
+                "level": 1,
+                "dashboard": false,
                 "logCommandOutput": false
         }
 }
@@ -286,6 +286,16 @@ And here's the breakdown:
 
 - ``timing.internalMultiplier`` By default this is set to ``1`` - and you should leave it that way.  However, if you want to play with ``nsm`` or want transitions, packet transmissions, and all that happen faster or slower, set a value here that will be multiplied with ``timing.txIntervalSecs`` and ``timing.transitionWaitSecs``.  For example: if you want to artificially slow things down - say to half the normal speed - set a value of ``2``.  If you want to speed things up - say to double the normal pace - set a value of ``0.5``.  Be careful with this setting (and the other ``timing`` values for that matter) as misconfiguration and mismatched timings on different ``nsm`` instances can have serious ramifications for the network-wide state machine.
 
+- ``electionToken.start`` The start of the election token range.  Override this at runtime with the firstvalue returned from ``run.beforeGoingActive`` as described earlier.
+
+- ``electionToken.end`` The end of the election token range.  Override this at runtime with the second value returned from ``run.beforeGoingActive`` as described earlier.
+
+- ``logging.level`` Levels are ``0`` (FATAL), ``1`` (ERROR), ``2`` (WARNING), ``3`` (INFO), and ``4`` (DEBUG).  Generally you'd want to leave this at ``1``.  
+  
+ - ``logging.dashboard`` Presents a cute little ``dashboard`` where you can see your resources, their states, packet details, and so on.  Only useful when you're running ``nsm`` in a terminal.  Of no use when ``nsm`` is running the background - where it usually would live.  Generally leave this at ``false``.
+ 
+ - ``logging.logCommandOutput`` If *NOT* in dashboard mode, shows the output from the commands invoked during state transitions.  Useful if you're debugging your commands.  Generally leave this at ``false``.
+  
 >This is where we absolve ourselves of any responsibility for things going south on you if you configure ``nsm`` incorrectly.  Consider your settings changes VERY carefully when you make them.
 
 ### Multiple Resources
