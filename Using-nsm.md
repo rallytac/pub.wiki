@@ -211,12 +211,12 @@ Finally, the good geek stuff.  Here's a full example of ``nsm_conf.json``:
                 "address": "239.17.18.19",
                 "port": 8513,
                 "ttl": 64,
+                "cryptoPassword": "",
                 "txOversend": 0,
                 "rxLossPercentage": 0,
                 "rxErrorPercentage": 0,
                 "txLossPercentage": 0,
-                "txErrorPercentage": 0,
-                "cryptoPassword": ""
+                "txErrorPercentage": 0
         },
         "resources": [
                 "ebs_gateway"
@@ -257,6 +257,8 @@ And here's the breakdown:
 - ``networking.port`` The multicast/broadcast IP port that ``nsm`` must use.
 
 - ``networking.ttl`` The Time-To-Live value that ``nsm`` will set on the UDP packets it transmits.  Make sure this value is sufficiently large for packets to traverse the entire MANET.
+
+- ``networking.cryptoPassword`` If specified, this string will be used as a baseline to generate an AES128 key with which to encrypt UDP traffic.  Be aware that the encryption logic that ``nsm`` uses is more than simple AES128. Rather, each packet contains not just the encrypted data but some additional goodies to help protect against intrusion, replay attacks, timing attacks, and so on.  Its probably a little bit of overkill but we're kinda paranoid around here.  Of course, each ``nsm`` instance needs to use the same key.  And one more thing, the encryption increases bandwidth utilization by around 75%.  That sounds like a lot - and it is - but its that way because ``nsm``'s payload is so small that the overhead added by the encryption will take it from around 200 bytes per packet (depending on resource count) to around 350 bytes per packet.
 
 - ``networking.txOversend`` Tells ``nsm`` how many *additional* packets to send every tie it transmits.  A zero value will only result in a single packet being sent each time.  A value of ``1`` will cause 1 extra to be sent each time, ``2`` for two extra packets, and so on.  This is useful if you're experience significant packet loss on your MANET - in which case you should probably sort that problem out as soon as possible.
 
