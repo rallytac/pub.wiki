@@ -303,7 +303,7 @@ total 117720
 Here's some useful things to us that may be useful to you.
 
 ### Capturing Log Output
-All of our software uses logging extensively.  Those logs typically go to the sandard output device (`STDOUT`) which is general your terminal window/screen.  However, when the container is running in the background, all that logging output stays inside the container.  We want to see it.
+All of our software uses logging extensively.  Those logs typically go to the standard output device (`STDOUT`) which is general your terminal window/screen.  However, when the container is running in the background, all that logging output stays inside the container.  We want to see it.
 
 Now, when our software (and any software for that matter) runs as a Linux daemon, `STDOUT` is redirected to the *journaling system* of the OS.  And you can view those journals either as historical logs or realtime output.  Docker can redirect the container's output in a similar fashion as follows with the `--log-driver=journald` argument:
 
@@ -405,10 +405,10 @@ The answer is pretty simple though - store the data *outside* the container and 
 
 A *Volume* is simply a storage location on the host operating system that is managed by Docker and mapped into the container as a mounted directory - making it part of the file system inside the container.
 
-Here's how you make a volume named `rallytac.com`.
+Here's how you make a volume named `rts-shared-volume`.
 
 ```shell
-$ sudo docker volume create rallytac.com
+$ sudo docker volume create rts-shared-volume
 ```
 
 To see a list of your volumes:
@@ -416,20 +416,20 @@ To see a list of your volumes:
 $ sudo docker volume ls
 
 DRIVER    VOLUME NAME
-local     rallytac.com
+local     rts-shared-volume
 ```
 
 To get more detailed information:
 ```shell
-$ sudo docker volume inspect rallytac.com
+$ sudo docker volume inspect rts-shared-volume
 
 [
     {
         "CreatedAt": "2022-12-20T09:43:59-08:00",
         "Driver": "local",
         "Labels": {},
-        "Mountpoint": "/var/snap/docker/common/var-lib-docker/volumes/rallytac.com/_data",
-        "Name": "rallytac.com",
+        "Mountpoint": "/var/snap/docker/common/var-lib-docker/volumes/rts-shared-volume/_data",
+        "Name": "rts-shared-volume",
         "Options": {},
         "Scope": "local"
     }
@@ -438,16 +438,16 @@ $ sudo docker volume inspect rallytac.com
 
 Here, the `Mountpoint` is especially interesting - it tells us where this volume's data is stored on the host's file system.  This means that if we want to exchange data with the container(s) from the host machine, we'd update files in that directory on the host.
 
-Our first candidate for such data are `rallypointd_conf.json` and `rallypointd.certstore`.  Instead of burning them into the image - and therefore every resulting container of that image - we'll put them somewhere under `/var/snap/docker/common/var-lib-docker/volumes/rallytac.com/_data` on the host file system.
+Our first candidates for such data are `rallypointd_conf.json` and `rallypointd.certstore`.  Instead of burning them into the image - and therefore every resulting container of that image - we'll put them somewhere under `/var/snap/docker/common/var-lib-docker/volumes/rts-shared-volume/_data` on the host file system.
 
 Now, we'd kinda like to preserve our traditional/normal/legacy directory structure as best we can so we'll make a directory named `/etc/rallypointd` under `_data` and then copy those two files into it.  Something like this:
 
 ```shell
-$ mkdir -p "/var/snap/docker/common/var-lib-docker/volumes/rallytac.com/_data/etc/rallypointd"
+$ mkdir -p "/var/snap/docker/common/var-lib-docker/volumes/rts-shared-volume/_data/etc/rallypointd"
 
-$ cp "rallypointd_conf.json" "/var/snap/docker/common/var-lib-docker/volumes/rallytac.com/_data/etc/rallypointd/"
+$ cp "rallypointd_conf.json" "/var/snap/docker/common/var-lib-docker/volumes/rts-shared-volume/_data/etc/rallypointd/"
 
-$ cp "rallypointd.certstore" "/var/snap/docker/common/var-lib-docker/volumes/rallytac.com/_data/etc/rallypointd/"
+$ cp "rallypointd.certstore" "/var/snap/docker/common/var-lib-docker/volumes/rts-shared-volume/_data/etc/rallypointd/"
 ```
 
 Of course, we're going to want to get that stuff out of our Dockerfile and rebuild it.  Here's what it looks like now:
@@ -466,14 +466,14 @@ CMD ["/usr/sbin/rallypointd"]
 To run it we simply need to tell Docker to mount that volume into the container with the `-v` option:
 
 ```shell
-$ sudo docker run --log-driver=journald -d -p 7443:7443 -v rallytac.com:/rallytac.com rts-rallypointd
+$ sudo docker run --log-driver=journald -d -p 7443:7443 -v rts-shared-volume:/rallytac rts-rallypointd
 ```
 
->The `-v` argument is pretty straightforward.  It says to mount the volume named `rallytac.com` into the container's file system at `/rallytac.com` - effectively creating a new directory off the container's root directory named `/rallytac.com`.
+>The `-v` argument is pretty straightforward.  It says to mount the volume named `rts-shared-volume` into the container's file system at `/rallytac` - effectively creating a new directory off the container's root directory named `/rallytac`.
 
-Now, when our RP references this shared area, it would do so from `/rallytac.com` as its root shared directory.  For example, you'll recall we made `/etc/rallypointd`  on the `rallytac.com` volume earlier and dropped in those files.  Hence, from the outside, `rallypointd_conf.json` would be found at `/var/snap/docker/common/var-lib-docker/volumes/rallytac.com/_data/etc/rallypointd/rallypointd_conf.json`; while inside the container it would be found at `/rallytac.com/etc/rallypointd/rallypointd_conf.json`.
+Now, when our RP references this shared area, it would do so from `/rallytac` as its root shared directory.  For example, you'll recall we made `/etc/rallypointd`  on the `rts-shared-volume` volume earlier and dropped in those files.  Hence, from the outside, `rallypointd_conf.json` would be found at `/var/snap/docker/common/var-lib-docker/volumes/rts-shared-volume/_data/etc/rallypointd/rallypointd_conf.json`; while inside the container it would be found at `/rallytac/etc/rallypointd/rallypointd_conf.json`.
 
-This means a coupke of minor changes to that RP configuration file.  Specifically, the file locations that reference `/etc` would now be `/rallytac.com/etc`.
+This means a couple of minor changes to that RP configuration file.  Specifically, the file locations that reference `/etc` would now be `/rallytac/etc`.
 
 Something like this:
 ```json
@@ -481,10 +481,10 @@ Something like this:
 
 ...would change to:
 
-"certStoreFileName":"/rallytac.com/etc/rallypointd/rallypointd.certstore"
+"certStoreFileName":"/rallytac/etc/rallypointd/rallypointd.certstore"
 ```
 
-The same goes for anything else the RP would normally find at `/etc` - just add `/rallytac.com` at the front of the path and you're golden.
+The same goes for anything else the RP would normally find at `/etc` - just add `/rallytac` at the front of the path and you're golden.
 
 # TODO
 Hey!  this is a work in progress.  Here's what's coming in the next exciting installments.
