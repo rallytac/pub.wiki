@@ -24,7 +24,7 @@ First off, the RP (like most of our software) is largely a self-contained execut
 
 Next, the RP requires a configuration file (`rallypointd_conf.json`) and its certificate store (`rallypointd.certstore`).  If we're connecting the RP to other peer RPs in a mesh we'd have another file like `peers.json`.
 
-Finally, these files - the RP executable and the aforementioned configuration files - need to be placed on the machine where they're be running.  (Well, duh!  But its an important point to make.)
+Finally, these files - the RP executable and the aforementioned configuration files - need to be placed on the machine where they'll be running.  (Well, duh!  But its an important point to make.)
 
 Now, normally, you'd simply install the RP using a pre-built installation package you got from us.  On Red Hat distros you'd be installing using `yum`, on Debian distros you'd be using `apt`, and on Windows you'd use the RP installer executable.  (We're only going to cover Linux in this document though.)
 
