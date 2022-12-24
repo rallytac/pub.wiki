@@ -38,7 +38,7 @@ All the installer really does is copy the files into the right locations, and se
 Our Docker image is going to do pretty much the same thing but with a couple of twists.
 
 ### Dockerfile
-When we tell Docker to build our image we're going to point it to a file name `Dockerfile` which contains instructions for creating the image.  Here's what it looks like for an RP to be run on Ubuntu.
+When we tell Docker to build our image we're going to point it to a file name `Dockerfile` which contains instructions for creating the image.  Here's what it looks like for a Dockerized RP to be run on Ubuntu.
 
 ```docker
 FROM ubuntu:latest
@@ -215,7 +215,7 @@ tcp        0      0 0.0.0.0:7443            0.0.0.0:*               LISTEN
 tcp6       0      0 :::7443                 :::*                    LISTEN     
 ```
 
-It does!  That `-p 7443:7443` portion of the command line tells Docker "map the external (host machine) port `7443` to the container port `7443`.  Finally the Engage clients or other RP peers can connect to our guy!
+It does!  That `-p 7443:7443` portion of the command line tells Docker "*map the external (host machine) port `7443` to the container port `7443`*".  Finally the Engage clients or other RP peers can connect to our guy!
 
 If we wanted our RP to be accessed from the outside world on port `31442`, our instruction would be `-p 31442:7443`.  That's a superb feature given that you can run multiple containers (instances of the same image).  So, in the case of the RP, you can run multiple containers, all using `7443` on the inside but accessed by unique port numbers on the outside.  For example, let's run 4 Rallypoints on the same machine - all accessed on different ports - maybe to serve 4 different organizations or business units that don't want to use the same RP instance but want to use the same physical machine:
 
@@ -261,17 +261,17 @@ tcp6       0      0 :::23003                :::*                    LISTEN
 How cool is that!?  We have 4 isolated Rallypoints on the same machine serving on 4 separate TCP ports.
 
 ## Getting The Image
-Awesome!  We have an image.  But where the hell is it???  It certainly isn't in the directory we're in?  That's Docker maintains an internal registry images on the local machine.  Our image is stored there.  If we want to get in into a file so we can share it with others, drop it on to other machines, and so on; we're going to have to *save* it.  Well, it's obviously already saved.  We want to *save it to a file*.
+Awesome!  We have an image.  But where the hell is it???  It certainly isn't in the directory we're in?  That's because Docker maintains an internal database of images on the local machine.  Our image is stored there.  If we want to get it into a file so we can share it with others, drop it on to other machines, and so on; we're going to have to *save* it.  [Well, it's obviously already saved.  We want to *save it to a file*.]
 
-This is done with the dockers `save` command.  But this one is a little weird because it defaults to outputting the binary of the image to the terminal.  However - at least on Ubuntu - it refuses to do that.  Instead, you're instructed to give it a file name to use as output.  But that doesn't work either.  Oy very.
+This is done with Docker's `save` command.  But this one is a little weird because it defaults to outputting the binary of the image to the terminal.  However - at least on Ubuntu - it refuses to do that.  Instead, you're instructed to give it a file name to use as output.  But that doesn't work either.  Oy vey.
 
-The way to get it to work is to *redirect* the output to a file.  Let's say we want an file named `rts-rallypointd-ubuntu-x64.img`.  Our instruction is:
+The way to get it to work is to *redirect* the output to a file.  Let's say we want a file named `rts-rallypointd-ubuntu-x64.img`.  Our instruction is:
 
 ```shell
 $ sudo docker save rts-rallypointd:latest > rts-rallypointd-ubuntu-x64.img
 ```
 
-This will give us a file of around ... 84MB!!  (That's simply crazy big for us minimalists here at RTS.)  So, let's run it through `gzip` to compress is as follows:
+This will give us a file of around ... 84MB!!  (That's simply crazy big for us minimalists here at RTS.)  So, let's run it through `gzip` to compress it as follows:
 
 ```shell
 $ sudo docker save rts-rallypointd:latestt | gzip > rts-rallypointd-ubuntu-x64.img.tar.gz
@@ -284,15 +284,15 @@ Here's what that directory listing looks like:
 ```shell
 $ ls -lsa
 total 117720
-    4 drwxrwxr-x 2 sbotha sbotha     4096 Dec 23 20:10 .
-    4 drwxrwxr-x 8 sbotha sbotha     4096 Dec 23 17:07 ..
-    4 -rw-rw-r-- 1 sbotha sbotha      465 Dec 23 18:46 Dockerfile
-    4 -rw-rw-r-- 1 sbotha sbotha       37 Dec 23 18:49 machine-id
- 4168 -rwxrwxr-x 1 sbotha sbotha  4267744 Dec 23 18:49 rallypointd
-    4 -rw-r--r-- 1 sbotha sbotha     3314 Dec 23 18:42 rallypointd.certstore
-    4 -rw-r--r-- 1 sbotha sbotha     2353 Dec 23 18:48 rallypointd_conf.json
-82644 -rw-rw-r-- 1 sbotha sbotha 84626432 Dec 23 20:09 rts-rallypointd-ubuntu-x64.img
-30880 -rw-rw-r-- 1 sbotha sbotha 31620785 Dec 23 20:10 rts-rallypointd-ubuntu-x64.img.tar.gz
+    4 drwxrwxr-x 2 builder builder     4096 Dec 23 20:10 .
+    4 drwxrwxr-x 8 builder builder     4096 Dec 23 17:07 ..
+    4 -rw-rw-r-- 1 builder builder      465 Dec 23 18:46 Dockerfile
+    4 -rw-rw-r-- 1 builder builder       37 Dec 23 18:49 machine-id
+ 4168 -rwxrwxr-x 1 builder builder  4267744 Dec 23 18:49 rallypointd
+    4 -rw-r--r-- 1 builder builder     3314 Dec 23 18:42 rallypointd.certstore
+    4 -rw-r--r-- 1 builder builder     2353 Dec 23 18:48 rallypointd_conf.json
+82644 -rw-rw-r-- 1 builder builder 84626432 Dec 23 20:09 rts-rallypointd-ubuntu-x64.img
+30880 -rw-rw-r-- 1 builder builder 31620785 Dec 23 20:10 rts-rallypointd-ubuntu-x64.img.tar.gz
 ```
 
 >31MB might be a whole lot better than 84MB but it still gives us the willies.  Check out the size of the biggest thing we're embedding in the image - `rallypointd`.  That thing is only a little over 4MB.  And, by the way, when distributed as an RPM or DEB installation package, it comes in at a whopping 1.7MB!  But ... whatever ... Docker is cool so we'll live with this blatant, horrifying, gluttony.
