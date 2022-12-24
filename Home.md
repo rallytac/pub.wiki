@@ -36,7 +36,7 @@ Here's a quick overview about what's here:
 - [Android Device Information Utility](RTS-DeviceInfo)
 - [Transmitting Audio Files With Engage-Cmd](Engage-Cmd-Transmit-Audio-File)
 - [Verifying RIFF Files](Using-riffverify)
-- [Containerizing RTS Products](Containerizing-RTS-Products)
+- [Dockerizing RTS Products](Dockerizing-RTS-Products)
 
 ## Briefs & Case Studies
 - [Load testing in Amazon Web Services](CS-AWS-Load-Testing)

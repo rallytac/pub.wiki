@@ -1,4 +1,4 @@
-# Containerizing Our Stuff
+# Dockerizing Our Stuff
 [Docker](https://docker.com) is the thing that all the cool kids are using these days.  It is, frankly, pretty cool, but can be daunting to work with when you're getting started.  (Trust us on this - we overthought things significantly when we started playing with Docker images and containers and such.  But, it turns out, it can be pretty straightforward.)
 
 Here's the down-low ...  A Docker *image* is a thing, and a Docker *container* is another thing.  They are not the same thing.  An *image* is just a file holding a whole lot of other files (we could have said "*containing a whole lot of files*", but then we'd be back to "*... so a Docker image and a Docker container are the same thing - no?*).  A *container* is an instance of an *image*.
