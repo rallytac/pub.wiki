@@ -453,13 +453,9 @@ $ cp "rallypointd.certstore" "/var/snap/docker/common/var-lib-docker/volumes/rts
 Of course, we're going to want to get that stuff out of our Dockerfile and rebuild it.  Here's what it looks like now:
 ```docker
 FROM ubuntu:latest
-
 COPY rallypointd /usr/sbin/
-
 COPY machine-id /etc/
-
 EXPOSE 7443
-
 CMD ["/usr/sbin/rallypointd"]
 ```
 
