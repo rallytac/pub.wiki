@@ -78,6 +78,8 @@ In the directory where `Dockerfile` is located, we're going to need the files it
 - `rallypointd.certstore`
 - `rallypointd_conf.json`
 
+> By the way, in this configuration `rallypointd_conf.json` is just the stock configuration file we ship with the code.  Same goes for `rallypointd.certstore`.  Bear this in mind for the discussion later on about Using Volumes.
+
 A directory listing something like this:
 
 ```shell
@@ -297,11 +299,195 @@ total 117720
 
 >31MB might be a whole lot better than 84MB but it still gives us the willies.  Check out the size of the biggest thing we're embedding in the image - `rallypointd`.  That thing is only a little over 4MB.  And, by the way, when distributed as an RPM or DEB installation package, it comes in at a whopping 1.7MB!  But ... whatever ... Docker is cool so we'll live with this blatant, horrifying, gluttony.
 
+## Some Useful Stuff
+Here's some useful things to us that may be useful to you.
+
+### Capturing Log Output
+All of our software uses logging extensively.  Those logs typically go to the sandard output device (`STDOUT`) which is general your terminal window/screen.  However, when the container is running in the background, all that logging output stays inside the container.  We want to see it.
+
+Now, when our software (and any software for that matter) runs as a Linux daemon, `STDOUT` is redirected to the *journaling system* of the OS.  And you can view those journals either as historical logs or realtime output.  Docker can redirect the container's output in a similar fashion as follows with the `--log-driver=journald` argument:
+
+```shell
+$ sudo docker run --log-driver=journald -d -p 7443:7443 rts-rallypointd
+```
+
+Now you can see the log just as you always do using `journalctl` as follows:
+
+```shell
+$ sudo journalctl -f
+````
+
+### Getting Into The Container
+If you actually want to get inside the container and use it as if you were using a regular terminal shell - aking to doing something like `ssh compassionate_mcnulty`, tell Docker to execute a command inside the container interactively.  For a shell like `bash`, do the following:
+
+```shell
+$ sudo docker exec -it compassionate_mcnulty bash
+```
+
+There's actually some cool stuff to see in there - especially as far as Linux kernel process isolation goes.  Check this out:  we'll run a container with `docker run`. get the running Docker process/container list with `docker ps` to see the container name (`jolly_galois` in this case).  Then we'll open a `bash` shell inside the container with `docker exec`.
+
+Once inside, we'll get a directory listing with `ls -lsa`, a quick `top` view, and, finally, a process list with `ps`.
+
+When we're done, we'll `exit` and be returned to the host OS prompt.
+
+Notice some interesting stuff ...
+- Your shell prompt is `root@<container_id>` - you'll always be `root` in the container.
+- The file system inside the container pretty much looks like a regular Linux file system.
+- We see that `top` shows zero users and only 3 tasks (the host was actually running 417 tasks).  We confirmed this with `ps`.
+
+```shell
+$ sudo docker run --log-driver=journald -d -p 7443:7443 rts-rallypointd
+e7c31df26f91a56ab9fd0f30912658f28d9f7f8e09e3f4ff45b08dc12ddf5575
+
+$ sudo docker ps
+CONTAINER ID   IMAGE             COMMAND                  CREATED         STATUS         PORTS                                       NAMES
+e7c31df26f91   rts-rallypointd   "/usr/sbin/rallypoin…"   6 seconds ago   Up 5 seconds   0.0.0.0:7443->7443/tcp, :::7443->7443/tcp   jolly_galois
+
+$ sudo docker exec -it jolly_galois bash
+
+root@e7c31df26f91:/# ls -lsa
+total 56
+4 drwxr-xr-x   1 root root 4096 Dec 24 13:02 .
+4 drwxr-xr-x   1 root root 4096 Dec 24 13:02 ..
+0 -rwxr-xr-x   1 root root    0 Dec 24 13:02 .dockerenv
+0 lrwxrwxrwx   1 root root    7 Nov 30 02:04 bin -> usr/bin
+4 drwxr-xr-x   2 root root 4096 Apr 18  2022 boot
+0 drwxr-xr-x   5 root root  340 Dec 24 13:02 dev
+4 drwxr-xr-x   1 root root 4096 Dec 24 13:02 etc
+4 drwxr-xr-x   2 root root 4096 Apr 18  2022 home
+0 lrwxrwxrwx   1 root root    7 Nov 30 02:04 lib -> usr/lib
+0 lrwxrwxrwx   1 root root    9 Nov 30 02:04 lib32 -> usr/lib32
+0 lrwxrwxrwx   1 root root    9 Nov 30 02:04 lib64 -> usr/lib64
+0 lrwxrwxrwx   1 root root   10 Nov 30 02:04 libx32 -> usr/libx32
+4 drwxr-xr-x   2 root root 4096 Nov 30 02:04 media
+4 drwxr-xr-x   2 root root 4096 Nov 30 02:04 mnt
+4 drwxr-xr-x   2 root root 4096 Nov 30 02:04 opt
+0 dr-xr-xr-x 492 root root    0 Dec 24 13:02 proc
+4 drwx------   2 root root 4096 Nov 30 02:07 root
+4 drwxr-xr-x   5 root root 4096 Nov 30 02:07 run
+0 lrwxrwxrwx   1 root root    8 Nov 30 02:04 sbin -> usr/sbin
+4 drwxr-xr-x   2 root root 4096 Nov 30 02:04 srv
+0 dr-xr-xr-x  13 root root    0 Dec 24 13:02 sys
+4 drwxrwxrwt   1 root root 4096 Dec 24 13:02 tmp
+4 drwxr-xr-x   1 root root 4096 Nov 30 02:04 usr
+4 drwxr-xr-x  11 root root 4096 Nov 30 02:07 var
+
+root@e7c31df26f91:/# top -b
+top - 13:03:25 up 2 days,  9:36,  0 users,  load average: 0.15, 0.18, 0.12
+Tasks:   3 total,   1 running,   2 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  0.0 us,  1.7 sy,  0.0 ni, 98.3 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st
+MiB Mem :   3889.8 total,    258.3 free,   2422.3 used,   1209.2 buff/cache
+MiB Swap:   3898.0 total,   1941.1 free,   1956.9 used.   1120.3 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+      1 root      20   0  755868   6732   6132 S   0.0   0.2   0:00.07 main
+     25 root      20   0    4624   3580   3016 S   0.0   0.1   0:00.02 bash
+     34 root      20   0    7180   2772   2444 R   0.0   0.1   0:00.00 top
+
+root@e7c31df26f91:/# ps -efl
+F S UID          PID    PPID  C PRI  NI ADDR SZ WCHAN  STIME TTY          TIME CMD
+4 S root           1       0  0  80   0 - 188967 hrtime 13:02 ?       00:00:00 /usr/sbin/rallypointd
+4 S root          25       0  0  80   0 -  1156 do_wai 13:03 pts/0    00:00:00 bash
+0 R root          35      25  0  80   0 -  1765 -      13:03 pts/0    00:00:00 ps -efl
+
+root@e7c31df26f91:/# exit
+exit
+
+$ 
+```
+
+# Using Volumes
+The image we built in our article so far has `rallypointd_conf.json` and `rallypointd.certstore` located *inside* the image - and therefore the resulting container.  That presents a bit of a problem because if we need to change those files - maybe add some extra configuration or change certificates - we'd have to build a whole new image.
+
+"Why?" you say?  Well, remember that a container is a running *instance* of an image and when the container is stopped, all the data updated in that container is tossed away.  So, even if you did think to do that cool bash shell thing we described earlier and made the changes you wanted; you'd still lose it all if/when the container is stopped.
+
+The answer is pretty simple though - store the data *outside* the container and have the software inside the container reference the stuff on the outside.  There's a few ways to go at this but by far the simplest is Docker *Volumes*.
+
+A *Volume* is simply a storage location on the host operating system that is managed by Docker and mapped into the container as a mounted directory - making it part of the file system inside the container.
+
+Here's how you make a volume named `rallytac.com`.
+
+```shell
+$ sudo docker volume create rallytac.com
+```
+
+To see a list of your volumes:
+```shell
+$ sudo docker volume ls
+
+DRIVER    VOLUME NAME
+local     rallytac.com
+```
+
+To get more detailed information:
+```shell
+$ sudo docker volume inspect rallytac.com
+
+[
+    {
+        "CreatedAt": "2022-12-20T09:43:59-08:00",
+        "Driver": "local",
+        "Labels": {},
+        "Mountpoint": "/var/snap/docker/common/var-lib-docker/volumes/rallytac.com/_data",
+        "Name": "rallytac.com",
+        "Options": {},
+        "Scope": "local"
+    }
+]
+```
+
+Here, the `Mountpoint` is especially interesting - it tells us where this volume's data is stored on the host's file system.  This means that if we want to exchange data with the container(s) from the host machine, we'd update files in that directory on the host.
+
+Our first candidate for such data are `rallypointd_conf.json` and `rallypointd.certstore`.  Instead of burning them into the image - and therefore every resulting container of that image - we'll put them somewhere under `/var/snap/docker/common/var-lib-docker/volumes/rallytac.com/_data` on the host file system.
+
+Now, we'd kinda like to preserve our traditional/normal/legacy directory structure as best we can so we'll make a directory named `/etc/rallypointd` under `_data` and then copy those two files into it.  Something like this:
+
+```shell
+$ mkdir -p "/var/snap/docker/common/var-lib-docker/volumes/rallytac.com/_data/etc/rallypointd"
+
+$ cp "rallypointd_conf.json" "/var/snap/docker/common/var-lib-docker/volumes/rallytac.com/_data/etc/rallypointd/"
+
+$ cp "rallypointd.certstore" "/var/snap/docker/common/var-lib-docker/volumes/rallytac.com/_data/etc/rallypointd/"
+```
+
+Of course, we're going to want to get that stuff out of our Dockerfile and rebuild it.  Here's what it looks like now:
+```docker
+FROM ubuntu:latest
+
+COPY rallypointd /usr/sbin/
+
+COPY machine-id /etc/
+
+EXPOSE 7443
+
+CMD ["/usr/sbin/rallypointd"]
+```
+
+To run it we simply need to tell Docker to mount that volume into the container with the `-v` option:
+
+```shell
+$ sudo docker run --log-driver=journald -d -p 7443:7443 -v rallytac.com:/rallytac.com rts-rallypointd
+```
+
+>The `-v` argument is pretty straightforward.  It says to mount the volume named `rallytac.com` into the container's file system at `/rallytac.com` - effectively creating a new directory off the container's root directory named `/rallytac.com`.
+
+Now, when our RP references this shared area, it would do so from `/rallytac.com` as its root shared directory.  For example, you'll recall we made `/etc/rallypointd`  on the `rallytac.com` volume earlier and dropped in those files.  Hence, from the outside, `rallypointd_conf.json` would be found at `/var/snap/docker/common/var-lib-docker/volumes/rallytac.com/_data/etc/rallypointd/rallypointd_conf.json`; while inside the container it would be found at `/rallytac.com/etc/rallypointd/rallypointd_conf.json`.
+
+This means a coupke of minor changes to that RP configuration file.  Specifically, the file locations that reference `/etc` would now be `/rallytac.com/etc`.
+
+Something like this:
+```json
+"certStoreFileName":"/etc/rallypointd/rallypointd.certstore"
+
+...would change to:
+
+"certStoreFileName":"/rallytac.com/etc/rallypointd/rallypointd.certstore"
+```
+
+The same goes for anything else the RP would normally find at `/etc` - just add `/rallytac.com` at the front of the path and you're golden.
+
 # TODO
 Hey!  this is a work in progress.  Here's what's coming in the next exciting installments.
 
-- Send output to host's journalctl
-- Open a shell inside the container
-- Move configuration to Docker volume
 - Mesh between containers
 - Bundle multiple RTS processes inside the same container
