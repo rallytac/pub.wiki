@@ -20,7 +20,7 @@ By example we're going to run a Rallypoint in a container.  (We chose the RP for
 
 But before we do that, let's quickly review what an RP needs to run and how it runs.
 
-First off, the RP (like most of our software) is largely a self-contained executable that has no external binary dependencies like 3rd-party libraries and so on.  In fact, the only runtime dependency the RP has is the C/C++ runtime library present on the host machine.
+First off, the RP (like most of our software) is largely a self-contained executable that has no external binary dependencies like 3rd-party libraries and so on.  In fact, the only runtime dependency the RP has is the C/C++ runtime library already present on the host machine (mainly because the operating system itself uses that same runtime).
 
 Next, the RP requires a configuration file (`rallypointd_conf.json`) and its certificate store (`rallypointd.certstore`).  If we're connecting the RP to other peer RPs in a mesh we'd have another file like `peers.json`.
 
