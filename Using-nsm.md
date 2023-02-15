@@ -205,7 +205,7 @@ Finally, the delicious geeky stuff.  Here's a full example of ``nsm_conf.json``:
 ```json
 {
         "id": "",
-        "favorUptime": false,
+        "priority": 0,
         "networking": {
                 "interfaceName": "en0",
                 "address": "239.17.18.19",
@@ -249,7 +249,7 @@ Finally, the delicious geeky stuff.  Here's a full example of ``nsm_conf.json``:
 And here's the breakdown:
 - ``id`` As explained earlier, this is the unique ID for this instance of ``nsm``.  Unless you have a specific need to track instances, just leave this field empty.
 
-- ``favorUptime`` When calculating it's election token ``nsm`` doesn't just take into account the range in which the random value must fall.  It leaves a few bits available in the final calculated value to take into account how long the instance of ``nsm`` has been running.  If this value is ``false``, ``nsm`` will leave those bits at zero.  However, if set to ``true``, ``nsm`` will factor in the number of seconds that its been running to skew the election to itself.  The logic being that an instance of ``nsm`` thats been running longer is likely more stable and therefore better qualified to be active over other instances.
+- ``priority`` A priority level from `0` - `255` indicating the overall priority of the ``nsm`` instance.  The default is `0`.  Nodes with lower priorities will always lose the election to higher priority nodes.  Nodes within the same priority level will elect between each other based on their calculated tokens.  This means that if a lower priority node is going active or is already active, that state will be taken away from them if a higher priority node joins the infrastructure for the same resource(s).
 
 - ``networking.interfaceName`` The name of the network card/device that connects the machine to the MANET.
 
