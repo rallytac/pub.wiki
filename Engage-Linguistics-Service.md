@@ -242,7 +242,7 @@ We have a few proxies in the works for the above-mentioned providers - and a cou
 
 You install the Azure proxy just like any of our other Linux software - using an installation package that you download from our artifacts repository or grab from your favorite vendor.  Once installed, the proxy runs as a Linux daemon (hence the `d` at the end of its name) and waits for ELS to talk to it via TCP (remember from above it listens on port `5555` by default).
 
-And just like everything else we make, you need to configure it with a confguration file.  In the case of the Azure proxy, the configuration file is `/etc/elsazureproxyd/elsazureproxyd_conf.json`.  Here's what it looks like:
+And just like everything else we make, you need to configure it with a configuration file.  In the case of the Azure proxy, the configuration file is `/etc/elsproxyazured/elsproxyazured_conf.json`.  Here's what it looks like:
 
 ```json
 {
@@ -295,7 +295,7 @@ That's pretty much it as far as ELS and the Azure Cognitive Services proxy go.  
 ## But Wait, There's More
 We're betting that you're looking at the ELS `lingo.json` file above and thinking to yourself that most of that stuff is really a template with just the definition of sessions, their member groups and, for each group, what its ID and language code is.  You're also maybe wondering how that can be made less of a hassle to configure.
 
-Well we have good news... Go check out our [lmc](https://github.com/rallytac/pub/tree/main/misc/lmc) bash script.  Its a cool little *meta-compiler* that takes a template "meta" file and gennerates the JSON you need.  For example, the JSON from above for ourr restaurant and bar setups would be written in YAML-like syntax and given to the `lmc` script - resulting in JSON that looks pretty much above.
+Well we have good news... Go check out our [lmc](https://github.com/rallytac/pub/tree/main/misc/lmc) bash script.  Its a cool little *meta-compiler* that takes a template "meta" file and gennerates the JSON you need.  For example, the JSON from above for our restaurant and bar setups would be written in YAML-like syntax and given to the `lmc` script - resulting in JSON that looks pretty much like above.
 
 Here's an example of that:
 
@@ -313,4 +313,4 @@ Here's an example of that:
     -patrons-zulu:zu-ZA
 ```
 
-Much cleaner and easier - no?  Check it out, you'll like it - [https://github.com/rallytac/pub/tree/main/misc/lmc](https://github.com/rallytac/pub/tree/main/misc/lmc).
+Much cleaner and easier don't you think!?  Check it out, you'll like it - [https://github.com/rallytac/pub/tree/main/misc/lmc](https://github.com/rallytac/pub/tree/main/misc/lmc).
