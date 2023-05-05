@@ -9,7 +9,7 @@ The major difference between EBS and Rallypoints, though, is that while Rallypoi
 
 >Technically, EBS is really just a headless Engage-powered application that instructs it's underlying Engage Engine to perform the bridging operations needed.
 
-- [Bridging & Patching With Engage](#bridging--patching-with-engage)
+- [Bridging \& Patching With Engage](#bridging--patching-with-engage)
 - [Prerequisites](#prerequisites)
   - [Operating System](#operating-system)
   - [IP Ports](#ip-ports)
@@ -31,13 +31,15 @@ The major difference between EBS and Rallypoints, though, is that while Rallypoi
     - [enginePolicy.licensing](#enginepolicylicensing)
     - [enginePolicy.networking](#enginepolicynetworking)
     - [enginePolicy.security.certificate](#enginepolicysecuritycertificate)
-- [Licensing & the Device Identifier](#licensing--the-device-identifier)
+- [Licensing \& the Device Identifier](#licensing--the-device-identifier)
 - [Bridging](#bridging)
   - [More Complex Configurations](#more-complex-configurations)
     - [Bad Stuff](#bad-stuff)
 - [Monitoring](#monitoring-1)
 - [Examples](#examples)
   - [Bridging Groups Between Networking Domains](#bridging-groups-between-networking-domains)
+  - [Payload Processing Mode](#payload-processing-mode)
+    - [Dealing With The RTP Payload Type](#dealing-with-the-rtp-payload-type)
 
 # Prerequisites
 ## Operating System
@@ -265,7 +267,7 @@ Now that you've seen how to install the software, operate it, and monitor it; it
 >
 >It is vitally important that you safeguard access to your X.509 certificate files and, in particular, private keys.  While certificates are ultimately public, private keys are just that - *PRIVATE*.  Make sure that *only* your EBS instance and other authorized users and entities have access to these files.
 
-As you've probably guess by now, EBS is configured using a JSON file that it looks for at ``/etc/engagebridged/engagebridged_conf.json`` or one that is specified at the command line with the ``-cfg`` argument.
+As you've probably guessed by now, EBS is configured using a JSON file that it looks for at ``/etc/engagebridged/engagebridged_conf.json`` or one that is specified at the command line with the ``-cfg`` argument.
 
 Here's an example:
 
@@ -749,7 +751,7 @@ Next, here's the bridging configuration from the `bridging.json` file:
 }
 ```
 
-This bridging configuration is pretty straightforward and follows the same idea from other examples in htis Wiki.  However, pay attention to the `interfaceName` field in the group definitions.  For the `Trunk` group, we're telling EBS to use the `n1` network interface; while for the `P25` group we're telling EBS to use the `n2` network interface.
+This bridging configuration is pretty straightforward and follows the same idea from other examples in this Wiki.  However, pay attention to the `interfaceName` field in the group definitions.  For the `Trunk` group, we're telling EBS to use the `n1` network interface; while for the `P25` group we're telling EBS to use the `n2` network interface.
 
 Also, because we've stipulated type `3` for the groups, EBS won't be doing any processing of the packet payloads.  Instead, its just going to forward the packets back and forth between the `n1` and `n2` interfaces for those groups.
 
@@ -793,3 +795,171 @@ The two most important elements to understand, though, is the `type` and `txAudi
    .
 }
 ```
+
+## Payload Processing Mode
+Now that we've covered the general operation of EBS and how to setup bridges, groups, and so on; it's time to look a little deeper at what's happening to those packets traversing the bridges we've described so far.  And, so far, the answer is "*nothing much*".  In fact, the only kind of *processing* done on packets being forwarded between groups in a bridge is the stripping of encryption from the source packets and re-encryption to the target group(s).  And that only applies if they're even encrypted.  If the groups are not encrypted, EBS is just **forwarding** the packet as-in with no modifications applied at all.
+
+Now that's perfectly fine in many situations but there are situations where we want to perform some form of transformation on the stream of traffic in a bridge.
+
+A great real-world example is where we want to bridge between traffic from a two-way radio system and a Engage-powered system on the enterprise network.  The example we used earlier of bridging a P25 radio system to the enterprise is a good starting point.
+
+If you'll remember, this is kind of we're looking at.
+
+```
+
+                          network a                                                  network b
++*************************************************************+        +***************************************+
+*                                                             *        *                                       *
+*   +------------------+       +-------------+     +-------------------------------+                           *
+*   | p25 radio system | <---> | lmr gateway |     |              ebs              |                           *          
+*   +------------------+       +-------------+     +-  n1  ----------------  n2  --+                           *
+*                                     ^                ^      *        *    ^                                  *
+*                                     |                |      *        *    |                                  *
+*                                     v     trunk      v      *        *    v        p25                       *
+*                                  -------------------------  *        *   -------------------------           *
+*                                                             *        *         ^      ^      ^               *
++**************************************************************+       *         |      |      |               *
+                                                                       *         v      v      v               *
+                                                                       *        c1     c2     c3               *
+                                                                       *                                       *
+                                                                       +****************************************+
+
+```
+
+But let's get rid of some of those lines and other goop to make it a bit easier to look at.  And, at the same time let's not tie ourselves to a channel named "*p25*" (which denotes the kinds of *devices* we're using) but rather to a *group* named "*Rescue*".  Hence, on the "enterprise" side we'll have an Engage channel/group named *Rescue* and on the P25 radio system, we'll assume a particulalr talkgroup - let's say Talkgroup 1 - is designated as the *Rescue* talkgroup.
+
+Finally, instead of having EBS connect on the enterprise side to IP multicast, let's rather have it going to a Rallypoint.  Kinda like this:
+
+```
+
+                                                                                   enterprise network
+                                                                      +***************************************+
+                                                                       *                                       *
+    +------------------+       +-------------+     +-------------------------------+                           *
+    | p25 radio system | <---> | lmr gateway |     |              ebs              |                           *          
+    +------------------+       +-------------+     +-  n1  ----------------  n2  --+                           *
+                                      ^                ^               *    ^                                  *
+                                      |                |               *    |                                  *
+                                      v     trunk      v               *    | rescue                           *
+                                   -------------------------           *    v                                  *
+                                                                       *   +----------------------+            *
+                                                                       *   |          RP          |            *
+                                                                       *   +----------------------+            *
+                                                                       *         ^      ^      ^               *
+                                                                       *         |      |      |               *
+                                                                       *         v      v      v               *
+                                                                       *        c1     c2     c3               *
+                                                                       *                                       *
+                                                                       +****************************************+
+
+```
+
+>The cool thing about just this simple change in thinking about naming the channel for the purpose it serves - that being to do with **rescue operations** - is a lot easier to understand that trying to remember something like "*P25 Channel 1 is for rescue*".  Also, because we've removed the term "P25" from the group/channel's name; we disconnect ourselves from the fact that there's even a radio system connected to our enterprise system - or even that it's P25!  So, if we decide at some point to change from using P25 radios to MANET radios, DMR, or some other kind of 3rd-party system on the "radio side", it doesn't affect our enterprise network users.
+
+OK, that's it for the concept part.  Let's look at that configuration.  For purposes of this discussion, let's dispense with those hard-to-remember GUIDs and, rather, use something more readable.  Frankly, Engage doesn't care what your group identifiers are - as long as they're unique.  So you could use "{ac197b82-0f45-86e8-bf53-02ceea2e977c}", or "gov.state.wa.rescue", or "our-super-unique-rescue-group-id" as your group IDs - just be sure they're unique.
+
+Our bridging configuration for this setup is shown below.
+
+```javascript
+{
+   "bridges":[
+      {
+         "id":"Rescue-Bridge",
+         "name":"Bridge for Rescue traffic",
+         "groups":
+         [
+            "rescue-trunk",
+            "rescue"            
+         ]
+      }  
+   ],
+
+   "groups": 
+   [
+      {
+         "id": "rescue-trunk",
+         "name": "Rescue Trunk To P25",
+         "type": 1,
+         "txAudio": {
+            "encoder":1,
+            "framingMs":20
+         },
+         "rx": 
+         {
+            "address": "239.148.27.191",
+            "port": 13334
+         },
+         "tx": 
+         {
+            "address": "239.148.27.191",
+            "port": 13334
+         },
+         "txOptions":{
+            "priority":4,
+            "ttl":64
+         } 
+      },
+      {
+         "id": "rescue",
+         "name": "Rescue",
+         "type": 1,
+         "txAudio": {
+            "encoder":25,
+            "framingMs":60
+         },
+         "cryptoPassword": "62022266D3E22F85B7E23E66EA6C639C0FBD96C37FEF40DD51A06E2119882F44",
+         "rallypoints": [
+            {
+               "host": {
+                  "address": "myrp.testdomain.com",
+                  "port": 7443
+               }
+            }
+         ]
+      }
+   ]
+}
+```
+
+There's two significant changes here that need to be understood in the group definitions.
+
+1. The "**type**" field for the groups is now `1` (denoting "*RTP audio media*"), instead of `3` ("*raw*") as we had before.
+
+2. Given that we want EBS to process the groups as RTP media, we need to tell it what CODEC to use when **transmitting**.  In the case of the `rescue-trunk`, we'll assume that the LMR gateway is configured to use G.711 ulaw at a framing size of 20 millisecons.  Hence, `rescue-trunk`'s "*encoder*" is Engage CODEC `1` - meaning G.711 ulaw - with a "*framingMs*" value of `20`.  On the enterprise group - `rescue`, we've decided to go with Opus encoding at 16 kbps with a framing size of 60 ms.  In Engage-speak, that is encoder `25` with a framing milliseconds value of 60.
+
+>Check out [the Engage encoder wiki](Engage-Encoder-Information.md) for a list of CODECs and there Engage identifiers.
+
+Finally, there's a change we need to make to EBS's core configuration - in `engagebridged_conf.json` - being to tell it we want it to operate in **payload processing** mode.
+
+```javascript
+{
+   "id":"bridgeserver01",
+
+   "mode":2,      <---------- DESIGNATE PAYLOAD PROCESSING MODE!
+
+   "certStoreFileName":"/etc/engagebridged/engagebridged.certstore",
+   "certStorePasswordHex":"",
+.
+.
+.
+}
+```
+
+When we now fire up EBS, it'll connect over IP multicast to the LMR gateway, exchanging unencrypted G.711 ulaw traffic at 20ms intervals with the gateway and, therefore, the radio system.  That traffic will be bridged to the enterprise group with the requisite transcoding between G.711 & OPUS, as well as re-framing of the packet sizes.
+
+>This business of re-framing is actually quite a big deal.  Consider sending 20 ms of audio in a RTP packet... That equates to 50 packets per second.  And each packet has a whole bumch of IP-related overhead in the form of packet headers.  These are headers for RTP, UDP, IP, Ethernet, and so on.  (Together, they're called the "*IP Tax*".)  Now, nobody likes paying taxes so if we simply change the amount of audio in a packet - say from 20ms to 40ms, we're now going to send 25 packets per second instead of 50.  That slashes our IP tax in half right away and saves a ton of bandwidth.  If we send 60 ms packets, we're now only sending 16.67 packets per second - an even bigger tax reduction.  Of course, larger packets mean more latency, but we're talking such small amounts that in a PTT environment, especially, it won't make any difference to users.  In fact, Engage will allow you to go up to 120 ms per packet for Opus and you'll still have terrific performance and a greatly reduced bandwidth cost.
+
+Sweet, huh!?  This stuff is easy - right ??  Let's dig a little deeper and see if we can get ourselves into (and then out of) some trouble.  The first issue is mismatched "*RTP Payload Types*".
+
+### Dealing With The RTP Payload Type
+We have to get a bit down in the weeds for this, but bear with us.  It's not too bad.
+
+The RTP standard specifies a field in the RTP header known as the "*Payload Type*".  This is a 7-bit field that a receiver of the RTP packet can use to dynamically determine (or confirm) what type of media payload follows the RTP header.  Now, when RTP came out, everyone figured that there couldn't possible be more media types that could fit into 7 bits.  Furthermore, it seemed reasonable to have all the possible media types be registered with [IANA](https://www.iana.org) on their [RTP Payload Types (PT) for standard audio and video encodings](https://www.iana.org/assignments/rtp-parameters/rtp-parameters.xhtml#rtp-parameters-1) page.  Well ... RTP proved pretty popular and the sheer number of media types that people were using to transport via RTP grew like crazy, so the whole idea sorta fell flat, frankly.  The result is that industry now has 17 IANA-defined media payload types (0-18 with some reserved) and then ranges up to a value of 127 which is little bit like the Wild West.  So, for some CODECs (like G.711 ulaw) we have a predefined PT (`0` in the case of G.711 ulaw), while the more modern stuff - say like Opus - there is no predefined PT value.
+
+Now, in a signalled environment - like SIP or H.323 where two endpoints are setting up a conversation - the endpoints go through a handshaking step to agree on what CODEC they're going to use and what PT they're going to put in those RTP packets (if the CODEC's PT is not already predefined).  But in an unsignalled environment (like what we have on our hands), there's no handshake.  Instead, the receiver needs to "magically" know what the PT is.  For example: let's say we receive an RTP packet with a PT value of `103` (that falls in IANA's "dynamic" range).  What the hell does that mean???  We have no clue!  Nobody does.
+
+So, what we do in Engage is pretty much the same as everyone else does; and use whatever PT values we think is good and go forward from there.  Sounds like a winning solution - right!?  Well, it is if you're just in a pure Engage environment; or whatever other third-party environment you're in.  But if you go **between** those environments, a PT value of `103` may mean Opus in one environment, and MELPe in another.  That's a recipe for disaster if the systems aren't flexible enough to adapt or be adapted to that kind of interaction.  Sadly, most systems are not that flexible.
+
+But Engage is!  Of course.  I mean, REALLY, did you think we wouldn't be able to deal with this kind of thing?  We're damn PROFESSIONALS around here at RTS ya know!
+
+
