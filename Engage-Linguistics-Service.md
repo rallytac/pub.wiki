@@ -184,7 +184,7 @@ Cool, let's add a new place of business right next door to our fancy French rest
             "rallypoints": [{"id": "local-rp","host": {"address": "127.0.0.1","port": 7443}}]
         },
 
-        
+
         {
             "id": "bartender-spanish",
             "type": 1,
@@ -229,7 +229,7 @@ Cool, let's add a new place of business right next door to our fancy French rest
 As you can see, this stuff is pretty simple.  Just make sure you have the language code correct (**CASE SENSITIVE**) and that you're not trying to put the same group into multiple sessions; and you'll be golden.
 
 #### -proxy
-Now, we here at RTS are independent people of action.  And we like to think we can do everything ourselves and not offload hairy scary stuff off to other people.
+Now, we here at RTS are hard-working, independent people of action.  And we like to think we can do everything ourselves and not offload hairy scary stuff off to other people.
 
 But it turns out that there is some programming that others can just do better than us.  (Hard to believe huh!?)  Language stuff is one of those disciplines where we've decided to lean on others for some of the work.  And that's where powerhouses like Microsoft, Amazon, Google, and the like come into play.  Those folks have tons of super-smart people, billions of R&D dollars, and almost unlimited computing resources available to them.  And they've all invested a great deal into language processing, machine-learning, AI, and the like.  So, we figured we'd hand off some of the heavy lifting to them.  But ... we also wanted to keep our code as "clean" as possible while being super flexible at the same time.
 
