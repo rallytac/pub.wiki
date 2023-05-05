@@ -1,0 +1,291 @@
+# Linguistics Processing With Engage
+Something fairly new (since around October 2022 or so) on our journey of innovation has been the development of a new (micro?) service named `Engage Linguistics Service` (or `ELS` for short).  And it's pretty darn cool!
+
+As it's name implies, `ELS` does *linguistics* "stuff" - basically it performs operations based on language.  (Yeah, we could have chosen the name "*Engage Language Service*" but we figured that using the term "*linguistics*" makes us sound smart(er than we really are!) - so we went with that!)  Anyway ... ELS is a cool piece of software you're going to want to learn more about and give a go in your own environment.
+
+Let's get to it...
+
+First-off, ELS is a headless "*service*" application just like Engage Bridge Service (EBS) and Engage Activity Recorder (EAR).  This means it runs somewhere on the network and performs operations on your Engage groups.  (Hopefully you know what those are!)  Similar to EBS, ELS kinda "*patches*" groups together but with a difference.  Rather than just essentially forwarding traffic between groups in a session like EBS does, ELS instead carries out a variety of transformative operations on the content of the traffic it is processing.  These transformations encompass a number of different operations such as converting spoken voice into text (*transcription*), converting text into spoken voice (*synthesis*), and conversion of text from one language to another (*translation*).  This has all kinds of cool applications in areas such as subtitles and transcriptions, covert communications, and the like.  But, for the first go-around of the code, we decided to tackle the most difficult of all: translating spoken languages across groups.
+
+Great, so what does THAT mean!?  Well, it means you can setup ELS to take, say, a group where everyone is speaking English, convert that to, say, French, and send the French version of what was said to another group where French-speakers are.  (Of course  that works in reverse too - someone speaks French on the French group and the English people hear that in English.)  Or you could translate between German and Polish; or between Spanish, Latvian, Italian, Ukrainin, Korean, and Japanese.  So we're not just talking about one language to another language; we're talking multiple languages translated simultaneously between each other.  Pretty slick huh!?
+
+>Because we're just using regular Engage groups, your users can use whatever device they have to speak and listen.  Engage (and ELS) will take care of the rest.  So now you can have German-speaking folks on desktop computers speaking to Dutch users on Android devices and English-speaking people on two-way radios and Farsi users on Apple iOS devices.
+
+## How's It Work
+Above we'd said that ELS behaves a lot like EBS in that it kinda "patches" groups together.  In fact, its a helluva lot like EBS - purposefully so - especially in terms of how its configured.  In EBS, you define *bridges* and the groups within those bridges.  In ELS you define *sessions* and the groups within those sessions.  (We worked pretty hard to be as consistent as we can with this stuff to flatten the learning curve.  Hopefully you'll think we did a good job.)
+
+### Configuration
+
+>***SUPER IMPORTANT - PLEASE READ !!!!***
+
+>ELS (and its proxy described below) are a little different from the other things we make in that they do not currently reload their configurations at runtime.  There's a number of reasons for this - not the least of which being that this stuff is really really REALLY complicated and having the code process configuration changes at runtime is a very risky endeavour.  So, if you make changes to your ELS (or proxy) configurations, those services MUST be restarted
+
+Alright, let's take a look at some examples of how to configure ELS.
+
+First-off, ELS requires a JSON file that provides it's *core* configuration.  We won't show the whole thing here - it's pretty much a template.  But we will talk about a couple of settings unique to ELS.
+
+```json
+{
+   .
+   .
+   "lingoConfigurationFileName":"/etc/engagelingod/lingo.json",
+   .
+   .
+   "proxy":
+   {
+        "address":"127.0.0.1",
+        "port":5555
+   },
+   .
+   .
+}
+```
+#### -lingoConfigurationFileName
+In this JSON file we tell ELS what *sessions* we have and what *groups* are in those sessions.  For example: let's imagine we want to translate between an English channel (we'll give it an ID of `diners-english`) and a French channel (`waiters-french`).  (Yup, you guessed it - the imaginary situation is a bunch of English-speaking people dining in French restaurant!)
+
+```json
+{
+    "voiceToVoiceSessions": [
+        {
+            "id": "bistro-le-souffle",
+            "groups": [
+                "waiters-french",
+                "diners-english"
+            ]
+        }
+    ],
+
+    "groups": [        
+        {
+            "id": "waiters-french",
+            "type": 1,
+            "languageCode": "fr-FR",
+            "txAudio": {
+                "encoder": 25
+            },
+            "rallypoints": [
+                {
+                    "id": "local-rp",
+                    "host": {
+                        "address": "127.0.0.1",
+                        "port": 7443
+                    }
+                }
+            ]
+        },
+        {
+            "id": "diners-english",
+            "type": 1,
+            "languageCode": "en-US",
+            "txAudio": {
+                "encoder": 25
+            },
+            "rallypoints": [
+                {
+                    "id": "local-rp",
+                    "host": {
+                        "address": "127.0.0.1",
+                        "port": 7443
+                    }
+                }
+            ]
+        }
+    ]
+}
+```
+
+Notice how we have a *voice-to-voice* session with an ID of `bistro-le-souffle`.  In that session, we have the IDs of the two groups we want ELS to translate between - `diners-english` and `waiters-french`.  Then, in the `groups` section we tell ELS about those groups.  In this case they're both using the Opus code (encoder `25`) and both use the same Rallypoint.  That stuff is pretty standard Engage stuff.
+
+The important field in those group definitions, though, is `languageCode`.  This tells ELS what lanuage is being spoken on that group - `en-US` denotes English (in an American dialect) and French in the dialect spoken in France itself (`fr-FR`).  [There's TONS of languages and dialects.  We'll get into that later.]
+
+>ELS does have other types of sessions as well as we've aluded to earlier.  We're not going to talk about those right now as we're not yet satisfied with our work on them.  So we'll just be using voice-to-voice` sessions right now.
+
+Easy huh!?
+
+OK, now that you've fired up ELS with this configuration, you're going to need to setup some Engage clients (or third-party systems like radios) to talk on those groups.  In your Engage system you'll have a group with an ID of `diners-english` which you'll provide to your English people and another of `waiters-french` which you'd provide to your French folks.  Assuming those groups connect to the same Rallypoint that ELS is connected to (or they're meshed together in some way), you'll have near real-time translations between those groups.  [We say *near realtime* because its not technically possible to have *actual* realtime translation.  There's going to be a second or two of delay between when you say something in one language and it comes out translated into another.]
+
+Alright, now let's say we have some German folks walk in the door of our lovely restaurant, we'd want to add them too - no?  Here's what that'll look like (we'll also compress the JSON a little for readability):
+
+```json
+{
+    "voiceToVoiceSessions": [
+        {
+            "id": "bistro-le-souffle",
+            "groups": ["waiters-french", "diners-english", "diners-german"]
+        }
+    ],
+
+    "groups": [        
+        {
+            "id": "waiters-french",
+            "type": 1,
+            "languageCode": "fr-FR",
+            "txAudio": {"encoder": 25},
+            "rallypoints": [{"id": "local-rp","host": {"address": "127.0.0.1","port": 7443}}]
+        },
+        {
+            "id": "diners-english",
+            "type": 1,
+            "languageCode": "en-US",
+            "txAudio": {"encoder": 25},
+            "rallypoints": [{"id": "local-rp","host": {"address": "127.0.0.1","port": 7443}}]
+        },
+        {
+            "id": "diners-german",
+            "type": 1,
+            "languageCode": "de-DE",
+            "txAudio": {"encoder": 25},
+            "rallypoints": [{"id": "local-rp","host": {"address": "127.0.0.1","port": 7443}}]
+        }
+    ]
+}
+```
+
+
+Cool, let's add a new place of business right next door to our fancy French restaurant.  Let's imagine it's a Spanish Bar named "Las Taberna".  This place will cater to the unique tastes of Italians, Estonians, Germans, and Zulus.
+
+```json
+{
+    "voiceToVoiceSessions": [
+        {
+            "id": "bistro-le-souffle",
+            "groups": ["waiters-french", "diners-english", "diners-german"]
+        },
+        {
+            "id": "las-taberna",
+            "groups": ["bartender-spanish", "patrons-italian", 
+                       "patrons-estonian", "patrons-german", 
+                       "patrons-zulu"]
+        }
+    ],
+
+    "groups": [        
+        {
+            "id": "bartender-spanish",
+            "type": 1,
+            "languageCode": "es-ES",
+            "txAudio": {"encoder": 25},
+            "rallypoints": [{"id": "local-rp","host": {"address": "127.0.0.1","port": 7443}}]
+        },
+        {
+            "id": "patrons-italian",
+            "type": 1,
+            "languageCode": "it-IT",
+            "txAudio": {"encoder": 25},
+            "rallypoints": [{"id": "local-rp","host": {"address": "127.0.0.1","port": 7443}}]
+        },
+        {
+            "id": "patrons-estonian",
+            "type": 1,
+            "languageCode": "et-EE",
+            "txAudio": {"encoder": 25},
+            "rallypoints": [{"id": "local-rp","host": {"address": "127.0.0.1","port": 7443}}]
+        },
+        {
+            "id": "patrons-german",
+            "type": 1,
+            "languageCode": "de-DE",
+            "txAudio": {"encoder": 25},
+            "rallypoints": [{"id": "local-rp","host": {"address": "127.0.0.1","port": 7443}}]
+        },
+        {
+            "id": "patrons-zulu",
+            "type": 1,
+            "languageCode": "zu-ZA",
+            "txAudio": {"encoder": 25},
+            "rallypoints": [{"id": "local-rp","host": {"address": "127.0.0.1","port": 7443}}]
+        }
+    ]
+}
+```
+
+>Notice how we have a **different** German group for our bar vs the German group for the restaurant.  Even though both groups speak German, they have nothing to do with each other and, besides, they're in different places.  So it wouldn't make sense to have the same group in two different sessions (or *places of business* if you like).
+
+As you can see, this stuff is pretty simple.  Just make sure you have the language code correct (**CASE SENSITIVE**) and that you're not trying to put the same group into multiple sessions; and you'll be golden.
+
+#### -proxy
+Now, we here at RTS are independent people of action.  And we like to think we can do everything ourselves and not offload hairy scary stuff off to other people.
+
+But it turns out that there is some programming that others can just do better than us.  (Hard to believe huh!?)  Language stuff is one of those disciplines where we've decided to lean on others for some of the work.  And that's where powerhouses like Microsoft, Amazon, Google, and the like come into play.  Those folks have tons of super-smart people, billions of R&D dollars, and almost unlimited computing resources available to them.  And they've all invested a great deal into language processing, machine-learning, AI, and the like.  So, we figured we'd hand off some of the heavy lifting to them.  But ... we also wanted to keep our code as "clean" as possible while being super flexible at the same time.
+
+So, what we did was split off some of the logic of ELS into external applications that talk to these backend systems ("clouds" if you will) to take advantage of the cool stuff those folks have built.  We did this by creating a *proxy*.  Its really just a program that runs alongside ELS that carries out cloud-specific operations using the native interfaces of the particular backend - while keeping those, varying, implementations outside of the core of ELS.
+
+This is where the `proxy` settings in the configuration comes into play.  You need only supply the address of the machine where the proxy is residing, and the TCP port it's listening on.  This is almost always the same machine as ELS so we specify `127.0.0.1` as the address; and `5555` as the port (that's the proxy's default listening port).
+
+## The Proxy
+We have a few proxies in the works for the above-mentioned providers - and a couple of others we're not going to talk about right now.  The one that's furtherest along at the time of this writing - i.e. production-ready - is our proxy for Microsoft's Azure Cognitive Services.  We've called it `elsproxyazured`.
+
+You install the Azure proxy just like any of our other Linux software - using an installation package that you download from our artifacts repository or grab from your favorite vendor.  Once installed, the proxy runs as a Linux daemon (hence the `d` at the end of its name) and waits for ELS to talk to it via TCP (remember from above it listens on port `5555` by default).
+
+And just like everything else we make, you need to configure it with a confguration file.  In the case of the Azure proxy, the configuration file is `/etc/elsazureproxyd/elsazureproxyd_conf.json`.  Here's what it looks like:
+
+```json
+{
+    "settings": {
+        "general":{
+            "maxRunSecs":86400
+        },
+        "networking": {
+            "listenPort": 5555
+        },
+        "azure": {
+            "authentication": {
+                "speech":{
+                    "region": "",
+                    "key": ""
+                },
+                "translator":{
+                    "region": "",
+                    "key": "",
+                    "baseUrl": ""
+                }
+            },
+            "transcription": {
+                "silenceAppendMs": 50
+            },
+            "translation": {
+                "requestTimeoutMs": 5000
+            }
+        },
+        "watchdog": {
+            "enabled": true,
+            "intervalMs": 2000,
+            "hangDetectionMs": 10000,
+            "abortOnHang": true,
+            "slowExecutionThresholdMs": 500
+        }
+    }
+}
+```
+
+- **general.maxRunSecs** : Tells the proxy how long it should run for (seconds) before shutting down and being restarted by the Linux `systemd` manager.  The default of `86400` is 24 hours.  Now, you don't *really* need to have the proxy restart but, because we're using binary, 3rd-party code in the proxy, we figured its best if it restarts every now and again to get the cobwebs out.  (Basically, we don't know exactly what's happening inside an external party's binary code so we get a little paranoid about things like resource leaks, runaway loops, and other nasties we don't know about.)
+
+- **networking.listenPort** : The TCP port the proxy must listen on for connections from ELS.
+- **azure.authentication** : For Azure Cognitive Services, we use the Speech and Translator services.  So, you're going to need the region and keys for these two services.  Please check with your Microsoft representative on how to obtain these - as well as the URL required for the Azure Cognitive Services Translation Service.
+- **watchdog.xxxx** : Leave this stuff alone unless instructed otherwise by support personnel.
+
+
+That's pretty much it as far as ELS and the Azure Cognitive Services proxy go.  We'll update this document with details on our upcoming proxies for Amazon Web Services, Google Cloud, and the like as they become available.
+
+## But Wait, There's More
+We're betting that you're looking at the ELS `lingo.json` file above and thinking to yourself that most of that stuff is really a template with just the definition of sessions, their member groups and, for each group, what its ID and language code is.  You're also maybe wondering how that can be made less of a hassle to configure.
+
+Well we have good news... Go check out our [lmc](https://github.com/rallytac/pub/tree/main/misc/lmc) bash script.  Its a cool little *meta-compiler* that takes a template "meta" file and gennerates the JSON you need.  For example, the JSON from above for ourr restaurant and bar setups would be written in YAML-like syntax and given to the `lmc` script - resulting in JSON that looks pretty much above.
+
+Here's an example of that:
+
+```yaml
++bistro-le-souffle
+    -waiters-french:fr-FR
+    -diners-english:en-US
+    -diners-german:de-DE
+
++las-taberna
+    -bartender-spanish:es-ES
+    -patrons-italian:it-IT
+    -patrons-estonian:et-EE
+    -patrons-german:de-DE
+    -patrons-zulu:zu-ZA
+```
+
+Much cleaner and easier - no?  Check it out, you'll like it - [https://github.com/rallytac/pub/tree/main/misc/lmc](https://github.com/rallytac/pub/tree/main/misc/lmc).
