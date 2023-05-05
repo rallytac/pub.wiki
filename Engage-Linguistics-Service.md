@@ -292,6 +292,14 @@ And just like everything else we make, you need to configure it with a configura
 
 That's pretty much it as far as ELS and the Azure Cognitive Services proxy go.  We'll update this document with details on our upcoming proxies for Amazon Web Services, Google Cloud, and the like as they become available.
 
+
+## Supported Languages
+Different backends (connected via the proxy) have varying degrees of support for languages.  Here's what we have so far.
+
+### Microsoft Azure Cognitive Services:
+https://learn.microsoft.com/en-us/azure/cognitive-services/speech-service/language-support?tabs=stt#supported-languages
+
+
 ## But Wait, There's More
 We're betting that you're looking at the ELS `lingo.json` file above and thinking to yourself that most of that stuff is really a template with just the definition of sessions, their member groups and, for each group, what its ID and language code is.  You're also maybe wondering how that can be made less of a hassle to configure.
 
