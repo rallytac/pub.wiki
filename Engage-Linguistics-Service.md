@@ -94,9 +94,11 @@ In this JSON file we tell ELS what *sessions* we have and what *groups* are in t
 }
 ```
 
-Notice how we have a *voice-to-voice* session with an ID of `bistro-le-souffle`.  In that session, we have the IDs of the two groups we want ELS to translate between - `diners-english` and `waiters-french`.  Then, in the `groups` section we tell ELS about those groups.  In this case they're both using the Opus code (encoder `25`) and both use the same Rallypoint.  That stuff is pretty standard Engage stuff.
+Notice how we have a *voice-to-voice* session with an ID of `bistro-le-souffle`.  In that session, we have the IDs of the two groups we want ELS to translate between - `diners-english` and `waiters-french`.  Then, in the `groups` section we tell ELS about those groups.  In this case they're both using the Opus code (encoder `25`) and both use the same Rallypoint.  That is pretty-much standard Engage stuff.
 
-The important field in those group definitions, though, is `languageCode`.  This tells ELS what lanuage is being spoken on that group - `en-US` denotes English (in an American dialect) and French in the dialect spoken in France itself (`fr-FR`).  [There's TONS of languages and dialects.  We'll get into that later.]
+The important field in those group definitions, though, is `languageCode`.  This tells ELS what language is being spoken on that group - `en-US` denotes English (in an American dialect) and French in the dialect spoken in France itself (`fr-FR`).  [There's TONS of languages and dialects.  We'll get into that later.]
+
+>The group definitions really are just **standard** Engage group definitions.  So whatever settings your groups have, put 'em here.  That includes things like crypto passwords if your groups are encrypted, specialized codecs, multicast addressing instead of Rallypoint links, and so on.  ELS uses our standard Engage Engine so all group configuration items you use elsewhere are valid here as well.
 
 >ELS does have other types of sessions as well as we've aluded to earlier.  We're not going to talk about those right now as we're not yet satisfied with our work on them.  So we'll just be using voice-to-voice` sessions right now.
 
@@ -160,6 +162,29 @@ Cool, let's add a new place of business right next door to our fancy French rest
     ],
 
     "groups": [        
+        {
+            "id": "waiters-french",
+            "type": 1,
+            "languageCode": "fr-FR",
+            "txAudio": {"encoder": 25},
+            "rallypoints": [{"id": "local-rp","host": {"address": "127.0.0.1","port": 7443}}]
+        },
+        {
+            "id": "diners-english",
+            "type": 1,
+            "languageCode": "en-US",
+            "txAudio": {"encoder": 25},
+            "rallypoints": [{"id": "local-rp","host": {"address": "127.0.0.1","port": 7443}}]
+        },
+        {
+            "id": "diners-german",
+            "type": 1,
+            "languageCode": "de-DE",
+            "txAudio": {"encoder": 25},
+            "rallypoints": [{"id": "local-rp","host": {"address": "127.0.0.1","port": 7443}}]
+        },
+
+        
         {
             "id": "bartender-spanish",
             "type": 1,
