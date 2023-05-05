@@ -8,10 +8,10 @@ That's it!  Probably all you need to know about ``nsm``.  Isn't that awesome ...
 .
 .
 
-OK, that was an dreadful attempt at humor, so let's just drop that attitude and get a little more serious...
+OK, that was a dreadful attempt at humor, so let's just drop that attitude and get a little more serious...
 
 ## What's It Do?
-Alright, the best way to explain the need for and operation of ``nsm`` is to explain by way of example.  So, let's go with a typical example where something like [EBS](https://github.com/rallytac/pub/wiki/Engage-Bridging-Service) acts as a gateway between a MANET radio network and the organization's enterprise network.
+Alright, the best way to explain the need for and operation of ``nsm`` is to explain by way of example.  So, let's go with a typical example where something like [EBS](https://github.com/rallytac/pub/wiki/Engage-Bridging-Service) acts as a gateway between a MANET radio network and the organization's enterprise network. This utility can be found in our [public repository](https://github.com/rallytac/pub/tree/main/misc/nsm).
 
 Something like this:
 <p  style="text-align:center">
