@@ -18,7 +18,7 @@ Above we'd said that ELS behaves a lot like EBS in that it kinda "patches" group
 In an Engage-based system you've got a lot of ways to architect the layout of your service components, what platforms they're running on, what networks they're working over, and where these things are located.  To keep things as simple as possible, though, here's a diagram showing a fairly typical architecture.
 ![image](res/els/els-basic-architecture.png)
 
-What we have here is a single machine/VM running Ubuntu 22.04 housing ELS, a proxy for ELS to speak to a back-end, and a Rallypoint (RP).  Then, we have Engage-based client applications connecting to that infrastructure in two ways: either directly to the RP where ELS lives, or to other RPs which are in turn connected (*peered*) to ELS' RP.  It doesn;'t really matter how these clients are connecting into the RP-based infrastructure - i.e. what their *ingress method* is.  All that's really important is that they can get connected and that they register with the RPs with the correct group (channel) identifiers - see below.
+What we have here is a single machine/VM running Ubuntu 22.04 housing ELS, a proxy for ELS to speak to a back-end, and a Rallypoint (RP).  Then, we have Engage-based client applications connecting to that infrastructure in two ways: either directly to the RP where ELS lives, or to other RPs which are in turn connected (*peered*) to ELS' RP.  It doesn't really matter how these clients are connecting into the RP-based infrastructure - i.e. what their *ingress method* is.  All that's really important is that they can get connected and that they register with the RPs with the correct group (channel) identifiers - see below.
 
 ### Configuration
 
