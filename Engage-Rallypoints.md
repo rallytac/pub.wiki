@@ -29,6 +29,7 @@ Engage's Rallypoints are small, super-fast, packet routers designed to securely 
   - [multicastTxOptions](#multicasttxoptions)
   - [multicastRestrictions](#multicastrestrictions)
   - [groupRestrictions](#grouprestrictions)
+  - [extendedGroupRestrictions](#extendedgrouprestrictions)
   - [staticReflectors](#staticreflectors)
 - [Meshing](#meshing)
   - [Configuration](#configuration-1)
@@ -41,6 +42,7 @@ Engage's Rallypoints are small, super-fast, packet routers designed to securely 
 - [Whitelisting And Blacklisting Using Restrictions](#whitelisting-and-blacklisting-using-restrictions)
   - [Multicast Restrictions](#multicast-restrictions)
   - [Group Restrictions](#group-restrictions)
+  - [Extended Group Restrictions](#extended-group-restrictions)
 - [Monitoring](#monitoring-1)
   - [Bash script for periodic status display](#bash-script-for-periodic-status-display)
 
@@ -400,6 +402,43 @@ Here's an example:
          "{b7694a4f-9724-44a6-ae57-c63232ad1f57}"
       ]
    },
+
+   "extendedGroupRestrictions": [
+      {
+         "id": "{58e3e468-c0e1-4ad8-86d2-9931251e6ea0}",
+         "restrictions": [
+            {
+               "type": 1,
+               "elementsType": 2,
+               "elements": [
+                  "-educators",
+                  "-teachers",
+                  "-instructors"
+               ]
+            },
+            {
+               "type": 2,
+               "elementsType": 5,
+               "elements": [
+                  "ST=WA",
+                  "ST=ID"
+               ]
+            }
+         ]
+      },
+      {
+         "id": "{b7694a4f-9724-44a6-ae57-c63232ad1f57}",
+         "restrictions": [
+            {
+               "type": 1,
+               "elementsType": 6,
+               "elements": [
+                  "O=My Fictional Issuing Organization"
+               ]
+            }
+         ]
+      }
+   ],
       
 	"staticReflectors": 
    [
@@ -547,6 +586,14 @@ This object describes how multicast addresses are restricted.  You can either re
 This object describes how group identifiers are restricted.  You can either restrict groups to only a set of elements, or exclude a set of elements.
 * ``type`` indicates the elements are to be treated.  ``1`` as a "whitelist", ``2`` as a blacklist.
 * ``elements`` is an array of strings - each being a valid Engage group ID.
+
+## extendedGroupRestrictions
+This object extends the basic group restrictions that are defined in ``groupRestrictions``.  The basic idea here is that if ``groupRestrictions`` is viewed as sort of a blunt instrument that simply allows or denies access to groups, the ``extendedGroupRestrictions`` object places more fine-grained control *within* those groups.  For example, while you may want to allow registration of ``{58e3e468-c0e1-4ad8-86d2-9931251e6ea0}`` , you may want to restrict access only to certain sets of users - ideally based on the X.509 certificates they present when connecting.  See below for a more detailed discussion on this subject.
+* ``id`` is the ID of the group we're working with.
+* ``restrictions`` is the container object for the group's specialized restriction set.
+* ``type`` indicates the elements are to be treated.  ``1`` as a "whitelist", ``2`` as a blacklist.
+* ``elementsType`` indicates how the Rallypoint should interprety the list of elements.  See blow
+* ``elements`` is an array of strings - each interpreted as per ``elementsType``.
 
 ## staticReflectors
 This is an array of multicast reflectors that need to be maintained for the lifetime of the Rallypoint process.  More on this later in the [Multicast Reflection](#multicast-reflection) section.
@@ -912,6 +959,77 @@ And, of course, we can turn this upside down and allow all groups *except* some 
 > **NOTE**: If you set ``type`` to ``1`` and do not provide any group identifiers; you are effectively turning off all group-related operations.  And, because the Rallypoint's function is to provide packet routing for groups, this will basically make it a dead entity.  Hence, if this issue is encountered at startup, the Rallypoint will log a fatal error and abort.
 
 >Also ... this stuff has bearing on ``staticReflectors`` as well.  If you setup static reflection on a Rallypoint, and you're using restrictions, make sure that the static reflector's multicast addressing is included in your ``multicastRestrictions`` (or at least not excluded from your ``multicastRestrictions``).  Similarly, make sure that you'll be allowing the group IDs in ``groupRestrictions``.
+
+## Extended Group Restrictions
+Group restrictions are a simple way for your Rallypoint to allow or deny access to groups.  But with simplicity comes lack of flexibility.  For example, by whitelisting ``{58e3e468-c0e1-4ad8-86d2-9931251e6ea0}`` and ``{b7694a4f-9724-44a6-ae57-c63232ad1f57}`` above, we allow *ANYONE* to access those groups (assuming their X.509 certificate checks out when they connect).  But what if we want to specialize a little here and place some restrictions on *WHO* can access those groups?
+
+Well, the Rallypoint doesn't support the notion of user IDs, passwords, or other such old-school stuff.  Rather, it uses X.509 extensively for all kinds of security-related concerns.  So we figured we'd use those certificates for the notion of "group-level firewalling".  Alright, let's image that that group ``{58e3e468-c0e1-4ad8-86d2-9931251e6ea0}`` is a group used in the education sector - say in schools.  We don't want just anyone with an Engage client and a valid certificate getting onto a group where there's discussions about kids, their schedules, interests, and so on.  Rather, what we want is only for people - say like teachers - to participate in that group.  So we'll place a set of restrictions on the group that only allows educators, teachers, and instructors can access. With something like this:
+
+```json
+"extendedGroupRestrictions": [
+{
+   "id": "{58e3e468-c0e1-4ad8-86d2-9931251e6ea0}",
+   "restrictions": [
+      {
+         "type": 1,
+         "elementsType": 2,
+         "elements": [
+            "-educators",
+            "-teachers",
+            "-instructors"
+         ]
+      }
+   ]
+},
+```
+
+And how do we know that a user is a educator, teacher, or instructor ... ?  Well, we're going to look for that "role" as a tag in their X.509 certificate that their Engage client gave to the RP when it connects.  Later on we'll talk about IANA Object Identifiers and other such things that give us the ability to embed these "tags" in the client certificate.  For now, just assume that the client's certificate contains one or more of those tags - being `-educators`, `-teachers`,  or `-instructors`.  If it does, the Rallypoint will allow the client access to it.  If none of tags exist in the client certificate; that client will not be allowed to registrer for that group (but it may well be able to register for others of course).
+
+But, let's say that there's a secret discussion going on regarding schools in Washington or Idaho (maybe there's a surprise party being planned - just go with it ... OK!).  And we want to exclude folks in Washington and Idaho.  Those folks would already have one or more of `-educators`, `-teachers`,  or `-instructors` tags in their certificates - which would grant them access.  But we don't want to do that right now.  So, we add another rule that specifically *excludes* them - in this case based on the State that their certificate was issued for (this is in the `Subject` field of their certificates in the `ST` item).  Our `extendedGroupRestrictions` for `{58e3e468-c0e1-4ad8-86d2-9931251e6ea0}` now looks as follows:
+
+```json
+"extendedGroupRestrictions": [
+{
+   "id": "{58e3e468-c0e1-4ad8-86d2-9931251e6ea0}",
+   "restrictions": [
+      {
+         "type": 1,
+         "elementsType": 2,
+         "elements": [
+            "-educators",
+            "-teachers",
+            "-instructors"
+         ]
+      },
+      {
+         "type": 2,
+         "elementsType": 5,
+         "elements": [
+               "ST=WA",
+               "ST=ID"
+         ]
+      }
+   ]
+},
+```
+
+The first object initially *grants* (type=`1`) access for any certificate containing the tags `-educators`, `-teachers`,  or `-instructors`.  The second object *denies* (type=`2`) access to certificates whose `ST` item in the `Subject` (elementsType=`5`) is `WA` or `ID`.
+
+The `elementsTypes` field is really important here because it tells the Rallypoint how to interpret the strings in the `elements` list.  They are as follows:
+- `0` - the elements are literal group IDs
+- `1` - the elements are group ID regex patterns
+- `2` - the elements are generic access tags regex patterns in the client certificate
+- `3` - the elements are X.509 serial number regex patterns for the client certificate
+- `4` - the elements are X.509 fingerprint regex patterns for the client certificate
+- `5` - the elements are regex patterns the client certificate's subject' field
+- `6` - the elements are regex patterns the subject field of the CA certificate that issued the client certificate
+
+Except for a `elementsType` of `0`, all of these are processed as regular expressions - or "regex" - which are immensely powerful search criteria for processing data.  However regex is a black art and seen by many (this author included) as too difficult to comprehend.  Nonetheless, you can place regex in the `elements` array and the Rallypoint will dutifully process them.
+
+If you want to know more about regex - and have about 6 months of available time - start at [Wikipedia](https://en.wikipedia.org/wiki/Regular_expression) and go from there.
+
+***REMAINDER OF DISCUSSION OF EXTENDEDGROUPRESTRICTIONS IS PENDING***
+            
 
 # Monitoring
 Every organization has policies that dictate how services such as Rallypoints should be monitored.  We've tried to be as flexible as possible to allow for that.  And will provide examples for different environments as they come to light.
