@@ -1034,7 +1034,7 @@ Except for a `elementsType` of `0`, all of these are processed as regular expres
 
 If you want to know more about regex - and have about 6 months of available time - start at [Wikipedia](https://en.wikipedia.org/wiki/Regular_expression) and go from there.
 
->NOTE: As if regex wasn't already complicated enough in general; there are different *implementations* of regex that have sufficient subtle differences to make it hard to keep up.  So, we decided to use regex as implemented in the the PCRE2 (Perl Compatible Regular Expressions) library used by many popular applications.  Chek it out on [Wikipedia](https://en.wikipedia.org/wiki/Perl_Compatible_Regular_Expressions#:~:text=Perl%20Compatible%20Regular%20Expressions%20(PCRE,writing%20PCRE%20in%20summer%201997) 
+>NOTE: As if regex wasn't already complicated enough in general; there are different *implementations* of regex that have sufficient subtle differences to make it hard to keep up.  So, we decided to use regex as implemented in the the PCRE2 (Perl Compatible Regular Expressions) library used by many popular applications.  Check it out on [Wikipedia](https://en.wikipedia.org/wiki/Perl_Compatible_Regular_Expressions) 
 
 
 ### Regex Gotchas
