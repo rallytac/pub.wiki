@@ -28,6 +28,7 @@ Engage's Rallypoints are small, super-fast, packet routers designed to securely 
   - [txOptions](#txoptions)
   - [multicastTxOptions](#multicasttxoptions)
   - [multicastRestrictions](#multicastrestrictions)
+  - [groupRestrictionAccessPolicyType](#grouprestrictionaccesspolicytype)
   - [groupRestrictions](#grouprestrictions)
   - [extendedGroupRestrictions](#extendedgrouprestrictions)
   - [staticReflectors](#staticreflectors)
@@ -43,6 +44,7 @@ Engage's Rallypoints are small, super-fast, packet routers designed to securely 
   - [Multicast Restrictions](#multicast-restrictions)
   - [Group Restrictions](#group-restrictions)
   - [Extended Group Restrictions](#extended-group-restrictions)
+    - [Regex Gotchas](#regex-gotchas)
 - [Monitoring](#monitoring-1)
   - [Bash script for periodic status display](#bash-script-for-periodic-status-display)
 
@@ -393,6 +395,8 @@ Here's an example:
       ]
    },
 
+   "groupRestrictionAccessPolicyType": 0,
+
    "groupRestrictions":
    {
       "type":1,
@@ -581,6 +585,9 @@ These settings have to do with how packets are sent from the Rallypoint over mul
 This object describes how multicast addresses are restricted.  You can either restrict multicast to only a set of elements, or exclude a set of elements.  More on this later in the [Multicast Reflection](#multicast-reflection) section.
 * ``type`` indicates the elements are to be treated.  ``1`` as a "whitelist", ``2`` as a blacklist.
 * ``elements`` is an array of objects that, each, describe a multicast address and port pairing for RX and TX.
+
+## groupRestrictionAccessPolicyType
+This setting (values of `0` or `1`) has an important impact on the method by which registrations for groups are allowed on the Rallypoint.  A value of `0` (the default) indicates that, unless otherwise specified in `groupRestrictions` or `extendedGroupRestrictions` (see below), registration for that group will be allowed.  In other words, a value of `0` denotes a *permissive* access policy.  A value of `1` on the other hand, enforces a *strict* access policy whereby registration for a group is denied by default unless it is, at minimum, listed in `groupRestrictions` and, if desired, further extended in `extendedGroupRestrictions`.
 
 ## groupRestrictions
 This object describes how group identifiers are restricted.  You can either restrict groups to only a set of elements, or exclude a set of elements.
@@ -1005,8 +1012,7 @@ But, let's say that there's a secret discussion going on regarding schools in Wa
          "type": 2,
          "elementsType": 5,
          "elements": [
-               "ST=WA",
-               "ST=ID"
+               "(ST=WA)|(ST=ID)"
          ]
       }
    ]
@@ -1027,6 +1033,14 @@ The `elementsTypes` field is really important here because it tells the Rallypoi
 Except for a `elementsType` of `0`, all of these are processed as regular expressions - or "regex" - which are immensely powerful search criteria for processing data.  However regex is a black art and seen by many (this author included) as too difficult to comprehend.  Nonetheless, you can place regex in the `elements` array and the Rallypoint will dutifully process them.
 
 If you want to know more about regex - and have about 6 months of available time - start at [Wikipedia](https://en.wikipedia.org/wiki/Regular_expression) and go from there.
+
+>NOTE: As if regex wasn't already complicated enough in general; there are different *implementations* of regex that have sufficient subtle differences to make it hard to keep up.  So, we decided to use regex as implemented in the the PCRE2 (Perl Compatible Regular Expressions) library used by many popular applications.  Chek it out on [Wikipedia](https://en.wikipedia.org/wiki/Perl_Compatible_Regular_Expressions#:~:text=Perl%20Compatible%20Regular%20Expressions%20(PCRE,writing%20PCRE%20in%20summer%201997) 
+
+
+### Regex Gotchas
+If you look at the JSON above and pay attention to the section regarding tags (like `-educators`, `-teachers`,  and `-instructors`), your geeky self may see a bug (and you'd be right).
+
+Let's take the tag `-educators` for example ... This will certainly match `-educators` but it will also match `-educatorsInPhysics` and `-educatorsWhoDriveCars`.  If we really want to match just `-educators` then we must tell the Rallypoint that the tag must be *EXACT* - and we do that with regex by indicating a word **boundary** with the special `\b` notation.  So, we'd specify `-educators\b` (notice the `\b` in there) rather than just `-educators`.
 
 ***REMAINDER OF DISCUSSION OF EXTENDEDGROUPRESTRICTIONS IS PENDING***
             
