@@ -38,6 +38,7 @@ Here's a quick overview about what's here:
 - [Transmitting Audio Files With Engage-Cmd](Engage-Cmd-Transmit-Audio-File)
 - [Verifying RIFF Files](Using-riffverify)
 - [Dockerizing RTS Products](Dockerizing-RTS-Products)
+- [Runnning RTS Products On Cradlepoint](Engage-On-Cradlepoint)
 
 ## Briefs & Case Studies
 - [Load testing in Amazon Web Services](CS-AWS-Load-Testing)
