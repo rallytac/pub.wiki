@@ -266,3 +266,8 @@ root@5fa54b4c5718:/# cd etc/engagebridged
 root@5fa54b4c5718:/etc/engagebridged# ls
 bridges.json  engagebridged.certstore  engagebridged_conf.json
 ```
+
+## More To Come ...
+We're still kinda finding our way with all this stuff so expect things to become a little more polished and easier to use.  Particularly for editing JSON files, uploading certificate stores, and so on.  For example, the next item on the list for that Data-Only Container is a little web server built into it which you'd use to edit your files, monitor the services, and so on.  That's a way more civilized way to edit configurations that mucking about with JSON files and monitor your services rather that combing through logs.  We're working on it ...
+
+Oh yes, given that editing JSON files can be troubelsome and error-prone; we've gone the extra mile and included the popular [`jq`](https://jqlang.github.io/jq/) command-line tool in the Data-Only container so you can verify your JSON edits.
