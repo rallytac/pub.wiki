@@ -46,7 +46,7 @@ Once you've got this in place, do the following:
   - Make sure that `Enabled` is checked.
   - Set the `Update Interval` to `0`.
   - Click the `Compose` tab.
-  - Paste the following into the text area:
+  - Paste the following [YAML](https://en.wikipedia.org/wiki/YAML) into the text area:
   
 ```yaml
 version: '2.4'
@@ -83,11 +83,13 @@ At the top level, we have two services - `rts-data` and `rts-rp` - and a "root" 
   - The full name for the Docker image for it is `rallytac/rts-config-arm64` which Docker uses to pull the container from Docker Hub.  (If you're using a different repository, change this accordingly.)
   - Next, `network_mode` is `bridge`.  Change this to use whatever specialized container network you have setup.
   - Then, the `volumes` element has two entries that both "root" off `rts-volume` discussed below.  Here we have `/etc` and `/tmp`.  The `/etc` line contains the `/etc` root inside the container - giving us access to the RTS configuration files pre-packaged in the container.  The `/tmp` line gives us access to the `/tmp` directory inside the container.
-  - Finally, `logging` specifies that we use `json-file` as a driver.  This gives us the ability to peek at the logs produced by anything inside the container (see below for the discussion on [Logging](Logging))
+  - Finally, `logging` specifies that we use `json-file` as a driver.  This gives us the ability to peek at the logs produced by anything inside the container (see below for the discussion on [Logging](#logging))
 - `rts-rp` is the container for the Rallypoint.  It's full name is `rallytac/rallypointd-arm64`.  Just like the `rts-data` container, it has the same `volumes` mapping and `logging`.  It also has a port mapping under `ports` to expose the RP's TCP listening port of `7443` to the outside so that Engage users can connect to it.
 - `rts-volume` under `volumes` just tells the R1900 to create a local folder for our services named `rts-volume` which is the shared between whatever services reference it.
 
 >NOTE: The port mapping discussed above for the Rallypoint is *NOT* recommended for production.  Rather, Cradlepoint's advice is to setup a specialized container/Docker network, expose the port that way, and then map it to the outside world through the R1900's network configuration mechanism.  We won't get into that here as it'll just complicate things.
+
+>HINT: You'll notice we've named the services `rts-data` and `rts-rp`.  Ideally we'd have named them just `data` or `rp` but the Cradlepoint doesn't seem to like such names - throwing it's toys out with an error complaining about a malformed top-level YAML element (whatever that means).  So, just go with it and give your longer names - such as `rts-some-meaningful-service-name`.
 
 Congratulations, you've cruised through the easy part!  Now let's actually use this stuff.
 
