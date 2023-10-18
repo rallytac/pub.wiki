@@ -57,6 +57,14 @@ services:
     volumes:
       - 'rts-volume:/etc'
       - 'rts-volume:/tmp'
+    ports:
+      - '9082:9082'
+    environment:
+        - RTS_SID=ABCDEFG1234567890
+        - RTS_UN=admin
+        - RTS_UP=password
+        - RTS_BP=backup_password
+        - RTS_PORT=9082    
     logging:
       driver: json-file
   rts-rp:
@@ -83,17 +91,21 @@ At the top level, we have two services - `rts-data` and `rts-rp` - and a "root" 
   - The full name for the Docker image for it is `rallytac/rts-config-arm64` which Docker uses to pull the container from Docker Hub.  (If you're using a different repository, change this accordingly.)
   - Next, `network_mode` is `bridge`.  Change this to use whatever specialized container network you have setup.
   - Then, the `volumes` element has two entries that both "root" off `rts-volume` discussed below.  Here we have `/etc` and `/tmp`.  The `/etc` line contains the `/etc` root inside the container - giving us access to the RTS configuration files pre-packaged in the container.  The `/tmp` line gives us access to the `/tmp` directory inside the container.
+  - In the `ports` section we're mapping TCP port `9082` to the outside world.  That port is for the little web server we've built into the container.  More on this later on.
+  - Also to do with the web server, the `environment` section passes arguments to the web server.  We'll cover that stuff further down below too.
   - Finally, `logging` specifies that we use `json-file` as a driver.  This gives us the ability to peek at the logs produced by anything inside the container (see below for the discussion on [Logging](#logging))
 - `rts-rp` is the container for the Rallypoint.  It's full name is `rallytac/rallypointd-arm64`.  Just like the `rts-data` container, it has the same `volumes` mapping and `logging`.  It also has a port mapping under `ports` to expose the RP's TCP listening port of `7443` to the outside so that Engage users can connect to it.
 - `rts-volume` under `volumes` just tells the R1900 to create a local folder for our services named `rts-volume` which is the shared between whatever services reference it.
 
->NOTE: The port mapping discussed above for the Rallypoint is *NOT* recommended for production.  Rather, Cradlepoint's advice is to setup a specialized container/Docker network, expose the port that way, and then map it to the outside world through the R1900's network configuration mechanism.  We won't get into that here as it'll just complicate things.
+>NOTE: The port mapping discussed above for the Configuration Container's web server and the Rallypoint is *NOT* recommended for production.  Rather, Cradlepoint's advice is to setup a specialized container/Docker network, expose the port that way, and then map it to the outside world through the R1900's network configuration mechanism.  We won't get into that here as it'll just complicate things.
 
 >HINT: You'll notice we've named the services `rts-data` and `rts-rp`.  Ideally we'd have named them just `data` or `rp` but the Cradlepoint doesn't seem to like such names - throwing it's toys out with an error complaining about a malformed top-level YAML element (whatever that means).  So, just go with it and give your longer names - such as `rts-some-meaningful-service-name`.
 
 Congratulations, you've cruised through the easy part!  Now let's actually use this stuff.
 
 ## Using The Containers
+
+### The Sadist Method
 So ... this is where thigs get a little more exciting.  As you know, our software (like most others) needs to configured before it can work.  Fortunately, the Rallypoint doesn't actually need any special configuration to work.  Just the default configuration is good enough for it to stand up on it's hind legs and do it's thing.  Regardless, let's practice a little with configuring it.
 
 The first thing we're going to do is give our Rallypoint an ID.  We'll do this *inside* the Data-Only Container named `rts-data`.  And, yay!, we're going to use a combination of `ssh` and everyone's favorite text editor, `vi`!!! (I bet your fingers are itching to muck with `vi` ... right!?)
@@ -180,6 +192,28 @@ Give it a few seconds to count its fingers and toes, and then start it:
 ```shell
 [admin@R1900-8d6: /]$ container start rts
 ```
+### The Nicer Method
+If you're feeling apprehensive about messing with those configurations using `vi`; you're not alone.  That kind of stuff is not for the faint-of-heart. And, besides, you may be wondering about things like installing new certificate stores, backing up and restoring configurations, monitoring the services, and so on. [*Be honest, you weren't ACTUALLY wondering about that - were you!?*] 
+
+Our solution to this is to incorporate a little web server inside the Data-Only Container that gives you a somewhat nicer UI to edit your JSON configurations, upload new certificate stores, backup and restore your configurations, monitor service status, and so on.  Its not much to look at right now - we're working on making it prettier - but it gets the job done.
+
+To access the web server, fire up your browser and point it to `http://<ip_address_of_your_r1900>:9082`.  You should be presented with a login screen.  The credentials of `admin` and `password` come from those environment variables in the YAML above.  Specifically, `RTS_UN` is the user name (`admin` in the example), while `RTS_UP` is the user password (`password` in the example).
+
+Once logged in you'll be presented with a big button to click on for each of the services.  Try clicking on `Rallypoint` and then on `Core` to edit the core configuration.  We think you'll like it.
+
+Feel free to poke around, make changes, and so on.  But remember to restart your project once you've made your changes. This can be done i the router's command line with `container stop rts` followed after a seconds by `container start rts`.
+
+>We'll update this article with screenshots and more in-depth discussion of the configuration web server but, for now, please give this thing a try and let us know what you like and don't like.
+
+#### Those Environment Variables...
+
+Here's a quick rundown of those variables:
+
+- `RTS_SID` is the *system ID* you're assigning for your configuration container.
+- `RTS_UN` is the administrator's user name.
+- `RTS_UP` is the administrator's user password.
+- `RTS_BP` is the baseline password used to encrypt backups.
+- `RTS_PORT` is the port the web server listens on *internally*.  Map this to the outside with the `ports` setting.
 
 You're all set!!
 
@@ -225,8 +259,16 @@ services:
     volumes:
       - 'rts-volume:/etc'
       - 'rts-volume:/tmp'
+    ports:
+      - '9082:9082'
+    environment:
+        - RTS_SID=ABCDEFG1234567890
+        - RTS_UN=admin
+        - RTS_UP=password
+        - RTS_BP=backup_password
+        - RTS_PORT=9082    
     logging:
-      driver: json-file
+      driver: json-file      
   rts-rp:
     image: rallytac/rallypointd-arm64
     network_mode: bridge
@@ -268,8 +310,6 @@ bridges.json  engagebridged.certstore  engagebridged_conf.json
 ```
 
 ## More To Come ...
-We're still kinda finding our way with all this stuff so expect things to become a little more polished and easier to use.  Particularly for editing JSON files, uploading certificate stores, and so on.  For example, the next item on the list for that Data-Only Container is a little web server built into it which you'd use to edit your files, monitor the services, and so on.  That's a far more civilized way to edit configurations than mucking about with JSON files and monitoring your services in a GUI rather than combing through logs.
-
-We're working on it ...
+We're still kinda finding our way with all this stuff so expect things to become a little more polished and easier to use. We're working on it ...
 
 Oh yes, given that editing JSON files can be troublesome and error-prone; we've gone the extra mile and included the popular [`jq`](https://jqlang.github.io/jq/) command-line tool in the Data-Only container so you can verify your JSON edits.
