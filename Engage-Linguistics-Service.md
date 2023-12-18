@@ -5,7 +5,7 @@ As it's name implies, `ELS` does *linguistics* "stuff" - basically it performs o
 
 Let's get to it...
 
-First-off, ELS is a headless "*service*" application just like Engage Bridge Service (EBS) and Engage Activity Recorder (EAR).  This means it runs somewhere on the network and performs operations on your Engage groups.  (Hopefully you know what those are!)  Similar to EBS, ELS kinda "*patches*" groups together but with a difference.  Rather than just essentially forwarding traffic between groups in a session like EBS does, ELS instead carries out a variety of transformative operations on the content of the traffic it is processing.  These transformations encompass a number of different operations such as converting spoken voice into text (*transcription*), converting text into spoken voice (*synthesis*), and conversion of text from one language to another (*translation*).  This has all kinds of cool applications in areas such as subtitles and transcriptions, covert communications, and the like.  But, for the first go-around of the code, we decided to tackle the most difficult of all: translating spoken languages across groups.
+First-off, ELS is a headless "*service*" application just like Engage Bridge Service (EBS) and Engage Activity Recorder (EAR).  This means it runs somewhere on the network and performs operations on your Engage groups.  (Hopefully you know what those are!)  Similar to EBS, ELS kinda "*patches*" groups together but with a difference.  Rather than just essentially forwarding traffic between groups in a session like EBS does, ELS instead carries out a variety of transformative operations on the content of the traffic it is processing.  These transformations encompass a number of different operations such as converting spoken voice into text (*transcription*), converting text into spoken voice (*synthesis*), and conversion of text from one language to another (*translation*).  This has all kinds of cool applications in areas such as subtitles and transcriptions, covert communications, and the **like**.  But, for the first go-around of the code, we decided to tackle the most difficult of all: translating spoken languages across groups.
 
 Great, so what does THAT mean!?  Well, it means you can setup ELS to take, say, a group where everyone is speaking English, convert that to, say, French, and send the French version of what was said to another group where French-speakers are.  (Of course  that works in reverse too - someone speaks French on the French group and the English people hear that in English.)  Or you could translate between German and Polish; or between Spanish, Latvian, Italian, Ukrainin, Korean, and Japanese.  So we're not just talking about one language to another language; we're talking multiple languages translated simultaneously between each other.  Pretty slick huh!?
 
@@ -259,11 +259,24 @@ And just like everything else we make, you need to configure it with a configura
         "networking": {
             "listenPort": 5555
         },
+        "metrics": {
+            "enabled": false,
+            "intervalSecs": 30,
+            "directory": ""
+        },
         "azure": {
             "authentication": {
                 "speech":{
                     "region": "",
-                    "key": ""
+                    "key": "",
+                    "hosts": {
+                        "stt":"",
+                        "tts":""
+                    },
+                    "endpoints": {
+                        "stt": "",
+                        "tts": ""
+                    }
                 },
                 "translator":{
                     "region": "",
@@ -291,13 +304,70 @@ And just like everything else we make, you need to configure it with a configura
 
 - **general.maxRunSecs** : Tells the proxy how long it should run for (seconds) before shutting down and being restarted by the Linux `systemd` manager.  The default of `86400` is 24 hours.  Now, you don't *really* need to have the proxy restart but, because we're using binary, 3rd-party code in the proxy, we figured its best if it restarts every now and again to get the cobwebs out.  (Basically, we don't know exactly what's happening inside an external party's binary code so we get a little paranoid about things like resource leaks, runaway loops, and other nasties we don't know about.)
 
-- **networking.listenPort** : The TCP port the proxy must listen on for connections from ELS.
-- **azure.authentication** : For Azure Cognitive Services, we use the Speech and Translator services.  So, you're going to need the region and keys for these two services.  Please check with your Microsoft representative on how to obtain these - as well as the URL required for the Azure Cognitive Services Translation Service.
+- **general.networking.listenPort** : The TCP port the proxy must listen on for connections from ELS.
+- **general.metrics** : This section deals with capturing of metrics of usage of Azure Cognitive Service.  Metrics are written to rotating text files in CSV format.  See below for details of the CSV data structure.
+- **general.metrics.enabled** : Set this to `true` if you want to capture metrics.
+- **general.metrics.intervalSecs** : The number of seconds between records being written to the active metrics file.  The default is `30`.
+- **general.metrics.directory** : The path to the directory where metrics files are to be written.
+- **azure.authentication** : For Azure Cognitive Services, we use the Speech and Translator services.  So, you're going to need authentication information for these two services.  Please check with your Microsoft representative on how to obtain these - as well as the URL required for the Azure Cognitive Services Translation Service.
+- **azure.authentication.speech** : This section is authentication information for Azure Cognitive Speech Services.  You'll pretyy much always need the `region` and `key` fields but, then, depending on your Azure setup, you may also need settings for hosts or endpoints to connect to.  This stuff varies depending on your Azure environment so, again, please get with your Microsoft representative for further information. If your Azure environment requires that you connect to particular *host* machines, you'll need to enter that information accordingly.  The `stt` host is for Speech-To-Text (also known as *Automatic Speech Recognition*) while `tts` is for Text-To-Speech (also known as *Speech Synthesis*).  On the other hand, if your environment has custom endpoints, then you'll need to fill in the corresponding endpoint values for `stt` and `tss` in the `endpoints` section.  These two sections are generally needed if you have a custom deployment off Azure Cognitive Services such as a *sovereign cloud*.
+- **azure.authentication.translator** : Here you'll need to provide information related to Azure Cognitive Service's **translation** feature.  Note that what is meant by *translation* is translating of *text to text*.  It does not mean translation of *voice* - it's only for text.  However, for ELS to perform voice-to-voice translation, you still need this section filled out as the process of translating voice to voice includes text translation.
 - **watchdog.xxxx** : Leave this stuff alone unless instructed otherwise by support personnel.
 
 
 That's pretty much it as far as ELS and the Azure Cognitive Services proxy go.  We'll update this document with details on our upcoming proxies for Amazon Web Services, Google Cloud, and the like as they become available.
 
+## Metrics CSV files
+Metrics are written as [Comma-Seperated Values](https://en.wikipedia.org/wiki/Comma-separated_values) to text files that can be imported into a variety of processing applications such as spreadsheets and databases.  Each CSV record is constructed as follows:
+
+- **date** : The UTC datestamp when the record was written.
+- **time** : The UTC timestamp when the record was written.
+- **info** : Information about the ELS pipeline source of the record.
+- **type** : The type of operation - `transcription`, `translation`, or `synthesis`
+- **audioBytesRead** : Number of audio bytes received from Azure Cognitive Services.
+- **audioBytesWritten** : Number of audio bytes written to Azure Cognitive Services.
+- **textBytesRead** : Number of text bytes received from Azure Cognitive Services.
+- **textBytesRead** : Number of text bytes received from Azure Cognitive Services.
+
+Here's an example showing 3 voice-to-voice translations.  The first is for the pipeline named `kitchen`:  
+- It's first records shows `10,240` bytes of audio written to Azure Cognitive Services for **transcription**.
+- The second record shows `32,000` bytes of audio written, and `11` bytes of text received from **transcription**.
+- Next, we see `27` bytes of text written and `11` bytes received for **translation**.
+- We then get a **synthesis** record showing `25,200` audio bytes received and `12` bytes of text written.
+- Finally, we see a further **synthesis** record showing `29,600` bytes of audio received and `15` bytes of text written.
+
+A similar pattern is seen in the next group for the `staff` pipeline and, another, for the `customers` pipeline.
+
+> Note that the spacing between the groups in this example have been inserted to make reading the example easier.  Also, the example is truncated so you won't see the remainder of the `customers` records.
+
+```javascript
+date,time,info,audioBytesRead,audioBytesWritten,textBytesRead,textBytesWritten
+"2023-12-18,21:44:42","p-kitchen",transcription,0,10240,0,0
+"2023-12-18,21:44:47","p-kitchen",transcription,0,32000,11,0
+"2023-12-18,21:44:52","p-kitchen",translation,0,0,27,11
+"2023-12-18,21:44:57","p-kitchen",synthesis,25200,0,0,12
+"2023-12-18,21:45:02","p-kitchen",synthesis,29600,0,0,15
+
+"2023-12-18,21:45:14","p-staff",transcription,0,3680,0,0
+"2023-12-18,21:45:19","p-staff",transcription,0,48000,10,0
+"2023-12-18,21:45:24","p-staff",translation,0,0,26,10
+"2023-12-18,21:45:29","p-staff",synthesis,26200,0,0,11
+"2023-12-18,21:45:34","p-staff",synthesis,29600,0,0,15
+
+"2023-12-18,21:45:40","p-customers",transcription,0,1600,0,0
+"2023-12-18,21:45:45","p-customers",transcription,0,88000,15,0
+"2023-12-18,21:45:50","p-customers",translation,0,0,23,15
+.
+.
+```
+
+### Using the metrics data
+Using the above data is pretty straightforward, but there's a bit of understanding to get comfortable with:
+
+- Text bytes are just that - text.  And, specifically, 8-bit characters. And these represent UTF-8 characters.  Now, for straightforward character sets, UTF-8 generally uses 1 byte to represent one character - such as `A` or `B` or `C`.  For more sophisticated representations - say like Arabic (`عربي`) or Chinese (`汉语;`), more than a single byte is used.  So, one needs to be careful as how you interpret the ELS-reported values of `bytes` vs `characters`.
+- Audio in ELS' interaction with Azure Cognitive Services is done in 16-bit samples, with 8,000 samples processed per second.  So, when we see an audio bytes value of, say, `26,200`; it means `26,200` *bytes* (of 8-bits each).  Divide that by 2 to get `13,100` *samples*.  Remembering that there are 8,000 samples in a second; it follows that `13,100 / 8,000` = `1.6375` seconds of audio.
+
+> Yes, of course we could do these calculations inside our software and present CSV records that are easier to read in raw form.  But then we run the risk of losing granularity in the data we report.  So we've opted to present the *really* raw data and let you use it as desired.
 
 ## Supported Languages
 Different backends (connected via the proxy) have varying degrees of support for languages.  Here's what we have so far.
