@@ -16,6 +16,15 @@
 |-|-|-|
 |GSM 6.10 @ 13.3kbps|3|3|2.3ms|RTP fixed at 30ms|
 
+# G.729A (As of Engage 1.240.9080)
+- Coding delay of 0.1ms
+- RTP packetization is modulus 10ms
+- Max RTP packetization is 80ms
+
+|Codec|Value|Default RTP Payload ID|
+|-|-|-|
+|G.729A @ 8kbps|4|18
+
 # AMR Narrowband
 - Coding delay of 2.5ms
 - RTP packetization is fixed at 20ms
