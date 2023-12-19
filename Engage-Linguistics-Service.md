@@ -262,7 +262,8 @@ And just like everything else we make, you need to configure it with a configura
         "metrics": {
             "enabled": false,
             "intervalSecs": 30,
-            "directory": ""
+            "directory": "/var/log/engagelingod/metrics",
+            "maxFileAgeDays": 30
         },
         "azure": {
             "authentication": {
@@ -307,8 +308,9 @@ And just like everything else we make, you need to configure it with a configura
 - **general.networking.listenPort** : The TCP port the proxy must listen on for connections from ELS.
 - **general.metrics** : This section deals with capturing of metrics of usage of Azure Cognitive Service.  Metrics are written to rotating text files in CSV format.  See below for details of the CSV data structure.
 - **general.metrics.enabled** : Set this to `true` if you want to capture metrics.
-- **general.metrics.intervalSecs** : The number of seconds between records being written to the active metrics file.  The default is `30`.
+- **general.metrics.intervalSecs** : The number of seconds between records being written to the active metrics file.  The default is `30`.  This is essentially the *time window* in which the metrics are captured.  In other words, metrics are captured for a time period specified by this value and, if any are available when that time period ends, a record is written.  If there was no activity, no record is written.  A smaller time window here will give you a higher fidelity of detail if you were using the CSV records to analyze the information over time - say drawing a graph showing usage at different times of the day.
 - **general.metrics.directory** : The path to the directory where metrics files are to be written.
+- **general.metrics.maxFileAgeDays** : The number of days to keep metrics files before they are automatically removed.
 - **azure.authentication** : For Azure Cognitive Services, we use the Speech and Translator services.  So, you're going to need authentication information for these two services.  Please check with your Microsoft representative on how to obtain these - as well as the URL required for the Azure Cognitive Services Translation Service.
 - **azure.authentication.speech** : This section is authentication information for Azure Cognitive Speech Services.  You'll pretyy much always need the `region` and `key` fields but, then, depending on your Azure setup, you may also need settings for hosts or endpoints to connect to.  This stuff varies depending on your Azure environment so, again, please get with your Microsoft representative for further information. If your Azure environment requires that you connect to particular *host* machines, you'll need to enter that information accordingly.  The `stt` host is for Speech-To-Text (also known as *Automatic Speech Recognition*) while `tts` is for Text-To-Speech (also known as *Speech Synthesis*).  On the other hand, if your environment has custom endpoints, then you'll need to fill in the corresponding endpoint values for `stt` and `tss` in the `endpoints` section.  These two sections are generally needed if you have a custom deployment off Azure Cognitive Services such as a *sovereign cloud*.
 - **azure.authentication.translator** : Here you'll need to provide information related to Azure Cognitive Service's **translation** feature.  Note that what is meant by *translation* is translating of *text to text*.  It does not mean translation of *voice* - it's only for text.  However, for ELS to perform voice-to-voice translation, you still need this section filled out as the process of translating voice to voice includes text translation.
@@ -322,52 +324,86 @@ Metrics are written as [Comma-Seperated Values](https://en.wikipedia.org/wiki/Co
 
 - **date** : The UTC datestamp when the record was written.
 - **time** : The UTC timestamp when the record was written.
-- **info** : Information about the ELS pipeline source of the record.
+- **intervalSecs** : The number of seconds preceding the `time` field for which the record applies.
 - **type** : The type of operation - `transcription`, `translation`, or `synthesis`
+- **info** : Information about the ELS pipeline source of the record.
+- **audioSecondsRead** : The number of seconds of audio received from Azure Cognitive Services.
+- **audioSecondsWritten** : The number of seconds of audio sent Azure Cognitive Services.
+- **charsRead** : Number of UTF-8 characters received from Azure Cognitive Services.
+- **charsWritten** : Number of UTF-8 characters sent to Azure Cognitive Services.
 - **audioBytesRead** : Number of audio bytes received from Azure Cognitive Services.
 - **audioBytesWritten** : Number of audio bytes written to Azure Cognitive Services.
 - **textBytesRead** : Number of text bytes received from Azure Cognitive Services.
 - **textBytesRead** : Number of text bytes received from Azure Cognitive Services.
 
-Here's an example showing 3 voice-to-voice translations.  The first is for the pipeline named `kitchen`:  
-- It's first records shows `10,240` bytes of audio written to Azure Cognitive Services for **transcription**.
-- The second record shows `32,000` bytes of audio written, and `11` bytes of text received from **transcription**.
-- Next, we see `27` bytes of text written and `11` bytes received for **translation**.
-- We then get a **synthesis** record showing `25,200` audio bytes received and `12` bytes of text written.
-- Finally, we see a further **synthesis** record showing `29,600` bytes of audio received and `15` bytes of text written.
+Generally, the most interesting values are audio values in seconds and character counts.  The more detailed versions - the values in bytes - are simply the low-level traffic being passed between ELS and Azure.
 
-A similar pattern is seen in the next group for the `staff` pipeline and, another, for the `customers` pipeline.
+> NOTE: There's a big difference between the terms **text** and **characters**.  That's because we're dealing with a character encoding scheme called **UTF-8** wherein for straightforward character sets, 1 byte is used to represent individual characters like `A` or `B` or `C`.  For more sophisticated representations - say like Arabic (`عربي`) or Chinese (`汉语;`), more than a single byte is used.  Hence, if you want to know how many **bytes** of text were exchanged, look at the `textBytes...` values.  But if you want to know about the number of valid **characters** that were exchanged, look at the `chars...` values.
 
-> Note that the spacing between the groups in this example have been inserted to make reading the example easier.  Also, the example is truncated so you won't see the remainder of the `customers` records.
+Here's an example showing a conversation between soneone on the `p-english` ELS pipeline, communicating with someone on the `p-french` pipeline.  
+
+>NOTE: In this example we've inserted blank lines and explanations inside square brackets (`[]`).  That's simply for purposes of this document.
+
 
 ```javascript
-date,time,info,audioBytesRead,audioBytesWritten,textBytesRead,textBytesWritten
-"2023-12-18,21:44:42","p-kitchen",transcription,0,10240,0,0
-"2023-12-18,21:44:47","p-kitchen",transcription,0,32000,11,0
-"2023-12-18,21:44:52","p-kitchen",translation,0,0,27,11
-"2023-12-18,21:44:57","p-kitchen",synthesis,25200,0,0,12
-"2023-12-18,21:45:02","p-kitchen",synthesis,29600,0,0,15
+date,time,intervalSecs,type,info,audioSecondsRead,audioSecondsWritten,charsRead,charsWritten,audioBytesRead,audioBytesWritten,textBytesRead,textBytesWritten
+2023-12-19,17:13:26,30,transcription,"p-english",0.000,0.660,0,0,0,10560,0,0
 
-"2023-12-18,21:45:14","p-staff",transcription,0,3680,0,0
-"2023-12-18,21:45:19","p-staff",transcription,0,48000,10,0
-"2023-12-18,21:45:24","p-staff",translation,0,0,26,10
-"2023-12-18,21:45:29","p-staff",synthesis,26200,0,0,11
-"2023-12-18,21:45:34","p-staff",synthesis,29600,0,0,15
+2023-12-19,17:13:56,30,transcription,"p-english",0.000,3.500,42,0,0,56000,42,0
+  [
+    In the 30-second window ending at 17:13:56, transcription operations on the p-english pipeline ... :
+        ... sent 3.5 seconds of audio to Azure (56,000 bytes)
+        ... received 42 characters from Azure (42 bytes)
+  ]
 
-"2023-12-18,21:45:40","p-customers",transcription,0,1600,0,0
-"2023-12-18,21:45:45","p-customers",transcription,0,88000,15,0
-"2023-12-18,21:45:50","p-customers",translation,0,0,23,15
+2023-12-19,17:13:57,30,transcription,"p-french",0.000,0.630,0,0,0,10080,0,0
+2023-12-19,17:14:26,30,translation,"p-english",0.000,0.000,47,42,0,0,51,42
+2023-12-19,17:14:27,30,transcription,"p-french",0.000,16.510,104,0,0,264160,109,0
+2023-12-19,17:14:56,30,transcription,"p-english",0.000,13.890,92,0,0,222240,92,0
+
+2023-12-19,17:14:57,30,translation,"p-french",0.000,0.000,79,104,0,0,79,109
+    [
+        In the 30-second window ending at 17:14:57, translation operations on the p-french pipeline ... :
+        - sent 79 characters to Azure (79 bytes)
+        - received 104 characters from Azure (109 bytes)
+    ]
+
+2023-12-19,17:15:26,30,transcription,"p-english",0.000,13.560,201,0,0,216960,201,0
+
+2023-12-19,17:15:27,30,synthesis,"p-french",8.337,0.000,0,79,133400,0,0,79
+    [
+        In the 30-second window ending at 17:15:27, synthesis operations on the p-french pipeline ... :
+        - received 8.377 seconds of audio from Azure (133,400 bytes)
+        - sent 79 characters to Azure (79 bytes)
+    ]
+
+2023-12-19,17:15:56,30,translation,"p-english",0.000,0.000,325,293,0,0,355,293
+2023-12-19,17:15:57,30,transcription,"p-french",0.000,12.020,13,0,0,192320,14,0
+2023-12-19,17:16:26,30,transcription,"p-english",0.000,2.640,7,0,0,42240,7,0
+2023-12-19,17:16:27,30,transcription,"p-french",0.000,11.740,55,0,0,187840,56,0
+2023-12-19,17:16:56,30,transcription,"p-english",0.000,5.820,14,0,0,93120,14,0
+2023-12-19,17:16:57,30,translation,"p-french",0.000,0.000,71,68,0,0,71,70
+2023-12-19,17:17:26,30,transcription,"p-english",0.000,2.670,7,0,0,42720,7,0
+2023-12-19,17:17:27,30,synthesis,"p-french",8.113,0.000,0,71,129800,0,0,71
+2023-12-19,17:17:57,30,translation,"p-english",0.000,0.000,32,28,0,0,32,28
+2023-12-19,17:17:58,30,transcription,"p-french",0.000,11.250,28,0,0,180000,28,0
+2023-12-19,17:18:27,30,transcription,"p-english",0.000,4.960,64,0,0,79360,64,0
+2023-12-19,17:18:28,30,translation,"p-french",0.000,0.000,36,28,0,0,36,28
+2023-12-19,17:18:57,30,translation,"p-english",0.000,0.000,81,64,0,0,92,64
+2023-12-19,17:18:58,30,synthesis,"p-french",5.638,0.000,0,36,90200,0,0,36
+2023-12-19,17:19:27,30,transcription,"p-english",0.000,8.660,78,0,0,138560,78,0
+2023-12-19,17:19:28,30,transcription,"p-french",0.000,3.040,15,0,0,48640,15,0
+2023-12-19,17:19:57,30,translation,"p-english",0.000,0.000,93,78,0,0,97,78
+2023-12-19,17:19:58,30,transcription,"p-french",0.000,11.910,46,0,0,190560,47,0
+2023-12-19,17:20:27,30,transcription,"p-english",0.000,22.120,56,0,0,353920,56,0
+2023-12-19,17:20:28,30,translation,"p-french",0.000,0.000,52,61,0,0,52,62
+2023-12-19,17:20:57,30,transcription,"p-english",0.000,0.000,214,0,0,0,214,0
+2023-12-19,17:20:58,30,synthesis,"p-french",6.900,0.000,0,52,110400,0,0,52
+2023-12-19,17:21:27,30,translation,"p-english",0.000,0.000,350,270,0,0,356,270
+2023-12-19,17:21:57,30,synthesis,"p-english",66.950,0.000,0,928,1071200,0,0,983
 .
 .
 ```
-
-### Using the metrics data
-Using the above data is pretty straightforward, but there's a bit of understanding to get comfortable with:
-
-- Text bytes are just that - text.  And, specifically, 8-bit characters. And these represent UTF-8 characters.  Now, for straightforward character sets, UTF-8 generally uses 1 byte to represent one character - such as `A` or `B` or `C`.  For more sophisticated representations - say like Arabic (`عربي`) or Chinese (`汉语;`), more than a single byte is used.  So, one needs to be careful as how you interpret the ELS-reported values of `bytes` vs `characters`.
-- Audio in ELS' interaction with Azure Cognitive Services is done in 16-bit samples, with 8,000 samples processed per second.  So, when we see an audio bytes value of, say, `26,200`; it means `26,200` *bytes* (of 8-bits each).  Divide that by 2 to get `13,100` *samples*.  Remembering that there are 8,000 samples in a second; it follows that `13,100 / 8,000` = `1.6375` seconds of audio.
-
-> Yes, of course we could do these calculations inside our software and present CSV records that are easier to read in raw form.  But then we run the risk of losing granularity in the data we report.  So we've opted to present the *really* raw data and let you use it as desired.
 
 ## Supported Languages
 Different backends (connected via the proxy) have varying degrees of support for languages.  Here's what we have so far.
