@@ -25,6 +25,15 @@
 |-|-|-|
 |G.729A @ 8kbps|4|18
 
+# Linear/Raw PCM
+- RTP packetization is modulus 10ms
+- Max RTP packetization is 60ms
+- Samples are encoded as signed, 16-bit integers in Little Endian format
+
+|Codec|Value|Default RTP Payload ID|
+|-|-|-|
+|Linear PCM @ 128kbps|5|99|
+
 # AMR Narrowband
 - Coding delay of 2.5ms
 - RTP packetization is fixed at 20ms
