@@ -47,6 +47,15 @@ Engage's Rallypoints are small, super-fast, packet routers designed to securely 
     - [Regex Gotchas](#regex-gotchas)
 - [Monitoring](#monitoring-1)
   - [Bash script for periodic status display](#bash-script-for-periodic-status-display)
+- [Troubleshooting](#troubleshooting)
+  - [Connections \& Registrations](#connections--registrations)
+    - [Use a web browser](#use-a-web-browser)
+    - [Use the OpenSSL command-line](#use-the-openssl-command-line)
+    - [If it didn't work...](#if-it-didnt-work)
+      - [Process-related](#process-related)
+      - [Network-related](#network-related)
+    - [That worked but there's still no connection](#that-worked-but-theres-still-no-connection)
+    - [The RP link does come up but some (or all) groups don't connect](#the-rp-link-does-come-up-but-some-or-all-groups-dont-connect)
 
 # Prerequisites
 ## Operating System
@@ -1292,3 +1301,91 @@ Copyright (c) 2020 Rally Tactical Systems, Inc.
   Fri Mar 20 02:28:46 UTC 2020     08:22:20         32       2114       0.97         31          1          5     728467   27291089          0        172     889499      55.13       7.00
   Fri Mar 20 02:29:16 UTC 2020     08:22:50         38       2120       0.93         37          1          5     730261   27353807          0        172     891498      66.63       7.01
 ````
+
+# Troubleshooting 
+
+## Connections & Registrations
+If your Engage client (or peering Rallypoint) is having trouble reaching a Rallypoint, a quick check of the connection is helpful.  Now, you can certainly comb through logs and such to track down the problem but the first thing to do is to see if you can even get to the far end.  The simplest way to do this is to open a TLS connection to the Rallypoint in question.  
+
+We can do this by using a tool that uses TLS connections such as a web browser or the command-line `openssl` tool.
+
+For example: Let's say we're trying to reach `rp.example.com`.  Unless you've told the RP to listen for incomimg connections on a different port than the default; it'll listen on port `7443`.  So we'll specify `7443` as the port.
+
+### Use a web browser
+Enter the URL as follows (be sure to specify `https` to tell the browser to use TLS):
+
+```shell
+https://rp.example.com:7443
+```
+
+Ideally we'd get something like this (Chrome in this case):
+
+```shell
+This site can’t provide a secure connection
+
+rp.example.com uses an unsupported protocol.
+
+ERR_SSL_VERSION_OR_CIPHER_MISMATCH
+
+Unsupported protocol
+
+The client and server don't support a common SSL protocol version or cipher suite.
+```
+
+This means that the browser resolved the host name (`rp.example.com`), managed to open a TCP connection to port `7443`, and began TLS negotiation.  But because the RP is not a web server (it really isn't), the browser isn't going to be able to complete the TLS negotiation.  That's OK - we've proven that the RP can be reached.
+
+### Use the OpenSSL command-line
+```shell
+openssl s_client -host rp.example.com -port 7443
+```
+
+Here we'd like to see something like this:
+```shell
+CONNECTED(00000006)
+depth=0 C = US, ST = Washington, L = Seattle, O = "Rally Tactical Systems, Inc.", OU = "(c) 2019 Rally Tactical Systems, Inc. - For authorized use only", CN = Rallypoint Factory Default Certificate, emailAddress = support@rallytac.com
+verify error:num=20:unable to get local issuer certificate
+.
+.
+.
+```
+
+Just like with the browser test, `openssl` will yell about not being to verify certificates and such.  But that's OK - we're not expecting the TLS connection to actually be setup and finalized.  We just want to make sure we can reach the RP.
+
+### If it didn't work...
+If you don't get any joy with the above then you're going to need to check the error the browser or `openssl` reports.  Some of the following are possible.
+
+#### Process-related
+- The RP may not be running on the machine.  Check to see if the `rallypointd` process is actually up.
+  
+- The RP process may be hung or in some other suspended state.  Try restarting the process.
+
+
+#### Network-related
+- DNS may not be resolving the host name. Try using the host's IP address.
+  
+- The machine where the RP resides is blocking incomimg TCP connections to port `7443`. Open that port on the RP's firewall.
+  
+- The TCP pathway between your machine and the RP may be blocking TCP and/or port 7443 traffic.  Check things like routers, switches, VLANs, proxies, and the like.  (Yeah, that's a pain and its often the daily experience of network admins everywhere.  So give them all a thought while you're at it.)
+
+
+### That worked but there's still no connection
+If your client (or peering RP) still can't connect after all this, then we need to delve a little deeper.
+
+>What we mean by ***CONNECT*** is that a **TCP** connection is established but drops almost right away.
+
+- There may be a security issue such as the RP not accepting the connecting entity's X.509 certificate, or the connecting entity not accepting the RP's X.509 certificate.  Check the logs on both sides to see what gives.  Also, using that `openssl` example from above, have a look at the certificate the RP is presenting.  You should know what your client-side will accept, so check out that RP's certificate.
+  
+- The RP may not be allowing connections because it's experiencing a load beyond the limits that it's been given.  Check the `limits` section of your  `rallypointd_conf.json` file as well as the RP's logs and status file.
+  
+- Run a `Wireshark` or `tcpdump` capture to see at what point the link is dropped.
+
+### The RP link does come up but some (or all) groups don't connect
+Alright, we've confirmed that we can actually reach the RP (networking is good!).  We've also confirmed that we can ***connect*** to the RP (the link stays up!).  This is good.
+
+But, some (or maybe even all) our groups are not getting connected.
+
+There's two possible reasons for this.
+
+- Registration of a group may exceed the limits that have been set by the RP's administrator.  Check the `limits` section of your  `rallypointd_conf.json` file as well as the RP's logs and status file. 
+  
+- The RP may have had restrictions placed on what group identifiers can be registered.  Check the `groupRestrictions` and `extendedGroupRestrictions` sections of your  `rallypointd_conf.json` file.
