@@ -49,7 +49,7 @@ COPY rallypointd.certstore /etc/rallypointd/
 
 COPY machine-id /etc/
 
-EXPOSE 7443
+EXPOSE 7443/tcp
 
 CMD ["/usr/sbin/rallypointd"]
 ```
@@ -64,7 +64,7 @@ Pretty straightforward.  Let's go through it...
 
 - The `COPY machine-id /etc/` tells Docker to copy the local file named `machine-etc` into the `/etc` directory inside the image.  This is important because our code needs a unique machine identifier on which to base it's licensing.  In Linux-world, that unique identifier is based on the contents of the `/etc/machine-id` file.
 
-- Next, `EXPOSE 7443` tells Docker that the RP will be using TCP port `7443` inside the running instance of the image - the *container* - and we're going to want it exposed to the outside world.  As you probably know, this is the port that the RP listens on by default for incoming connections.
+- Next, `EXPOSE 7443/tcp` tells Docker that the RP will be using TCP port `7443` inside the running instance of the image - the *container* - and we're going to want it exposed to the outside world.  As you probably know, this is the port that the RP listens on by default for incoming connections.  *By the way, you don't strictly need the `/tcp` bit here as that's the default protocol for Docker when exposing ports.  But, later on we'll be dealing with **UDP** ports where we will need to specify `/udp`.  So, as a recommendation, just always whack in that protocol qualifier.
 
 - Finally, `CMD ["/usr/sbin/rallypointd"]` tells Docker the command to execute once the image has been loaded into/as a container is ready to run.  In this case we're telling it that the command is `/usr/sbin/rallypointd`.
 
@@ -397,7 +397,7 @@ $
 ```
 
 # Using Volumes
-The image we built in our article so far has `rallypointd_conf.json` and `rallypointd.certstore` located *inside* the image - and therefore the resulting container.  That presents a bit of a problem because if we need to change those files - maybe add some extra configuration or change certificates - we'd have to build a whole new image.
+The image we built in our article so far has `rallypointd_conf.json` and `rallypointd.certstore` located *inside* the image - and therefore the resulting containers launched from it.  That presents a bit of a problem because if we need to change those files - maybe add some extra configuration or change certificates - we'd have to build a whole new image.
 
 "Why?" you say?  Well, remember that a container is a running *instance* of an image and when the container is stopped, all the data updated in that container is tossed away.  So, even if you did think to do that cool bash shell thing we described earlier and made the changes you wanted; you'd still lose it all if/when the container is stopped.
 
@@ -405,10 +405,11 @@ The answer is pretty simple though - store the data *outside* the container and 
 
 A *Volume* is simply a storage location on the host operating system that is managed by Docker and mapped into the container as a mounted directory - making it part of the file system inside the container.
 
-Here's how you make a volume named `rts-shared-volume`.
+As a best-practises decision, we'll use `/rts-shared` as the root directory for data and such shared by RTS components.  So, let's go ahead and create a volume named `rts-shared`
+
 
 ```shell
-$ sudo docker volume create rts-shared-volume
+$ sudo docker volume create rts-shared
 ```
 
 To see a list of your volumes:
@@ -416,20 +417,20 @@ To see a list of your volumes:
 $ sudo docker volume ls
 
 DRIVER    VOLUME NAME
-local     rts-shared-volume
+local     rts-shared
 ```
 
 To get more detailed information:
 ```shell
-$ sudo docker volume inspect rts-shared-volume
+$ sudo docker volume inspect rts-shared
 
 [
     {
         "CreatedAt": "2022-12-20T09:43:59-08:00",
         "Driver": "local",
         "Labels": {},
-        "Mountpoint": "/var/snap/docker/common/var-lib-docker/volumes/rts-shared-volume/_data",
-        "Name": "rts-shared-volume",
+        "Mountpoint": "/var/snap/docker/common/var-lib-docker/volumes/rts-shared/_data",
+        "Name": "rts-shared",
         "Options": {},
         "Scope": "local"
     }
@@ -438,16 +439,16 @@ $ sudo docker volume inspect rts-shared-volume
 
 Here, the `Mountpoint` is especially interesting - it tells us where this volume's data is stored on the host's file system.  This means that if we want to exchange data with the container(s) from the host machine, we'd update files in that directory on the host.
 
-Our first candidates for such data are `rallypointd_conf.json` and `rallypointd.certstore`.  Instead of burning them into the image - and therefore every resulting container of that image - we'll put them somewhere under `/var/snap/docker/common/var-lib-docker/volumes/rts-shared-volume/_data` on the host file system.
+Our first candidates for such data are `rallypointd_conf.json` and `rallypointd.certstore`.  Instead of burning them into the image - and therefore every resulting container of that image - we'll put them somewhere under `/var/snap/docker/common/var-lib-docker/volumes/rts-shared/_data` on the host file system.
 
-Now, we'd kinda like to preserve our traditional/normal/legacy directory structure as best we can so we'll make a directory named `/etc/rallypointd` under `_data` and then copy those two files into it.  Something like this:
+Now, we'd kinda like to preserve our traditional directory structure as best we can so we'll make a directory named `etc/rallypointd` under `_data` and then copy those two files into it.  Something like this:
 
 ```shell
-$ mkdir -p "/var/snap/docker/common/var-lib-docker/volumes/rts-shared-volume/_data/etc/rallypointd"
+$ sudo mkdir -p "/var/snap/docker/common/var-lib-docker/volumes/rts-shared/_data/etc/rallypointd"
 
-$ cp "rallypointd_conf.json" "/var/snap/docker/common/var-lib-docker/volumes/rts-shared-volume/_data/etc/rallypointd/"
+$ sudo cp "rallypointd_conf.json" "/var/snap/docker/common/var-lib-docker/volumes/rts-shared/_data/etc/rallypointd/"
 
-$ cp "rallypointd.certstore" "/var/snap/docker/common/var-lib-docker/volumes/rts-shared-volume/_data/etc/rallypointd/"
+$ sudo cp "rallypointd.certstore" "/var/snap/docker/common/var-lib-docker/volumes/rts-shared/_data/etc/rallypointd/"
 ```
 
 Of course, we're going to want to get that stuff out of our Dockerfile and rebuild it.  Here's what it looks like now:
@@ -455,21 +456,21 @@ Of course, we're going to want to get that stuff out of our Dockerfile and rebui
 FROM ubuntu:latest
 COPY rallypointd /usr/sbin/
 COPY machine-id /etc/
-EXPOSE 7443
-CMD ["/usr/sbin/rallypointd"]
+EXPOSE 7443/tcp foobar
+CMD ["/usr/sbin/rallypointd", "-cfg:/rts-shared/rallypointd/rallypointd_conf.json"]
 ```
 
 To run it we simply need to tell Docker to mount that volume into the container with the `-v` option:
 
 ```shell
-$ sudo docker run --log-driver=journald -d -p 7443:7443 -v rts-shared-volume:/rallytac rts-rallypointd
+$ sudo docker run --log-driver=journald -d -p 7443:7443 -v rts-shared:/rts-shared rts-rallypointd
 ```
 
->The `-v` argument is pretty straightforward.  It says to mount the volume named `rts-shared-volume` into the container's file system at `/rallytac` - effectively creating a new directory off the container's root directory named `/rallytac`.
+>The `-v` argument is pretty straightforward.  It says to mount the volume named `rts-shared` into the container's file system at `/rts-shared` - creating a new directory off the container's root directory named `/rts-shared`.
 
-Now, when our RP references this shared area, it would do so from `/rallytac` as its root shared directory.  For example, you'll recall we made `/etc/rallypointd`  on the `rts-shared-volume` volume earlier and dropped in those files.  Hence, from the outside, `rallypointd_conf.json` would be found at `/var/snap/docker/common/var-lib-docker/volumes/rts-shared-volume/_data/etc/rallypointd/rallypointd_conf.json`; while inside the container it would be found at `/rallytac/etc/rallypointd/rallypointd_conf.json`.
+Now, when our RP references this shared area, it would do so from `/rts-shared` as its root shared directory.  For example, you'll recall we made `/etc/rallypointd`  on the `rts-shared` volume earlier and dropped in those files.  Hence, from the outside, `rallypointd_conf.json` would be found at `/var/snap/docker/common/var-lib-docker/volumes/rts-shared/_data/etc/rallypointd/rallypointd_conf.json`; while inside the container it would be found at `/rts-shared/etc/rallypointd/rallypointd_conf.json`.
 
-This means a couple of minor changes to that RP configuration file.  Specifically, the file locations that reference `/etc` would now be `/rallytac/etc`.
+This means a couple of minor changes to that RP configuration file.  Specifically, the file locations that reference `/etc` would now be `/rts-shared/etc`.
 
 Something like this:
 ```json
@@ -477,10 +478,15 @@ Something like this:
 
 ...would change to:
 
-"certStoreFileName":"/rallytac/etc/rallypointd/rallypointd.certstore"
+"certStoreFileName":"/rts-shared/etc/rallypointd/rallypointd.certstore"
 ```
 
-The same goes for anything else the RP would normally find at `/etc` - just add `/rallytac` at the front of the path and you're golden.
+The same goes for anything else the RP would normally find at `/etc` - just add `/rts-shared` at the front of the path and you're golden.
+
+>Notice the `-cfg` parameter introduced in the `CMD` in `Dockerfile` above.  Unless an RP is told otherwise, it reads it's core configuration from `/etc/rallypointd/rallypointd_conf.json`.  But, remember, we moved that file out of the container and onto a volume which, in turn, was mapped into a directory named `/rts-shared`.  So, just like we need to change the paths in the configuration file, we also need to change the path to the configuration file itself.  And we need to tell the RP that.  So, instead of it looking in `/etc/rallypointd/rallypointd_conf.json` we tell it to find it at `/rts-shared/etc/rallypointd/rallypointd_conf.json`.
+
+# Networking
+Networking plays a large role in our software as you'd well imagine.  So let's take a liitle look at networking with our RP.
 
 # TODO
 Hey!  this is a work in progress.  Here's what's coming in the next exciting installments.

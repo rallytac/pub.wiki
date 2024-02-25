@@ -405,6 +405,120 @@ date,time,intervalSecs,type,info,audioSecondsRead,audioSecondsWritten,charsRead,
 .
 ```
 
+### Using The Data
+The CSV files created by ELS can be imported into your favorite spreadsheets or databases for processing.  But if you're looking to get a quick idea of totals in your CSV files, here's a simple little Python script (`elsmp.py`) you can run to total up the key items.  Use it in the format:
+
+```shell
+$ python elsmp.py file [<file_pattern>] [<file_pattern>] [...]
+```
+
+```python
+#
+# Engage Linguistics Metrics Processor
+# Copyright (c) 2023 Rally Tactical Systems, Inc.
+#
+
+from __future__ import print_function
+import sys
+import csv
+from datetime import datetime
+
+appVersion = '0.1'
+latestTimestamp = datetime.strptime("1970-01-01 01:01:01", "%Y-%m-%d %H:%M:%S")
+earliestTimestamp = datetime.strptime("2100-01-01 01:01:01", "%Y-%m-%d %H:%M:%S")
+totalFilesProcessed = 0
+totalCsvRecordsProcessed = 0
+totalAudioSecondsRead = 0
+totalAudioSecondsWritten = 0
+totalCharsRead = 0
+totalCharsWritten = 0
+
+
+# --------------------------------------------------------------------------
+def processFile(fn):
+    global latestTimestamp
+    global earliestTimestamp
+    global totalFilesProcessed
+    global totalCsvRecordsProcessed
+    global totalAudioSecondsRead
+    global totalAudioSecondsWritten
+    global totalCharsRead
+    global totalCharsWritten
+
+    totalFilesProcessed = (totalFilesProcessed + 1)
+
+    recordCount = 0
+
+    with open(fn, newline='') as csvfile:
+        csvData = csv.reader(csvfile, delimiter=',', quotechar='"')
+        for row in csvData:        
+            recordCount = (recordCount + 1)
+            if recordCount > 1:
+                totalCsvRecordsProcessed = (totalCsvRecordsProcessed + 1)            
+
+                csvDate = row[0]
+                csvTime = row[1]                
+                dateStamp = datetime.strptime(csvDate + ' ' + csvTime, "%Y-%m-%d %H:%M:%S")
+                if dateStamp > latestTimestamp:
+                    latestTimestamp = dateStamp
+                if dateStamp < earliestTimestamp:
+                    earliestTimestamp = dateStamp
+
+                csvAudioSecondsRead = float(row[5])
+                csvAudioSecondsWritten = float(row[6])
+                csvCharsRead = int(row[7])
+                csvCharsWritten = int(row[8])
+
+                totalAudioSecondsRead = (totalAudioSecondsRead + csvAudioSecondsRead)
+                totalAudioSecondsWritten = (totalAudioSecondsWritten + csvAudioSecondsWritten)
+
+                totalCharsRead = (totalCharsRead + csvCharsRead)
+                totalCharsWritten = (totalCharsWritten + csvCharsWritten)
+
+
+# --------------------------------------------------------------------------
+def showSyntax():
+    print('usage: python elmp.py metrics_file [...]')
+
+
+# --------------------------------------------------------------------------
+if __name__ == '__main__':
+    print('----------------------------------------------------')
+    print('ELS Metrics Processor v%s' % (appVersion))
+    print('Copyright (c) 2023 Rally Tactical Systems, Inc.')
+    print('----------------------------------------------------')
+
+    if len(sys.argv) < 2:
+        showSyntax()
+        exit()
+    else:
+        for x in range(1, len(sys.argv)):
+            processFile(sys.argv[x])
+    
+    print('across %s hours from %s to %s' % (str(round((latestTimestamp - earliestTimestamp).total_seconds() / 3600, 2)), str(earliestTimestamp), str(latestTimestamp)))
+    print('')
+    print('   audio seconds received .. : ' + str(round(totalAudioSecondsRead, 2)))
+    print('   audio seconds sent ...... : ' + str(round(totalAudioSecondsWritten, 2)))
+    print('   characters received ..... : ' + str(totalCharsRead))
+    print('   characters sent. ........ : ' + str(totalCharsWritten))
+    print('')
+```
+
+Here's an example run in the directory above the `metrics` directory:
+```shell
+% python elsmp.py metrics/*
+----------------------------------------------------
+ELS Metrics Processor v0.1
+Copyright (c) 2023 Rally Tactical Systems, Inc.
+----------------------------------------------------
+across 34.4 hours from 2023-12-19 17:13:26 to 2023-12-21 03:37:15
+
+   audio seconds received .. : 125.45
+   audio seconds sent ...... : 188.74
+   characters received ..... : 2860
+   characters sent. ........ : 2860
+```
+
 ## Supported Languages
 Different backends (connected via the proxy) have varying degrees of support for languages.  Here's what we have so far.
 

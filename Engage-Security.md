@@ -21,7 +21,7 @@ Please remember that export/import and/or use of strong cryptography software, p
 
 ## Encryption
 ### Symmetric Encryption
-All symmetric encryption in Engage is performed using the [AES](https://en.wikipedia.org/wiki/Advanced_Encryption_Standard) (Advanced Encryption Standard) algorithm with 256-bit keys operating in [CBC](https://en.wikipedia.org/wiki/Block_cipher_mode_of_operation#Cipher_Block_Chaining_(CBC)) (Cipher Block Chaining) mode.
+In general, all symmetric encryption in Engage is performed using the [AES](https://en.wikipedia.org/wiki/Advanced_Encryption_Standard) (Advanced Encryption Standard) algorithm with 256-bit keys operating in [CBC](https://en.wikipedia.org/wiki/Block_cipher_mode_of_operation#Cipher_Block_Chaining_(CBC)) (Cipher Block Chaining) mode.
 
 ### Asymmetric Encryption
 Asymmetric encryption is used in Engage during the [TLS](https://en.wikipedia.org/wiki/Transport_Layer_Security) encryption setup phase between a client application and a Rallypoint.  The algorithm used in this phase uses a cipher that the Rallypoint and client agree upon based on the X.509 certificates they present to each during the handshake.
@@ -36,11 +36,31 @@ Encryption keys are never stored or transmitted by Engage.  Rather, keys are alg
 Transportation of BKM is the domain of the application using the Engage Engine.  For example: implementations where human-processable data such as passwords, passphrases, and numbers are concerned; that information can be conveyed through out-of-band means such as one-on-one interactions between team members, secured emails, and a variety of other methods.  Some implementations could choose to use more exotic transport methods such as encrypted QR codes where the QR code is itself protected by a password known only to those using the QR code.
 
 ### Traffic Encryption
-Channels (or "groups" as we refer to them) that are encrypted, use AES256-CBC as described above.  When the traffic is conveyed over UDP, the entire UDP payload is encrypted.  This means that an attacker has no reliable way to know if the traffic is a known format (such as [RTP](https://en.wikipedia.org/wiki/Real-time_Transport_Protocol)) or a custom format implemented by the Engage Engine or the application using the Engine (in the case of "***raw***" group types).  Also, even if the attacker assumes correctly that the payload is a standards-based format such as RTP, because even the RTP headers are encrypted, and the entire payload preceded by an initialization vector produced uniquely for each packet; the task of cryptanalysis is exponentially more computationally expensive.
+Channels (or "groups" as we refer to them) that are encrypted, use AES256-CBC as described above.  When the traffic is conveyed over UDP, the entire UDP payload is encrypted, with each packet preceded by a 16-byte random Initialization Vector (IV).  This means that an attacker has no reliable way to know if the traffic is a known format (such as [RTP](https://en.wikipedia.org/wiki/Real-time_Transport_Protocol)) or a custom format implemented by the Engage Engine or the application using the Engine (in the case of "***raw***" group types).  Also, even if the attacker assumes correctly that the payload is a standards-based format such as RTP, because even the RTP headers are encrypted, and the entire payload preceded by an initialization vector produced uniquely for each packet; the task of cryptanalysis is exponentially more computationally expensive.
 
 When traffic is conveyed over TCP - in the case of client connections to Rallypoints as well as peer connections between Rallypoints operating in a mesh - that traffic is secured with [TLS 1.3](https://en.wikipedia.org/wiki/Transport_Layer_Security).  This TLS-provided encryption is in addition to whatever encryption is already present for a group.  Therefore, if the traffic for a group is encrypted, Engage will always encrypt it and, when that traffic then flows through TLS, the traffic is encrypted once again.
 
 >It should be noted that Engage generally views all traffic as packets conveyed over UDP.  So, even if the packets are conveyed over TCP, they are still treated by Engage as, atomically, UDP.  Essentially, Engage views TLS connections as secured tunnels (not unlike VPN connections) over which regular UDP is conveyed as a TCP stream.
+
+## Rallypoint UDP Streaming
+A recent addition to Rallypoint connections is the optional capability to convey media traffic over UDP rather than multiplexed inside the Rallypoint TCP tunnel.  The encryption for this traffic stream is somewhat different than described above however and summed up as follows:
+
+
+|Crypto Type|Algorithm|IV Bytes|Encryption Overhead Bytes|Comments|
+|-|-|-|-|-|
+|1|AES-256 Full IV|16|16 + (Data Size % 16)|Default.  Least efficient.|
+|2|AES-256 Indexed IV|16|2 + (Data Size % 16)|More efficient than AES-256 Full IV.|
+|3|ChaCha20 Full IV|16|16|More efficient than AES-256 Indexed IV.|
+|4|ChaCha20 Indexed IV|16|2|Most efficient.|
+
+First, instead of using only the AES encryption algorithm (which operates in block mode), we also offer the option of using use the more modern [ChaCha20](https://en.wikipedia.org/wiki/ChaCha20-Poly1305) stream cipher which has been widely accepted for some years now, offers better performance than AES, is equally (if not more) secure, and occupies less bandwidth due to its stream nature rather than the block nature of AES.  ChaCha20 is not the default, though - Rallypoint UDP streaming defaults to AES256 Full IV encryption unless otherwise specified.
+
+Second, UDP streams to/from Rallypoints are optionally not preceded by the IV for each block.  In this use-case, each end of the UDP stream derives a local IV table based on a previously-derived symmetric key which, itself, is derived from a master password randomly generated by the Rallypoint.  The size of this random master password ranges from 1,204 - 2,048 bits in size.  the content of it is, of course, random.  (Bear in mind that the password is not the symmetric key, but rather a component used to generate the symmetric key.)
+
+The size of the IV table is randomly determined by the Rallypoint and communicated to the far-end when the connection is established and can range from 65,536 - 320,0000 bits.  Each end then generates an anonymously-agreed, deterministic random number field using the master password as a baseline.
+
+When transmitting traffic, the sender chooses a random index in its IV table, using the following (random) 128 bits of data from that offset as the IV for input to the AES OR ChaCha20 algorithm and, together with the symmetric key, encrypts the traffic.  That index is then encoded into the packet being sent.  The receiver, uses that index to reference the IV position in its own table which happens to match the sender's IV table.  Hence, rather than sending the full IV, the *position* of the IV in the logically "shared" IV table is transmitted.
+
 
 ## X.509 Certificates
 Engage uses X.509 certificates extensively for purpsoes of encryption, authentication, verification, and data creation.  At minimum, an Engage Engine has a default certificate that it uses for all these purposes but it is possible to use individual certificates for specialized purposes.  For example, connections to different Rallypoints (say within and external to an enterprise) can use different certificates.
