@@ -1,20 +1,29 @@
 # Engage Certificate Storage Tool
 The Engage Certificate Storage Tool, or ***ecstool*** is a command-line utility that allows you to manage certificate stores.  The utility is available for Windows, Linux, and Mac OSX platforms and is designed with administrative personnel in mind.  As such, it is a no-frills application that allow admins to quickly and easily modify and query certificate stores without the need for complex graphical user interfaces.
 
->**NOTE**: As certificate stores are ultimately exclusively managed by the Engage Engine, **ecstool** uses the Engine and therefore it (the Engine library) must be in a location on your computer where the operating can link to it.
+- [Engage Certificate Storage Tool](#engage-certificate-storage-tool)
+	- [Listing Contents](#listing-contents)
+	- [Adding/Updating Contents](#addingupdating-contents)
+		- [Adding From PKCS12](#adding-from-pkcs12)
+	- [Deleting Contents](#deleting-contents)
+	- [Showing Certificates](#showing-certificates)
+	- [Showing The Store Descriptor](#showing-the-store-descriptor)
+	- [Showing Certificate PEM](#showing-certificate-pem)
+	- [Using The Certificate Store](#using-the-certificate-store)
+	- [Tagging](#tagging)
+		- [Predefined Tags](#predefined-tags)
+
 
 To run ecstool, simply invoke the application with required parameters.  These parameters define the operation to be carried out.  For example, to show quick help:
 
 ```shell
 $ ecstool --help
----------------------------------------------------------------------------------
-Engage Certstore Tool version 1.191.9028 [RELEASE] for darwin_x64
-Copyright (c) 2019 Rally Tactical Systems, Inc.
-Build time: Nov 25 2020 @ 14:54:18
----------------------------------------------------------------------------------
-usage: ecstool <file_name> [--pass:<passwordHexString>] [--tags:<tags>] <operation> ...
+usage: ecstool <file_name> [--pass:<passwordHexString>] [--tags:<tags>] [--quiet] <operation> ...
 	Operations:
+		create
 		list
+		descriptor
+		pem <id>
 		add <id> <certificate_pem_file> [<private_key_pem_file>]
 		addp12 <id> <p12_or_pfx_file> [p12_export_password]
 		import <id> <srcId> <srcFile> [srcPasswordHexString]
@@ -57,22 +66,12 @@ For example, assuming we are adding just a certificate which we will identify as
 
 ```shell
 $ ecstool test.certstore add rtsFactoryDefaultForClient rtsFactoryDefaultEngage.pem
----------------------------------------------------------------------------------
-Engage Certstore Tool version 1.191.9028 [RELEASE] for darwin_x64
-Copyright (c) 2019 Rally Tactical Systems, Inc.
-Build time: Nov 25 2020 @ 14:54:18
----------------------------------------------------------------------------------
 added/updated certificate for rtsFactoryDefaultForClient
 ```
 
 Listing the certificate store would look as follows (notice "(CERTIFICATE ONLY"):
 ```shell
 $ ecstool test.certstore list
----------------------------------------------------------------------------------
-Engage Certstore Tool version 1.191.9028 [RELEASE] for darwin_x64
-Copyright (c) 2019 Rally Tactical Systems, Inc.
-Build time: Nov 25 2020 @ 14:54:18
----------------------------------------------------------------------------------
 id................: {c9d197ad-f7c8-4958-a0cd-816d31e8524d}
 fileName..........: test.certstore
 version...........: 1
@@ -85,11 +84,6 @@ Now let's say we have a private key that goes along with the certificate, and it
 
 ```shell
 $ ecstool test.certstore add rtsFactoryDefaultForClient rtsFactoryDefaultEngage.pem rtsFactoryDefaultEngage.key
----------------------------------------------------------------------------------
-Engage Certstore Tool version 1.191.9028 [RELEASE] for darwin_x64
-Copyright (c) 2019 Rally Tactical Systems, Inc.
-Build time: Nov 25 2020 @ 14:54:18
----------------------------------------------------------------------------------
 added/updated certificate for rtsFactoryDefaultForClient
 ```
 
@@ -97,11 +91,6 @@ Listing the certificate store contents would now look as follows (notice "(CERTI
 
 ```shell
 $ ecstool test.certstore list
----------------------------------------------------------------------------------
-Engage Certstore Tool version 1.191.9028 [RELEASE] for darwin_x64
-Copyright (c) 2019 Rally Tactical Systems, Inc.
-Build time: Nov 25 2020 @ 14:54:18
----------------------------------------------------------------------------------
 id................: {c9d197ad-f7c8-4958-a0cd-816d31e8524d}
 fileName..........: test.certstore
 version...........: 1
@@ -113,11 +102,6 @@ To add another certificate, simply repeat the command line with a different iden
 
 ```shell
 $ ecstool test.certstore add rtsCertificateAuthority rtsCA.pem
----------------------------------------------------------------------------------
-Engage Certstore Tool version 1.191.9028 [RELEASE] for darwin_x64
-Copyright (c) 2019 Rally Tactical Systems, Inc.
-Build time: Nov 25 2020 @ 14:54:18
----------------------------------------------------------------------------------
 added/updated certificate for rtsCertificateAuthority
 ```
 
@@ -125,11 +109,6 @@ If we list our contents, now, we see the new entity:
 
 ```shell
 $ ecstool test.certstore list
----------------------------------------------------------------------------------
-Engage Certstore Tool version 1.191.9028 [RELEASE] for darwin_x64
-Copyright (c) 2019 Rally Tactical Systems, Inc.
-Build time: Nov 25 2020 @ 14:54:18
----------------------------------------------------------------------------------
 id................: {c9d197ad-f7c8-4958-a0cd-816d31e8524d}
 fileName..........: test.certstore
 version...........: 1
@@ -151,11 +130,6 @@ Note the following caveats, though:
 Let's say that instead of the "***rtsFactoryDefaultForClient***" certificate and it's private key being in two seperate files as in the earlier example; they were rather in a PKCS12 file named "***rtsFactoryDefaultForClient.p12***" which has an export password of "***12345***".  To import, your command-line would look as follows (using the "***addp12***" operation):
 ```shell
 $ ecstool test.certstore addp12 rtsFactoryDefaultForClient rtsFactoryDefaultEngage.p12 12345
----------------------------------------------------------------------------------
-Engage Certstore Tool version 1.191.9028 [RELEASE] for darwin_x64
-Copyright (c) 2019 Rally Tactical Systems, Inc.
-Build time: Nov 25 2020 @ 14:54:18
----------------------------------------------------------------------------------
 added/updated certificate for rtsFactoryDefaultForClient
 ```
 
@@ -164,11 +138,6 @@ Deleting an element is performed with the "***del***" operation, specifying the 
 
 ```shell
 $ ecstool test.certstore del rtsCertificateAuthority
----------------------------------------------------------------------------------
-Engage Certstore Tool version 1.191.9028 [RELEASE] for darwin_x64
-Copyright (c) 2019 Rally Tactical Systems, Inc.
-Build time: Nov 25 2020 @ 14:54:18
----------------------------------------------------------------------------------
 removed certificate and key for rtsCertificateAuthority
 ```
 
@@ -177,11 +146,6 @@ For a description of a certificate, use the "***show***" operation.  For example
 
 ```shell
 $ ecstool test.certstore show rtsFactoryDefaultForClient
----------------------------------------------------------------------------------
-Engage Certstore Tool version 1.191.9028 [RELEASE] for darwin_x64
-Copyright (c) 2019 Rally Tactical Systems, Inc.
-Build time: Nov 25 2020 @ 14:54:18
----------------------------------------------------------------------------------
 2020:03:03 20:40:36.814 [0x1021d85c0-                ] I/CertStore: Loading 'test.certstore'
 id...............: [rtsFactoryDefaultForClient]
 subject..........: [/C=US/ST=Washington/L=Seattle/O=Rally Tactical Systems, Inc./OU=(c) 2019 Rally Tactical Systems, Inc. - For authorized use only/CN=Engage Factory Default Certificate/emailAddress=support@rallytac.com]
@@ -190,6 +154,139 @@ selfSigned.......: [0]
 version..........: [1]
 notBefore........: [Sep  7 01:53:06 2019 GMT]
 notAfter.........: [Sep  4 01:53:06 2029 GMT]
+```
+
+## Showing The Store Descriptor
+There are times when applications such as scripts and other tools need to process the certstore and its contents and therefore need a formalized strcuture in which to view details.  To accomplish this, `ecstool` has the "***descriptor***" operation which outputs information about the certstore in JSON format.  For example:
+
+```shell
+$ ecstool rallypointd.certstore descriptor
+{"certificates":[{"certificatePem":"-----BEGIN CERTIFICATE-----\nMIIDYzCCAsUCCQCv5htRvPUEMTAKBggqhkjOPQQDAjCB9TELMAkGA1UEBhMCVVMx\nEzARBgNVBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxJTAjBgNVBAoM\nHFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4xSDBGBgNVBAsMPyhjKSAyMDE5\nIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4gLSBGb3IgYXV0aG9yaXplZCB1\nc2Ugb25seTEpMCcGA1UEAwwgUmFsbHkgVGFjdGljYWwgU3lzdGVtcyBSb290IENB\nIDExIzAhBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMB4XDTE5MDgy\nNjIzMzk0NloXDTI5MDgyMzIzMzk0NlowgfUxCzAJBgNVBAYTAlVTMRMwEQYDVQQI\nDApXYXNoaW5ndG9uMRAwDgYDVQQHDAdTZWF0dGxlMSUwIwYDVQQKDBxSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuMUgwRgYDVQQLDD8oYykgMjAxOSBSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuIC0gRm9yIGF1dGhvcml6ZWQgdXNlIG9ubHkx\nKTAnBgNVBAMMIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMgUm9vdCBDQSAxMSMwIQYJ\nKoZIhvcNAQkBFhRzdXBwb3J0QHJhbGx5dGFjLmNvbTCBmzAQBgcqhkjOPQIBBgUr\ngQQAIwOBhgAEAFq4pJf5N9/jike4V/go5seUVksUwkzkvT8EgFzVuqbJq8RgspHi\nucZNqgOPk4u5jIv2L8slsBf+4CzywG9fy2kmAK2TObjzXRdcyjP5Z68D43UvGS5X\n5nGoHh+vsoNrThLlf+b5dP/Y6wdEPv5a3LBHRuJAspjg6KBTYXz24NsNzitwMAoG\nCCqGSM49BAMCA4GLADCBhwJCAT+UvorzWqLn7lN5tjCjnHZWZpntWS+8Evj7Vkn6\ncXhov2EmYWOTvU/l2Fx7RBR9Qndj4Aiv+FMGVgXKBlxZGP3bAkE4ZmS+yTbHMtGn\nAQzDVYaZOZtZLlBvekiCqO9nyeLPwEE3yFxwj3iMLmHEQka/g3xi4AjLpdK6Pzdy\nmh/JGZAhEw==\n-----END CERTIFICATE-----\n","hasPrivateKey":false,"id":"rtsCA","tags":"-cadefault"},{"certificatePem":"-----BEGIN CERTIFICATE-----\nMIIDaTCCAssCCQCty2HImU4h3zAKBggqhkjOPQQDAjCB9TELMAkGA1UEBhMCVVMx\nEzARBgNVBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxJTAjBgNVBAoM\nHFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4xSDBGBgNVBAsMPyhjKSAyMDE5\nIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4gLSBGb3IgYXV0aG9yaXplZCB1\nc2Ugb25seTEpMCcGA1UEAwwgUmFsbHkgVGFjdGljYWwgU3lzdGVtcyBSb290IENB\nIDExIzAhBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMB4XDTE5MDgy\nNjIzNDEwOFoXDTI5MDgyMzIzNDEwOFowgfsxCzAJBgNVBAYTAlVTMRMwEQYDVQQI\nDApXYXNoaW5ndG9uMRAwDgYDVQQHDAdTZWF0dGxlMSUwIwYDVQQKDBxSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuMUgwRgYDVQQLDD8oYykgMjAxOSBSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuIC0gRm9yIGF1dGhvcml6ZWQgdXNlIG9ubHkx\nLzAtBgNVBAMMJlJhbGx5cG9pbnQgRmFjdG9yeSBEZWZhdWx0IENlcnRpZmljYXRl\nMSMwIQYJKoZIhvcNAQkBFhRzdXBwb3J0QHJhbGx5dGFjLmNvbTCBmzAQBgcqhkjO\nPQIBBgUrgQQAIwOBhgAEAZrUogUPPxekgufX56wkzFUtkZ8i4J+Rv1F4k5ZZBBEf\nrxcFjF7QjswZ7RxnBT6irwYmAwIBXHYMMw8o38tLjYNxARTA6woT5nIvj+d5sUhK\ngie3quLASWFJx00bR8PUliDHU8FNzkp98X6T+vBcxF7Vc8bCiF+ZjlnX8+MPqIYu\nchjcMAoGCCqGSM49BAMCA4GLADCBhwJBM+YCXS+Ne4E10HaXAQRxGOQW8+MSzHYc\niUsKF2rNcqe113WU8l4M1MSMRpn/osOuZGQEFNvqFlPZreMwMzI+5BACQgFdS5uM\nRE7FN5LpZ7A9gN9WRu1ODuYeRiQv3BG+FZCRLJ4Q4v2H+hm8WR9welKeNbRixxmD\nPBTBlVE/qylDBDZapw==\n-----END CERTIFICATE-----\n","hasPrivateKey":true,"id":"rtsFactoryDefaultRpSrv","tags":"-rpdefault"},{"certificatePem":"-----BEGIN CERTIFICATE-----\nMIIDiTCCAusCCQCty2HImU4h4jAKBggqhkjOPQQDAjCB9TELMAkGA1UEBhMCVVMx\nEzARBgNVBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxJTAjBgNVBAoM\nHFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4xSDBGBgNVBAsMPyhjKSAyMDE5\nIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4gLSBGb3IgYXV0aG9yaXplZCB1\nc2Ugb25seTEpMCcGA1UEAwwgUmFsbHkgVGFjdGljYWwgU3lzdGVtcyBSb290IENB\nIDExIzAhBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMCAXDTIzMDIw\nNTIwMzQwNVoYDzIwNTAwNjIyMjAzNDA1WjCBkTELMAkGA1UEBhMCVVMxEzARBgNV\nBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxIzAhBgNVBAoMGlJhbGx5\nIFRhY3RpY2FsIFN5c3RlbXMgSW5jMRQwEgYDVQQLDAtEZXZlbG9wbWVudDEgMB4G\nA1UEAwwXUlRTIFdlYnNvY2tldCBSUCBTZXJ2ZXIwggEiMA0GCSqGSIb3DQEBAQUA\nA4IBDwAwggEKAoIBAQDKMSayiOLVlFsQFBYL3n4+bWkVGFyfX0vAreBxB7LTxOBd\nUMHamPvIH9gSE0jlURlIJ2VFgRB1SwLwf4VbFBb1L49pMpnQLjDMksPXghkh9U6j\ndyxrvha4VnNYjjcYCC6KXCoK0IrbVrvxoCR9GaYh5A+6xjj/uONUYd142ngdE+RF\nyNTLvKmqSzCtOYVu1NehBbyOAcHv3kSJ9Dgh33ZBXPDurQfEKZlvcgTDawMfDUWg\nbwGYP4kG2tPrfgmMxydVc1wwXCMa7merxFee8wpgcwlW3RLCiBFPI+2V3vK+To9v\nXyE2V1BwBMsIYD+AwSayn+j4SALwJkZQWEghLMhLAgMBAAEwCgYIKoZIzj0EAwID\ngYsAMIGHAkIAoLNP2CZUckv9Rn+1GKCfXKFL5ynIENh2vYhf0xTb1afuAjwT9Hba\nckqw6GzbIHHGL/+xetb+PfEYw3RqkL6+q/8CQRC8Q0mCBU++7ozb6XkkI7d1ogtY\nq7HkCSsKBk6oNrO+b35PFjHIWMzkhlhUSHF1OuFs+In5eUPme+aRU485cJEh\n-----END CERTIFICATE-----\n","hasPrivateKey":true,"id":"rtsFactoryDefaultRpSrvWs","tags":"-rpwsdefault"}],"fileName":"rallypointd.certstore","flags":0,"id":"{9b8e8646-b2c1-4ee0-8abc-e667e7f4a770}","version":1}
+builder@RTSs-Mac-mini devgru % ./ecstool --quiet rallypointd.certstore descriptor rtsCA
+{"certificates":[{"certificatePem":"-----BEGIN CERTIFICATE-----\nMIIDYzCCAsUCCQCv5htRvPUEMTAKBggqhkjOPQQDAjCB9TELMAkGA1UEBhMCVVMx\nEzARBgNVBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxJTAjBgNVBAoM\nHFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4xSDBGBgNVBAsMPyhjKSAyMDE5\nIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4gLSBGb3IgYXV0aG9yaXplZCB1\nc2Ugb25seTEpMCcGA1UEAwwgUmFsbHkgVGFjdGljYWwgU3lzdGVtcyBSb290IENB\nIDExIzAhBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMB4XDTE5MDgy\nNjIzMzk0NloXDTI5MDgyMzIzMzk0NlowgfUxCzAJBgNVBAYTAlVTMRMwEQYDVQQI\nDApXYXNoaW5ndG9uMRAwDgYDVQQHDAdTZWF0dGxlMSUwIwYDVQQKDBxSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuMUgwRgYDVQQLDD8oYykgMjAxOSBSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuIC0gRm9yIGF1dGhvcml6ZWQgdXNlIG9ubHkx\nKTAnBgNVBAMMIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMgUm9vdCBDQSAxMSMwIQYJ\nKoZIhvcNAQkBFhRzdXBwb3J0QHJhbGx5dGFjLmNvbTCBmzAQBgcqhkjOPQIBBgUr\ngQQAIwOBhgAEAFq4pJf5N9/jike4V/go5seUVksUwkzkvT8EgFzVuqbJq8RgspHi\nucZNqgOPk4u5jIv2L8slsBf+4CzywG9fy2kmAK2TObjzXRdcyjP5Z68D43UvGS5X\n5nGoHh+vsoNrThLlf+b5dP/Y6wdEPv5a3LBHRuJAspjg6KBTYXz24NsNzitwMAoG\nCCqGSM49BAMCA4GLADCBhwJCAT+UvorzWqLn7lN5tjCjnHZWZpntWS+8Evj7Vkn6\ncXhov2EmYWOTvU/l2Fx7RBR9Qndj4Aiv+FMGVgXKBlxZGP3bAkE4ZmS+yTbHMtGn\nAQzDVYaZOZtZLlBvekiCqO9nyeLPwEE3yFxwj3iMLmHEQka/g3xi4AjLpdK6Pzdy\nmh/JGZAhEw==\n-----END CERTIFICATE-----\n","hasPrivateKey":false,"id":"rtsCA","tags":"-cadefault"},{"certificatePem":"-----BEGIN CERTIFICATE-----\nMIIDaTCCAssCCQCty2HImU4h3zAKBggqhkjOPQQDAjCB9TELMAkGA1UEBhMCVVMx\nEzARBgNVBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxJTAjBgNVBAoM\nHFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4xSDBGBgNVBAsMPyhjKSAyMDE5\nIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4gLSBGb3IgYXV0aG9yaXplZCB1\nc2Ugb25seTEpMCcGA1UEAwwgUmFsbHkgVGFjdGljYWwgU3lzdGVtcyBSb290IENB\nIDExIzAhBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMB4XDTE5MDgy\nNjIzNDEwOFoXDTI5MDgyMzIzNDEwOFowgfsxCzAJBgNVBAYTAlVTMRMwEQYDVQQI\nDApXYXNoaW5ndG9uMRAwDgYDVQQHDAdTZWF0dGxlMSUwIwYDVQQKDBxSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuMUgwRgYDVQQLDD8oYykgMjAxOSBSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuIC0gRm9yIGF1dGhvcml6ZWQgdXNlIG9ubHkx\nLzAtBgNVBAMMJlJhbGx5cG9pbnQgRmFjdG9yeSBEZWZhdWx0IENlcnRpZmljYXRl\nMSMwIQYJKoZIhvcNAQkBFhRzdXBwb3J0QHJhbGx5dGFjLmNvbTCBmzAQBgcqhkjO\nPQIBBgUrgQQAIwOBhgAEAZrUogUPPxekgufX56wkzFUtkZ8i4J+Rv1F4k5ZZBBEf\nrxcFjF7QjswZ7RxnBT6irwYmAwIBXHYMMw8o38tLjYNxARTA6woT5nIvj+d5sUhK\ngie3quLASWFJx00bR8PUliDHU8FNzkp98X6T+vBcxF7Vc8bCiF+ZjlnX8+MPqIYu\nchjcMAoGCCqGSM49BAMCA4GLADCBhwJBM+YCXS+Ne4E10HaXAQRxGOQW8+MSzHYc\niUsKF2rNcqe113WU8l4M1MSMRpn/osOuZGQEFNvqFlPZreMwMzI+5BACQgFdS5uM\nRE7FN5LpZ7A9gN9WRu1ODuYeRiQv3BG+FZCRLJ4Q4v2H+hm8WR9welKeNbRixxmD\nPBTBlVE/qylDBDZapw==\n-----END CERTIFICATE-----\n","hasPrivateKey":true,"id":"rtsFactoryDefaultRpSrv","tags":"-rpdefault"},{"certificatePem":"-----BEGIN CERTIFICATE-----\nMIIDiTCCAusCCQCty2HImU4h4jAKBggqhkjOPQQDAjCB9TELMAkGA1UEBhMCVVMx\nEzARBgNVBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxJTAjBgNVBAoM\nHFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4xSDBGBgNVBAsMPyhjKSAyMDE5\nIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4gLSBGb3IgYXV0aG9yaXplZCB1\nc2Ugb25seTEpMCcGA1UEAwwgUmFsbHkgVGFjdGljYWwgU3lzdGVtcyBSb290IENB\nIDExIzAhBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMCAXDTIzMDIw\nNTIwMzQwNVoYDzIwNTAwNjIyMjAzNDA1WjCBkTELMAkGA1UEBhMCVVMxEzARBgNV\nBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxIzAhBgNVBAoMGlJhbGx5\nIFRhY3RpY2FsIFN5c3RlbXMgSW5jMRQwEgYDVQQLDAtEZXZlbG9wbWVudDEgMB4G\nA1UEAwwXUlRTIFdlYnNvY2tldCBSUCBTZXJ2ZXIwggEiMA0GCSqGSIb3DQEBAQUA\nA4IBDwAwggEKAoIBAQDKMSayiOLVlFsQFBYL3n4+bWkVGFyfX0vAreBxB7LTxOBd\nUMHamPvIH9gSE0jlURlIJ2VFgRB1SwLwf4VbFBb1L49pMpnQLjDMksPXghkh9U6j\ndyxrvha4VnNYjjcYCC6KXCoK0IrbVrvxoCR9GaYh5A+6xjj/uONUYd142ngdE+RF\nyNTLvKmqSzCtOYVu1NehBbyOAcHv3kSJ9Dgh33ZBXPDurQfEKZlvcgTDawMfDUWg\nbwGYP4kG2tPrfgmMxydVc1wwXCMa7merxFee8wpgcwlW3RLCiBFPI+2V3vK+To9v\nXyE2V1BwBMsIYD+AwSayn+j4SALwJkZQWEghLMhLAgMBAAEwCgYIKoZIzj0EAwID\ngYsAMIGHAkIAoLNP2CZUckv9Rn+1GKCfXKFL5ynIENh2vYhf0xTb1afuAjwT9Hba\nckqw6GzbIHHGL/+xetb+PfEYw3RqkL6+q/8CQRC8Q0mCBU++7ozb6XkkI7d1ogtY\nq7HkCSsKBk6oNrO+b35PFjHIWMzkhlhUSHF1OuFs+In5eUPme+aRU485cJEh\n-----END CERTIFICATE-----\n","hasPrivateKey":true,"id":"rtsFactoryDefaultRpSrvWs","tags":"-rpwsdefault"}],"fileName":"rallypointd.certstore","flags":0,"id":"{9b8e8646-b2c1-4ee0-8abc-e667e7f4a770}","version":1}
+```
+
+Given that this output is JSON, it can be further processed by a tool such as `jq` to make it more readble.  For example:
+```shell
+$ ecstool --quiet rallypointd.certstore descriptor | jq .
+{
+  "certificates": [
+    {
+      "certificatePem": "-----BEGIN CERTIFICATE-----\nMIIDYzCCAsUCCQCv5htRvPUEMTAKBggqhkjOPQQDAjCB9TELMAkGA1UEBhMCVVMx\nEzARBgNVBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxJTAjBgNVBAoM\nHFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4xSDBGBgNVBAsMPyhjKSAyMDE5\nIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4gLSBGb3IgYXV0aG9yaXplZCB1\nc2Ugb25seTEpMCcGA1UEAwwgUmFsbHkgVGFjdGljYWwgU3lzdGVtcyBSb290IENB\nIDExIzAhBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMB4XDTE5MDgy\nNjIzMzk0NloXDTI5MDgyMzIzMzk0NlowgfUxCzAJBgNVBAYTAlVTMRMwEQYDVQQI\nDApXYXNoaW5ndG9uMRAwDgYDVQQHDAdTZWF0dGxlMSUwIwYDVQQKDBxSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuMUgwRgYDVQQLDD8oYykgMjAxOSBSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuIC0gRm9yIGF1dGhvcml6ZWQgdXNlIG9ubHkx\nKTAnBgNVBAMMIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMgUm9vdCBDQSAxMSMwIQYJ\nKoZIhvcNAQkBFhRzdXBwb3J0QHJhbGx5dGFjLmNvbTCBmzAQBgcqhkjOPQIBBgUr\ngQQAIwOBhgAEAFq4pJf5N9/jike4V/go5seUVksUwkzkvT8EgFzVuqbJq8RgspHi\nucZNqgOPk4u5jIv2L8slsBf+4CzywG9fy2kmAK2TObjzXRdcyjP5Z68D43UvGS5X\n5nGoHh+vsoNrThLlf+b5dP/Y6wdEPv5a3LBHRuJAspjg6KBTYXz24NsNzitwMAoG\nCCqGSM49BAMCA4GLADCBhwJCAT+UvorzWqLn7lN5tjCjnHZWZpntWS+8Evj7Vkn6\ncXhov2EmYWOTvU/l2Fx7RBR9Qndj4Aiv+FMGVgXKBlxZGP3bAkE4ZmS+yTbHMtGn\nAQzDVYaZOZtZLlBvekiCqO9nyeLPwEE3yFxwj3iMLmHEQka/g3xi4AjLpdK6Pzdy\nmh/JGZAhEw==\n-----END CERTIFICATE-----\n",
+      "hasPrivateKey": false,
+      "id": "rtsCA",
+      "tags": "-cadefault"
+    },
+    {
+      "certificatePem": "-----BEGIN CERTIFICATE-----\nMIIDaTCCAssCCQCty2HImU4h3zAKBggqhkjOPQQDAjCB9TELMAkGA1UEBhMCVVMx\nEzARBgNVBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxJTAjBgNVBAoM\nHFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4xSDBGBgNVBAsMPyhjKSAyMDE5\nIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4gLSBGb3IgYXV0aG9yaXplZCB1\nc2Ugb25seTEpMCcGA1UEAwwgUmFsbHkgVGFjdGljYWwgU3lzdGVtcyBSb290IENB\nIDExIzAhBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMB4XDTE5MDgy\nNjIzNDEwOFoXDTI5MDgyMzIzNDEwOFowgfsxCzAJBgNVBAYTAlVTMRMwEQYDVQQI\nDApXYXNoaW5ndG9uMRAwDgYDVQQHDAdTZWF0dGxlMSUwIwYDVQQKDBxSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuMUgwRgYDVQQLDD8oYykgMjAxOSBSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuIC0gRm9yIGF1dGhvcml6ZWQgdXNlIG9ubHkx\nLzAtBgNVBAMMJlJhbGx5cG9pbnQgRmFjdG9yeSBEZWZhdWx0IENlcnRpZmljYXRl\nMSMwIQYJKoZIhvcNAQkBFhRzdXBwb3J0QHJhbGx5dGFjLmNvbTCBmzAQBgcqhkjO\nPQIBBgUrgQQAIwOBhgAEAZrUogUPPxekgufX56wkzFUtkZ8i4J+Rv1F4k5ZZBBEf\nrxcFjF7QjswZ7RxnBT6irwYmAwIBXHYMMw8o38tLjYNxARTA6woT5nIvj+d5sUhK\ngie3quLASWFJx00bR8PUliDHU8FNzkp98X6T+vBcxF7Vc8bCiF+ZjlnX8+MPqIYu\nchjcMAoGCCqGSM49BAMCA4GLADCBhwJBM+YCXS+Ne4E10HaXAQRxGOQW8+MSzHYc\niUsKF2rNcqe113WU8l4M1MSMRpn/osOuZGQEFNvqFlPZreMwMzI+5BACQgFdS5uM\nRE7FN5LpZ7A9gN9WRu1ODuYeRiQv3BG+FZCRLJ4Q4v2H+hm8WR9welKeNbRixxmD\nPBTBlVE/qylDBDZapw==\n-----END CERTIFICATE-----\n",
+      "hasPrivateKey": true,
+      "id": "rtsFactoryDefaultRpSrv",
+      "tags": "-rpdefault"
+    },
+    {
+      "certificatePem": "-----BEGIN CERTIFICATE-----\nMIIDiTCCAusCCQCty2HImU4h4jAKBggqhkjOPQQDAjCB9TELMAkGA1UEBhMCVVMx\nEzARBgNVBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxJTAjBgNVBAoM\nHFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4xSDBGBgNVBAsMPyhjKSAyMDE5\nIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4gLSBGb3IgYXV0aG9yaXplZCB1\nc2Ugb25seTEpMCcGA1UEAwwgUmFsbHkgVGFjdGljYWwgU3lzdGVtcyBSb290IENB\nIDExIzAhBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMCAXDTIzMDIw\nNTIwMzQwNVoYDzIwNTAwNjIyMjAzNDA1WjCBkTELMAkGA1UEBhMCVVMxEzARBgNV\nBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxIzAhBgNVBAoMGlJhbGx5\nIFRhY3RpY2FsIFN5c3RlbXMgSW5jMRQwEgYDVQQLDAtEZXZlbG9wbWVudDEgMB4G\nA1UEAwwXUlRTIFdlYnNvY2tldCBSUCBTZXJ2ZXIwggEiMA0GCSqGSIb3DQEBAQUA\nA4IBDwAwggEKAoIBAQDKMSayiOLVlFsQFBYL3n4+bWkVGFyfX0vAreBxB7LTxOBd\nUMHamPvIH9gSE0jlURlIJ2VFgRB1SwLwf4VbFBb1L49pMpnQLjDMksPXghkh9U6j\ndyxrvha4VnNYjjcYCC6KXCoK0IrbVrvxoCR9GaYh5A+6xjj/uONUYd142ngdE+RF\nyNTLvKmqSzCtOYVu1NehBbyOAcHv3kSJ9Dgh33ZBXPDurQfEKZlvcgTDawMfDUWg\nbwGYP4kG2tPrfgmMxydVc1wwXCMa7merxFee8wpgcwlW3RLCiBFPI+2V3vK+To9v\nXyE2V1BwBMsIYD+AwSayn+j4SALwJkZQWEghLMhLAgMBAAEwCgYIKoZIzj0EAwID\ngYsAMIGHAkIAoLNP2CZUckv9Rn+1GKCfXKFL5ynIENh2vYhf0xTb1afuAjwT9Hba\nckqw6GzbIHHGL/+xetb+PfEYw3RqkL6+q/8CQRC8Q0mCBU++7ozb6XkkI7d1ogtY\nq7HkCSsKBk6oNrO+b35PFjHIWMzkhlhUSHF1OuFs+In5eUPme+aRU485cJEh\n-----END CERTIFICATE-----\n",
+      "hasPrivateKey": true,
+      "id": "rtsFactoryDefaultRpSrvWs",
+      "tags": "-rpwsdefault"
+    }
+  ],
+  "fileName": "rallypointd.certstore",
+  "flags": 0,
+  "id": "{9b8e8646-b2c1-4ee0-8abc-e667e7f4a770}",
+  "version": 1
+}
+```
+
+This JSON can then be processed and pulled apart as needed by downstream software - such as `jq` in this case.
+
+## Showing Certificate PEM
+Now, there are also instances where you simply want to raw content of a particular format for further analysis of that certificate - say by a certificate viewer.  Here we use the ***pem*** operator to tell `ecstool` to output the certificate element in PEM format.  For example, to view the PEM content of the `rtsCA` certificate in `rallypointd.certstore` we'd do the following:
+
+```shell
+$ ecstool --quiet rallypointd.certstore pem rtsCA
+-----BEGIN CERTIFICATE-----
+MIIDYzCCAsUCCQCv5htRvPUEMTAKBggqhkjOPQQDAjCB9TELMAkGA1UEBhMCVVMx
+EzARBgNVBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxJTAjBgNVBAoM
+HFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4xSDBGBgNVBAsMPyhjKSAyMDE5
+IFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4gLSBGb3IgYXV0aG9yaXplZCB1
+c2Ugb25seTEpMCcGA1UEAwwgUmFsbHkgVGFjdGljYWwgU3lzdGVtcyBSb290IENB
+IDExIzAhBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMB4XDTE5MDgy
+NjIzMzk0NloXDTI5MDgyMzIzMzk0NlowgfUxCzAJBgNVBAYTAlVTMRMwEQYDVQQI
+DApXYXNoaW5ndG9uMRAwDgYDVQQHDAdTZWF0dGxlMSUwIwYDVQQKDBxSYWxseSBU
+YWN0aWNhbCBTeXN0ZW1zLCBJbmMuMUgwRgYDVQQLDD8oYykgMjAxOSBSYWxseSBU
+YWN0aWNhbCBTeXN0ZW1zLCBJbmMuIC0gRm9yIGF1dGhvcml6ZWQgdXNlIG9ubHkx
+KTAnBgNVBAMMIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMgUm9vdCBDQSAxMSMwIQYJ
+KoZIhvcNAQkBFhRzdXBwb3J0QHJhbGx5dGFjLmNvbTCBmzAQBgcqhkjOPQIBBgUr
+gQQAIwOBhgAEAFq4pJf5N9/jike4V/go5seUVksUwkzkvT8EgFzVuqbJq8RgspHi
+ucZNqgOPk4u5jIv2L8slsBf+4CzywG9fy2kmAK2TObjzXRdcyjP5Z68D43UvGS5X
+5nGoHh+vsoNrThLlf+b5dP/Y6wdEPv5a3LBHRuJAspjg6KBTYXz24NsNzitwMAoG
+CCqGSM49BAMCA4GLADCBhwJCAT+UvorzWqLn7lN5tjCjnHZWZpntWS+8Evj7Vkn6
+cXhov2EmYWOTvU/l2Fx7RBR9Qndj4Aiv+FMGVgXKBlxZGP3bAkE4ZmS+yTbHMtGn
+AQzDVYaZOZtZLlBvekiCqO9nyeLPwEE3yFxwj3iMLmHEQka/g3xi4AjLpdK6Pzdy
+mh/JGZAhEw==
+-----END CERTIFICATE-----
+```
+
+If you want to view the resulting PEM, the output can be piped in the `openssl` utility or other viewer of your choice.  For example:
+```shell
+$ ./ecstool --quiet rallypointd.certstore pem rtsCA | openssl x509 -text
+Certificate:
+    Data:
+        Version: 1 (0x0)
+        Serial Number:
+            af:e6:1b:51:bc:f5:04:31
+        Signature Algorithm: ecdsa-with-SHA256
+        Issuer: C=US, ST=Washington, L=Seattle, O=Rally Tactical Systems, Inc., OU=(c) 2019 Rally Tactical Systems, Inc. - For authorized use only, CN=Rally Tactical Systems Root CA 1, emailAddress=support@rallytac.com
+        Validity
+            Not Before: Aug 26 23:39:46 2019 GMT
+            Not After : Aug 23 23:39:46 2029 GMT
+        Subject: C=US, ST=Washington, L=Seattle, O=Rally Tactical Systems, Inc., OU=(c) 2019 Rally Tactical Systems, Inc. - For authorized use only, CN=Rally Tactical Systems Root CA 1, emailAddress=support@rallytac.com
+        Subject Public Key Info:
+            Public Key Algorithm: id-ecPublicKey
+                Public-Key: (521 bit)
+                pub:
+                    04:00:5a:b8:a4:97:f9:37:df:e3:8a:47:b8:57:f8:
+                    28:e6:c7:94:56:4b:14:c2:4c:e4:bd:3f:04:80:5c:
+                    d5:ba:a6:c9:ab:c4:60:b2:91:e2:b9:c6:4d:aa:03:
+                    8f:93:8b:b9:8c:8b:f6:2f:cb:25:b0:17:fe:e0:2c:
+                    f2:c0:6f:5f:cb:69:26:00:ad:93:39:b8:f3:5d:17:
+                    5c:ca:33:f9:67:af:03:e3:75:2f:19:2e:57:e6:71:
+                    a8:1e:1f:af:b2:83:6b:4e:12:e5:7f:e6:f9:74:ff:
+                    d8:eb:07:44:3e:fe:5a:dc:b0:47:46:e2:40:b2:98:
+                    e0:e8:a0:53:61:7c:f6:e0:db:0d:ce:2b:70
+                ASN1 OID: secp521r1
+                NIST CURVE: P-521
+    Signature Algorithm: ecdsa-with-SHA256
+    Signature Value:
+        30:81:87:02:42:01:3f:94:be:8a:f3:5a:a2:e7:ee:53:79:b6:
+        30:a3:9c:76:56:66:99:ed:59:2f:bc:12:f8:fb:56:49:fa:71:
+        78:68:bf:61:26:61:63:93:bd:4f:e5:d8:5c:7b:44:14:7d:42:
+        77:63:e0:08:af:f8:53:06:56:05:ca:06:5c:59:18:fd:db:02:
+        41:38:66:64:be:c9:36:c7:32:d1:a7:01:0c:c3:55:86:99:39:
+        9b:59:2e:50:6f:7a:48:82:a8:ef:67:c9:e2:cf:c0:41:37:c8:
+        5c:70:8f:78:8c:2e:61:c4:42:46:bf:83:7c:62:e0:08:cb:a5:
+        d2:ba:3f:37:72:9a:1f:c9:19:90:21:13
+-----BEGIN CERTIFICATE-----
+MIIDYzCCAsUCCQCv5htRvPUEMTAKBggqhkjOPQQDAjCB9TELMAkGA1UEBhMCVVMx
+EzARBgNVBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxJTAjBgNVBAoM
+HFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4xSDBGBgNVBAsMPyhjKSAyMDE5
+IFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4gLSBGb3IgYXV0aG9yaXplZCB1
+c2Ugb25seTEpMCcGA1UEAwwgUmFsbHkgVGFjdGljYWwgU3lzdGVtcyBSb290IENB
+IDExIzAhBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMB4XDTE5MDgy
+NjIzMzk0NloXDTI5MDgyMzIzMzk0NlowgfUxCzAJBgNVBAYTAlVTMRMwEQYDVQQI
+DApXYXNoaW5ndG9uMRAwDgYDVQQHDAdTZWF0dGxlMSUwIwYDVQQKDBxSYWxseSBU
+YWN0aWNhbCBTeXN0ZW1zLCBJbmMuMUgwRgYDVQQLDD8oYykgMjAxOSBSYWxseSBU
+YWN0aWNhbCBTeXN0ZW1zLCBJbmMuIC0gRm9yIGF1dGhvcml6ZWQgdXNlIG9ubHkx
+KTAnBgNVBAMMIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMgUm9vdCBDQSAxMSMwIQYJ
+KoZIhvcNAQkBFhRzdXBwb3J0QHJhbGx5dGFjLmNvbTCBmzAQBgcqhkjOPQIBBgUr
+gQQAIwOBhgAEAFq4pJf5N9/jike4V/go5seUVksUwkzkvT8EgFzVuqbJq8RgspHi
+ucZNqgOPk4u5jIv2L8slsBf+4CzywG9fy2kmAK2TObjzXRdcyjP5Z68D43UvGS5X
+5nGoHh+vsoNrThLlf+b5dP/Y6wdEPv5a3LBHRuJAspjg6KBTYXz24NsNzitwMAoG
+CCqGSM49BAMCA4GLADCBhwJCAT+UvorzWqLn7lN5tjCjnHZWZpntWS+8Evj7Vkn6
+cXhov2EmYWOTvU/l2Fx7RBR9Qndj4Aiv+FMGVgXKBlxZGP3bAkE4ZmS+yTbHMtGn
+AQzDVYaZOZtZLlBvekiCqO9nyeLPwEE3yFxwj3iMLmHEQka/g3xi4AjLpdK6Pzdy
+mh/JGZAhEw==
+-----END CERTIFICATE-----
 ```
 
 ## Using The Certificate Store
@@ -225,11 +322,6 @@ Listing the certificate store would look as follows (notice the `[-enginedefault
 
 ```shell
 $ ecstool test.certstore list
----------------------------------------------------------------------------------
-Engage Certstore Tool version 1.191.9028 [RELEASE] for darwin_x64
-Copyright (c) 2019 Rally Tactical Systems, Inc.
-Build time: Nov 25 2020 @ 14:54:18
----------------------------------------------------------------------------------
 id................: {c9d197ad-f7c8-4958-a0cd-816d31e8524d}
 fileName..........: test.certstore
 version...........: 1
