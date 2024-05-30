@@ -1,13 +1,13 @@
 # Linguistics Processing With Engage
 Something fairly new (since around October 2022 or so) on our journey of innovation has been the development of a new (micro?) service named `Engage Linguistics Service` (or `ELS` for short).  And it's pretty darn cool!
 
-As it's name implies, `ELS` does *linguistics* "stuff" - basically it performs operations based on language.  (Yeah, we could have chosen the name "*Engage Language Service*" but we figured that using the term "*linguistics*" makes us sound smart(er than we really are!) - so we went with that!)  Anyway ... ELS is a cool piece of software you're going to want to learn more about and give a go in your own environment.
+As its name implies, `ELS` does *linguistics* "stuff" - basically it performs operations based on language.  (Yeah, we could have chosen the name "*Engage Language Service*" but we figured that using the term "*linguistics*" makes us sound smart(er than we really are!) - so we went with that!)  Anyway ... ELS is a cool piece of software you're going to want to learn more about and give a go in your own environment.
 
 Let's get to it...
 
-First-off, ELS is a headless "*service*" application just like Engage Bridge Service (EBS) and Engage Activity Recorder (EAR).  This means it runs somewhere on the network and performs operations on your Engage groups.  (Hopefully you know what those are!)  Similar to EBS, ELS kinda "*patches*" groups together but with a difference.  Rather than just essentially forwarding traffic between groups in a session like EBS does, ELS instead carries out a variety of transformative operations on the content of the traffic it is processing.  These transformations encompass a number of different operations such as converting spoken voice into text (*transcription*), converting text into spoken voice (*synthesis*), and conversion of text from one language to another (*translation*).  This has all kinds of cool applications in areas such as subtitles and transcriptions, covert communications, and the **like**.  But, for the first go-around of the code, we decided to tackle the most difficult of all: translating spoken languages across groups.
+First off, ELS is a headless "*service*" application just like Engage Bridge Service (EBS) and Engage Activity Recorder (EAR).  This means it runs somewhere on the network and performs operations on your Engage groups.  (Hopefully you know what those are!)  Similar to EBS, ELS kinda "*patches*" groups together but with a difference.  Rather than just essentially forwarding traffic between groups in a session like EBS does, ELS instead carries out a variety of transformative operations on the content of the traffic it is processing.  These transformations encompass a number of different operations such as converting spoken voice into text (*transcription*), converting text into spoken voice (*synthesis*), and conversion of text from one language to another (*translation*).  This has all kinds of cool applications in areas such as subtitles and transcriptions, covert communications, and the **like**.  But, for the first go-around of the code, we decided to tackle the most difficult of all: translating spoken languages across groups.
 
-Great, so what does THAT mean!?  Well, it means you can setup ELS to take, say, a group where everyone is speaking English, convert that to, say, French, and send the French version of what was said to another group where French-speakers are.  (Of course  that works in reverse too - someone speaks French on the French group and the English people hear that in English.)  Or you could translate between German and Polish; or between Spanish, Latvian, Italian, Ukrainin, Korean, and Japanese.  So we're not just talking about one language to another language; we're talking multiple languages translated simultaneously between each other.  Pretty slick huh!?
+Great, so what does THAT mean!?  Well, it means you can setup ELS to take, say, a group where everyone is speaking English, convert that to, say, French, and send the French version of what was said to another group where French-speakers are.  (Of course  that works in reverse too - someone speaks French on the French group and the English people hear that in English.)  Or you could translate between German and Polish; or between Spanish, Latvian, Italian, Ukrainian, Korean, and Japanese.  So we're not just talking about one language to another language; we're talking multiple languages translated simultaneously between each other.  Pretty slick huh!?
 
 >Because we're just using regular Engage groups, your users can use whatever device they have to speak and listen.  Engage (and ELS) will take care of the rest.  So now you can have German-speaking folks on desktop computers speaking to Dutch users on Android devices and English-speaking people on two-way radios and Farsi users on Apple iOS devices.
 
@@ -24,11 +24,11 @@ What we have here is a single machine/VM running Ubuntu 22.04 housing ELS, a pro
 
 >***SUPER IMPORTANT - PLEASE READ !!!!***
 
->ELS (and its proxy described below) are a little different from the other things we make in that they do not currently reload their configurations at runtime.  There's a number of reasons for this - not the least of which being that this stuff is really really REALLY complicated and having the code process configuration changes at runtime is a very risky endeavour.  So, if you make changes to your ELS (or proxy) configurations, those services MUST be restarted
+>ELS (and its proxy described below) are a little different from the other things we make in that they do not currently reload their configurations at runtime.  There's a number of reasons for this - not the least of which being that this stuff is really really REALLY complicated and having the code process configuration changes at runtime is a very risky endeavor.  So, if you make changes to your ELS (or proxy) configurations, those services MUST be restarted
 
 Alright, let's take a look at some examples of how to configure ELS.
 
-First-off, ELS requires a JSON file that provides it's *core* configuration.  We won't show the whole thing here - it's pretty much a template.  But we will talk about a couple of settings unique to ELS.
+First-off, ELS requires a JSON file that provides its *core* configuration.  We won't show the whole thing here - it's pretty much a template.  But we will talk about a couple of settings unique to ELS.
 
 ```json
 {
@@ -47,7 +47,7 @@ First-off, ELS requires a JSON file that provides it's *core* configuration.  We
 }
 ```
 #### -lingoConfigurationFileName
-In this JSON file we tell ELS what *sessions* we have and what *groups* are in those sessions.  For example: let's imagine we want to translate between an English channel (we'll give it an ID of `diners-english`) and a French channel (`waiters-french`).  (Yup, you guessed it - the imaginary situation is a bunch of English-speaking people dining in French restaurant!)
+In this JSON file we tell ELS what *sessions* we have and what *groups* are in those sessions.  For example: let's imagine we want to translate between an English channel (we'll give it an ID of `diners-english`) and a French channel (`waiters-french`).  (Yup, you guessed it - the imaginary situation is a bunch of English-speaking people dining in a French restaurant!)
 
 ```json
 {
@@ -106,7 +106,7 @@ The important field in those group definitions, though, is `languageCode`.  This
 
 >The group definitions really are just **standard** Engage group definitions.  So whatever settings your groups have, put 'em here.  That includes things like crypto passwords if your groups are encrypted, specialized codecs, multicast addressing instead of Rallypoint links, and so on.  ELS uses our standard Engage Engine so all group configuration items you use elsewhere are valid here as well.
 
->ELS does have other types of sessions as well as we've aluded to earlier.  We're not going to talk about those right now as we're not yet satisfied with our work on them.  So we'll just be using voice-to-voice` sessions right now.
+>ELS does have other types of sessions as well as we've alluded to earlier.  We're not going to talk about those right now as we're not yet satisfied with our work on them.  So we'll just be using voice-to-voice` sessions right now.
 
 Easy huh!?
 
@@ -246,9 +246,10 @@ This is where the `proxy` settings in the configuration comes into play.  You ne
 ## The Proxy
 We have a few proxies in the works for the above-mentioned providers - and a couple of others we're not going to talk about right now.  The one that's furtherest along at the time of this writing - i.e. production-ready - is our proxy for Microsoft's Azure Cognitive Services.  We've called it `elsproxyazured`.
 
+### Microsoft Azure Cognitive Services Proxy
 You install the Azure proxy just like any of our other Linux software - using an installation package that you download from our artifacts repository or grab from your favorite vendor.  Once installed, the proxy runs as a Linux daemon (hence the `d` at the end of its name) and waits for ELS to talk to it via TCP (remember from above it listens on port `5555` by default).
 
-And just like everything else we make, you need to configure it with a configuration file.  In the case of the Azure proxy, the configuration file is `/etc/elsproxyazured/elsproxyazured_conf.json`.  Here's what it looks like:
+And just like everything else we make, you need to configure it with a configuration file.  In the case of the Azure proxy, the configuration file is `/etc/elsproxyazured/elsproxyazured_conf.json`.  Here's what it generally looks like:
 
 ```json
 {
@@ -312,15 +313,117 @@ And just like everything else we make, you need to configure it with a configura
 - **general.metrics.directory** : The path to the directory where metrics files are to be written.
 - **general.metrics.maxFileAgeDays** : The number of days to keep metrics files before they are automatically removed.
 - **azure.authentication** : For Azure Cognitive Services, we use the Speech and Translator services.  So, you're going to need authentication information for these two services.  Please check with your Microsoft representative on how to obtain these - as well as the URL required for the Azure Cognitive Services Translation Service.
-- **azure.authentication.speech** : This section is authentication information for Azure Cognitive Speech Services.  You'll pretyy much always need the `region` and `key` fields but, then, depending on your Azure setup, you may also need settings for hosts or endpoints to connect to.  This stuff varies depending on your Azure environment so, again, please get with your Microsoft representative for further information. If your Azure environment requires that you connect to particular *host* machines, you'll need to enter that information accordingly.  The `stt` host is for Speech-To-Text (also known as *Automatic Speech Recognition*) while `tts` is for Text-To-Speech (also known as *Speech Synthesis*).  On the other hand, if your environment has custom endpoints, then you'll need to fill in the corresponding endpoint values for `stt` and `tss` in the `endpoints` section.  These two sections are generally needed if you have a custom deployment off Azure Cognitive Services such as a *sovereign cloud*.
+- **azure.authentication.speech** : This section is authentication information for Azure Cognitive Speech Services.  You'll often need the `region` and `key` fields but, then, depending on your Azure setup, you may also need settings for hosts or endpoints to connect to.  This stuff varies depending on your Azure environment so, again, please get with your Microsoft representative for further information. If your Azure environment requires that you connect to particular *host* machines, you'll need to enter that information accordingly.  The `stt` host is for Speech-To-Text (also known as *Automatic Speech Recognition*) while `tts` is for Text-To-Speech (also known as *Speech Synthesis*).  On the other hand, if your environment has custom endpoints, then you'll need to fill in the corresponding endpoint values for `stt` and `tss` in the `endpoints` section.  These two sections are generally needed if you have a custom deployment off Azure Cognitive Services such as a *sovereign cloud*.
 - **azure.authentication.translator** : Here you'll need to provide information related to Azure Cognitive Service's **translation** feature.  Note that what is meant by *translation* is translating of *text to text*.  It does not mean translation of *voice* - it's only for text.  However, for ELS to perform voice-to-voice translation, you still need this section filled out as the process of translating voice to voice includes text translation.
 - **watchdog.xxxx** : Leave this stuff alone unless instructed otherwise by support personnel.
 
+#### Variations On A (Authentication) Theme
+What we described above concerning the `authentication` section covers typical use-cases for authenticating with Azure Cognitive Services.  But ... things can be somewhat different depending on your particular setup.  Let's talk about that a little ...
 
-That's pretty much it as far as ELS and the Azure Cognitive Services proxy go.  We'll update this document with details on our upcoming proxies for Amazon Web Services, Google Cloud, and the like as they become available.
+Azure Cognitive Services - at least the ones we're concerned with here - are deployed in 3 ways that we know of.  These are *public cloud*, *sovereign cloud*, and *disconnected*.
+
+##### Public Cloud
+In this scenario your proxy will be connecting to the public Azure cloud and is the simplest scenario of the three.  Here you typically need only provide values for the `region` and `key` items under `azure.authentication.speech` and `azure.authentication.translator` - i.e. just plug in the values received from your Azure contact for `region` and `key` and you're on your way.  [But don't forget the `baseUrl` value for the `translator` piece.]
+
+Here's an example for connectivity to a public cloud (not using real values of course):
+```json
+.
+.
+"authentication": {
+    "speech": {
+        "region": "westus66",
+        "key": "4570857cae764cbfba4b9cc5fe9ea412",
+    },
+    "translator": {
+        "region": "westus66",
+        "key": "725a7fca3dd84a4da32c152a34737024",
+        "baseUrl": "https://api.cognitive.microsofttranslator.com/translate?api-version=3.0"
+    }
+}
+.
+.
+```
+
+##### Sovereign Cloud
+When you run a sovereign (aka "private") cloud, your organization is hosting Cognitive Services or you have a private cloud setup within Azure accessible only to your organization.  In this setup your authentication for speech and translator functionality varies a little and typically involves particular values for `hosts` or `endpoints` in your `speech` authentication.  You may or may not need values for `region` and/or `key`.  All that stuff is highly dependent on how your sovereign cloud is setup by your organization and/or Azure.
+
+```json
+.
+.
+"authentication": {
+  "speech": {
+    "region": "usgovsomeplace",
+    "key": "e010910040054e31afa62dce0150afb4",
+    "endpoints": {
+      "stt": "wss://myspecialservice.cognitiveservices.azure.us/stt/speech/recognition/conversation/cognitiveservices/v1",
+      "tts": "https://myspecialservice.cognitiveservices.azure.us/tts/cognitiveservices/v1"
+    }
+  },
+  "translator": {
+    "region": "usgovsomeplace",
+    "key": "982a516e39c94ab598322fd3dcdad360",
+    "baseUrl": "https://mytranslator.cognitiveservices.azure.us/translator/text/v3.0/translate?api-version=3.0"
+  }
+}
+.
+.
+```
+
+##### Disconnected
+In a "disconnected" environment, speech and translator services are typically run on one or more server-class computers that are *not* connected to the Internet.  This is a great option for those environments where reachback to a core of some sort cannot be guaranteed or where the properties of the connection (such as bandwidth, latency, security, etc.) is not appropriate for your use.  
+
+Here things get a little bit more involved because Cognitive Services operating in disconnected mode are somewhat more granular in nature when it comes to the `speech` services.  For example: if you consider a public cloud setup you need only specify `region` and `key` and you're good.  In a sovereign environment, you may well still need those two items but will likely also need values for `hosts` or `endpoints`.  
+
+But there's nothing specific to the ***language*** being processed!  In other words, in both public and sovereign setups, Azure Cognitive Services can figure out what *language* is being processed and hide complexities away.  But in disconnected mode, you may be running speech-to-text (`stt`) for US English on one computer, while text-to-speech (`tts`) for US English may be running on another box.  The same applies for any other language - such as STT for French, TTS for German, and so on.
+
+In this situation, your configuration for `azure.authentication.speech` needs to be more specific - *language-specific*.
+
+Alright, let's say that you anticipate that you'll be doing STT and TTS for English, French, and German (remember, we're just talking about the `speech` stuff here, not the `translator`).  Your configuration is going to look something like this:
+
+```json
+.
+.
+"authentication": {
+  "speech": {
+    "en-US": {
+      "endpoints": {
+        "stt": "ws://10.100.1.66:7250/speech/recognition/conversation/cognitiveservices/v1",
+        "tts": "http://10.100.1.66:7251/cognitiveservices/v1"
+      }
+    },
+    "fr-FR": {
+      "endpoints": {
+        "stt": "ws://10.27.4.38:6810/speech/recognition/conversation/cognitiveservices/v1",
+        "tts": "http://192.44.12.13:6811/cognitiveservices/v1"
+      },
+      "de-DE": {
+        "endpoints": {
+          "stt": "ws://192.41.77.3:12000/speech/recognition/conversation/cognitiveservices/v1",
+          "tts": "http://192.41.77.3:12001/cognitiveservices/v1"
+        }
+      }
+    }
+  },
+  "translator": {
+    "baseUrl": "http://172.14.88.11:3500/translate?api-version=3.0"
+  }
+}
+.
+.
+```
+
+Note how the `speech` section now has `endpoints` specific to each language (it could be `hosts` too - it just depends on your setup) - such as `en-US` (US English), `fr-FR` (French as spoken in France), and `de-DE` (for German as spoken in Germany).  Basically we follow the same model as before but settings are made on a language-by-language basis.  Also note how values for `stt` and `tts` on a language-by-language basis can vary.  In the example we have `en-US` hosted on `10.100.1.66` but on different ports.  For `fr-FR`, speech-to-text (`stt`) is hosted at `10.27.4.38`, while `tts` is hosted at `192.44.12.13`.  Finally, `de-DE` is hosted on it's own machine at `192.41.77.3`.
+
+Also note that in the example above we're using non-secure WebSockets for `stt` (denoted by `ws://`), whereas `tts` is using `http` as the protocol scheme.  Your setup may vary - i.e. you may have `wss://` or `https://` depending on your X.509 certificate setup and security configuration.
+
+Frankly, something this hairy is probably not likely - you'd generally have all this stuff running on a single host - but we wanted to convey that each and every service for each and every language *can* be different if needed.
+
+>By the way, if you have the option of using a public or sovereign cloud for some of your languages in addition to your disconnected languages - outside of, say, English/French/German - maybe Japanese, or Italian, or Spanish; ELS can support that too.  Simply provide `region`/`key`/`hosts`/`endpoints` *outside* a language-specific enclosure as you'd do for public or sovereign clouds.  ELS will use those *global* settings as the default in the absence of a language-specific section.  [Hopefully that makes sense.]
+
+That's pretty much it as far as ELS and the Azure Cognitive Services proxy go.  We'll update this document with details on our upcoming proxies for other backends as they become available.
 
 ## Metrics CSV files
-Metrics are written as [Comma-Seperated Values](https://en.wikipedia.org/wiki/Comma-separated_values) to text files that can be imported into a variety of processing applications such as spreadsheets and databases.  Each CSV record is constructed as follows:
+Metrics are written as [Comma-Separated Values](https://en.wikipedia.org/wiki/Comma-separated_values) to text files that can be imported into a variety of processing applications such as spreadsheets and databases.  Each CSV record is constructed as follows:
 
 - **date** : The UTC datestamp when the record was written.
 - **time** : The UTC timestamp when the record was written.
@@ -340,7 +443,7 @@ Generally, the most interesting values are audio values in seconds and character
 
 > NOTE: There's a big difference between the terms **text** and **characters**.  That's because we're dealing with a character encoding scheme called **UTF-8** wherein for straightforward character sets, 1 byte is used to represent individual characters like `A` or `B` or `C`.  For more sophisticated representations - say like Arabic (`عربي`) or Chinese (`汉语;`), more than a single byte is used.  Hence, if you want to know how many **bytes** of text were exchanged, look at the `textBytes...` values.  But if you want to know about the number of valid **characters** that were exchanged, look at the `chars...` values.
 
-Here's an example showing a conversation between soneone on the `p-english` ELS pipeline, communicating with someone on the `p-french` pipeline.  
+Here's an example showing a conversation between someone on the `p-english` ELS pipeline, communicating with someone on the `p-french` pipeline.  
 
 >NOTE: In this example we've inserted blank lines and explanations inside square brackets (`[]`).  That's simply for purposes of this document.
 
@@ -529,7 +632,7 @@ https://learn.microsoft.com/en-us/azure/cognitive-services/speech-service/langua
 ## But Wait, There's More
 We're betting that you're looking at the ELS `lingo.json` file above and thinking to yourself that most of that stuff is really a template with just the definition of sessions, their member groups and, for each group, what its ID and language code is.  You're also maybe wondering how that can be made less of a hassle to configure.
 
-Well we have good news... Go check out our [lmc](https://github.com/rallytac/pub/tree/main/misc/lmc) bash script.  Its a cool little *meta-compiler* that takes a template "meta" file and gennerates the JSON you need.  For example, the JSON from above for our restaurant and bar setups would be written in YAML-like syntax and given to the `lmc` script - resulting in JSON that looks pretty much like above.
+Well we have good news... Go check out our [lmc](https://github.com/rallytac/pub/tree/main/misc/lmc) bash script.  Its a cool little *meta-compiler* that takes a template "meta" file and generates the JSON you need.  For example, the JSON from above for our restaurant and bar setups would be written in YAML-like syntax and given to the `lmc` script - resulting in JSON that looks pretty much like above.
 
 Here's an example of that:
 
