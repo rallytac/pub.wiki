@@ -1,7 +1,23 @@
 # Linguistics Processing With Engage
 Something fairly new (since around October 2022 or so) on our journey of innovation has been the development of a new (micro?) service named `Engage Linguistics Service` (or `ELS` for short).  And it's pretty darn cool!
 
-As its name implies, `ELS` does *linguistics* "stuff" - basically it performs operations based on language.  (Yeah, we could have chosen the name "*Engage Language Service*" but we figured that using the term "*linguistics*" makes us sound smart(er than we really are!) - so we went with that!)  Anyway ... ELS is a cool piece of software you're going to want to learn more about and give a go in your own environment.
+- [Linguistics Processing With Engage](#linguistics-processing-with-engage)
+  - [How's It Work](#hows-it-work)
+    - [Architecture](#architecture)
+    - [Configuration](#configuration)
+      - [-lingoConfigurationFileName](#-lingoconfigurationfilename)
+      - [-proxy](#-proxy)
+  - [The Proxy](#the-proxy)
+    - [Microsoft Azure Cognitive Services Proxy](#microsoft-azure-cognitive-services-proxy)
+      - [Variations On A (Authentication) Theme](#variations-on-a-authentication-theme)
+        - [Public Cloud](#public-cloud)
+        - [Sovereign Cloud](#sovereign-cloud)
+        - [Disconnected](#disconnected)
+  - [Metrics CSV files](#metrics-csv-files)
+    - [Using The Data](#using-the-data)
+  - [Supported Languages](#supported-languages)
+    - [Microsoft Azure Cognitive Services:](#microsoft-azure-cognitive-services)
+  - [But Wait, There's More](#but-wait-theres-more)
 
 Let's get to it...
 
