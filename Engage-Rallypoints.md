@@ -356,6 +356,11 @@ Here's an example:
       "caCertificates":
       [
          "@certstore://rtsCA"
+      ],
+      "crlSerials":
+      [
+         "ad:de:61:33:99:67:21:e1",
+         "6B:D6:13:51:42:F5:04:31"
       ]
    },
 
@@ -575,6 +580,8 @@ Further to security, this section deals with TLS connections with entities such 
 * ``allowSelfSignedCertificates`` indicates whether the Rallypoint will accept certificates from entities that have been self-signed - i.e. not issued by a known certificate authority.  You should generally leave this disabled.
 
 * ``caCertificates`` is an array of CA certificates that the Rallypoint will use to verify client certificates.  As with other certificate setting, these strings can be the actual PEM text or references to files or certificate store elements - both using the ``@`` nomenclature.
+
+* ``crlSerials`` is an array of strings - each representing the serial number of a revoked certificate that the Rallypoint should deny.  The strings are not case-sensitive but must be in the format "xx:xx:xx:xx:xx:xx:xx:xx" - i.e. a `:` seperating the hexidecimal representation of each byte of the serial number. Please note, the examples shown are not necessarily real serial numbers - they are for demonstration purposes only.
 
 ## txOptions
 These settings have to do with how packets are sent from the Rallypoint to the far-end.
