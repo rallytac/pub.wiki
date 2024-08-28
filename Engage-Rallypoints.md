@@ -581,7 +581,7 @@ Further to security, this section deals with TLS connections with entities such 
 
 * ``caCertificates`` is an array of CA certificates that the Rallypoint will use to verify client certificates.  As with other certificate setting, these strings can be the actual PEM text or references to files or certificate store elements - both using the ``@`` nomenclature.
 
-* ``crlSerials`` is an array of strings - each representing the serial number of a revoked certificate that the Rallypoint should deny.  The strings are not case-sensitive but must be in the format "xx:xx:xx:xx:xx:xx:xx:xx" - i.e. a `:` seperating the hexidecimal representation of each byte of the serial number. Please note, the examples shown are not necessarily real serial numbers - they are for demonstration purposes only.
+* ``crlSerials`` is an array of strings - each representing the serial number of a revoked certificate that the Rallypoint should deny (in essence, a Rallypoint-specific *Certificate Revocation List*).  The strings are not case-sensitive but must be in the format "xx:xx:xx:xx:xx:xx:xx:xx" - i.e. a `:` seperating the hexidecimal representation of each byte of the serial number. Please note, the examples shown are not necessarily real serial numbers - they are for demonstration purposes only.
 
 ## txOptions
 These settings have to do with how packets are sent from the Rallypoint to the far-end.
