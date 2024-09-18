@@ -25,6 +25,7 @@ Engage's Rallypoints are small, super-fast, packet routers designed to securely 
   - [externalHealthCheckResponder](#externalhealthcheckresponder)
   - [certificate](#certificate)
   - [tls](#tls)
+  - [fipsCrypto](#fipscrypto)
   - [txOptions](#txoptions)
   - [multicastTxOptions](#multicasttxoptions)
   - [multicastRestrictions](#multicastrestrictions)
@@ -364,6 +365,13 @@ Here's an example:
       ]
    },
 
+   "fipsCrypto":{
+      "enabled":false,
+      "path":"/etc/rallypointd",
+      "curves":"secp521r1",
+      "ciphers":"TLS_AES_256_GCM_SHA384"
+   },
+
    "txOptions":
    {
       "priority":4,
@@ -582,6 +590,17 @@ Further to security, this section deals with TLS connections with entities such 
 * ``caCertificates`` is an array of CA certificates that the Rallypoint will use to verify client certificates.  As with other certificate setting, these strings can be the actual PEM text or references to files or certificate store elements - both using the ``@`` nomenclature.
 
 * ``crlSerials`` is an array of strings - each representing the serial number of a revoked certificate that the Rallypoint should deny (in essence, a Rallypoint-specific *Certificate Revocation List*).  The strings are not case-sensitive but must be in the format "xx:xx:xx:xx:xx:xx:xx:xx" - i.e. a `:` seperating the hexidecimal representation of each byte of the serial number. Please note, the examples shown are not necessarily real serial numbers - they are for demonstration purposes only.
+
+## fipsCrypto
+Used to configure FIPS140-2 settings.
+
+* ``enabled`` activates FIPS mode when set to `true`.
+
+* ``path`` is the *absolute path name* to the *directory* where the `rts-fips` FIPS module is located.  Note that this value is for the **directory**, not the actual file name itself.
+
+* ``curves`` specifies a list of elliptic curves to be supported in FIPS mode.  The singular default is the currently highest level NIST-approved `secp521r1` curve, although ``secp384r1`` and ``secp256r1`` may also be used.  For example: to specify all NIST-approved curves, this setting would be `secp521r1:secp384r1:secp256r1`.
+
+* ``ciphers`` specifies a list of ciphers to be supported in FIPS mode.  The singular default is the NIST-approved `TLS_AES_256_GCM_SHA384` cipher, although ``TLS_AES_128_GCM_SHA256`` may also be used.  For example: to specify all NIST-approved curves, this setting would be `TLS_AES_256_GCM_SHA384:TLS_AES_128_GCM_SHA256`.
 
 ## txOptions
 These settings have to do with how packets are sent from the Rallypoint to the far-end.
