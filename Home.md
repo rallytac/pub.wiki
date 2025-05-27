@@ -43,3 +43,6 @@ Here's a quick overview about what's here:
 ## Briefs & Case Studies
 - [Load testing in Amazon Web Services](CS-AWS-Load-Testing)
 - [Licensing Your Engage Software](Engage-Licensing)
+
+## Tutorials
+- [The basics of engage-cmd](Engage-Cmd-Basics)

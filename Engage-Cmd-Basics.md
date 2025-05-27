@@ -29,9 +29,9 @@ dev t %
 ```
 
 You can download these example configuration files:
-- [all-rts-certs.certstore](Engage-Cmd-Basics/all-rts-certs.certstore) - Default RTS certificate store
-- [ep.json](Engage-Cmd-Basics/ep.json) - Example engine policy file
-- [mi.json](Engage-Cmd-Basics/mi.json) - Example mission file
+- [all-rts-certs.certstore](res.Engage-Cmd-Basics/all-rts-certs.certstore) - Default RTS certificate store
+- [ep.json](res.Engage-Cmd-Basics/ep.json) - Example engine policy file
+- [mi.json](res.Engage-Cmd-Basics/mi.json) - Example mission file
 
 And they look as follows:
 
@@ -362,7 +362,7 @@ Rather than messing about with our mission file, we can simply tell `engage-cmd`
 ```
 
 You can download this example Rallypoint configuration file:
-- [rp.json](Engage-Cmd-Basics/rp.json) - Example Rallypoint configuration file
+- [rp.json](res.Engage-Cmd-Basics/rp.json) - Example Rallypoint configuration file
 
 ... and then passing the `-rp` command line parameter as below.
 
