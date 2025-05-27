@@ -1,0 +1,41 @@
+{
+  "id": "a unique id for this mission",
+  "name": "Sample mission",
+  "description": "Just a sample mission",
+  "groups": [
+    {
+      "id": "AS-01",
+      "type": 1,
+      "name": "AirSupport",
+      "txAudio": {
+        "encoder": 25,
+        "framingMs": 60
+      },
+      "tx": {
+        "address": "237.1.1.1",
+        "port": 21000
+      },
+      "rx": {
+        "address": "237.1.1.1",
+        "port": 21000
+      }
+    },
+    {
+      "id": "C2-MAIN",
+      "type": 1,
+      "name": "Primary C2",
+      "txAudio": {
+        "encoder": 25,
+        "framingMs": 60
+      },
+      "tx": {
+        "address": "237.1.1.2",
+        "port": 21002
+      },
+      "rx": {
+        "address": "237.1.1.2",
+        "port": 21002
+      }
+    }
+  ]
+}

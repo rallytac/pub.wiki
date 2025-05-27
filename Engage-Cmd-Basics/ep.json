@@ -1,0 +1,19 @@
+{
+        "dataDirectory": "./data/${node_id}",
+
+        "licensing": {
+                "entitlement": "",
+                "key": "",
+                "activationCode": ""
+        },
+
+        "networking": {
+                "defaultNic": "en0",
+                "preventMulticastFailover": true
+        },
+
+        "audio": {
+                "internalRate": 8000,
+                "internalChannels": 1
+        }
+}
