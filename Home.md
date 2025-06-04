@@ -39,6 +39,7 @@ Here's a quick overview about what's here:
 - [Verifying RIFF Files](Using-riffverify)
 - [Dockerizing RTS Products](Dockerizing-RTS-Products)
 - [Runnning RTS Products On Cradlepoint](Engage-On-Cradlepoint)
+- [Engage Audio Devices](Engage-Audio-Devices)
 
 ## Briefs & Case Studies
 - [Load testing in Amazon Web Services](CS-AWS-Load-Testing)
