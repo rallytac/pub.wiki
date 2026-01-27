@@ -964,4 +964,57 @@ But Engage is!  Of course.  I mean, REALLY, did you think we wouldn't be able to
 
 Here is [link](https://github.com/rallytac/pub/tree/main/misc/ebs-cfg) to a handy Python script to make editing bridges easier 
 
+**Example Display:**
+```
+Bridges:
+#   ID              Groups          Info
+--- --------------- --------------- -------------------------
+1   raw-bridge-1    enterprise-1    MC: 239.1.1.1:7201, Enc: None
+                    trunk-1         RP: 10.0.0.1:7443, Enc: None
+
+Groups:
+#   ID              Name            Type    Encoder         Crypto  Multicast   Rallypoint  Used In
+--- --------------- --------------- ------- --------------- ------ ----------- ----------- -------
+2   enterprise-1    Enterprise      1 (Audio) 25 (G.711)   Yes    Yes         No          raw-bridge-1
+3   trunk-1         Trunk           1 (Audio) 25 (G.711)   No     No          Yes         raw-bridge-1
+```
+```
+=== Engage Bridging Service Configuration v0.1 ===
+Copyright (c) 2025 Rally Tactical Systems Inc
+Working on: bridges.json
+==================================================
+
+Bridges:
+#    *  ID         En Groups          Info                                                                              
+------------------------------------------------------------------------------------------------------------------------
+1       audio      Y  audio01         RP:demo.rallytac.com:7443 Enc:25 (Opus 16 (kbit/s))     
+                      audio01-trunk   MC:234.5.6.7:2000 IF:en0 Enc:20 (Opus 6 (kbit/s)) noHdrExt:True
+
+2       tsm        N  tsm01           RP:demo.rallytac.com:7443 Enc:25 (Opus 16 (kbit/s))     
+                      tsm01-trunk     MC:234.5.6.7:3000 IF:en0 Enc:1 (G.711 U-Law 64 (kbit/s)) [RTP:0 TSM] noHdrExt:True
+
+3       mpu        Y  mpu01           RP:demo.rallytac.com:7443 Enc:25 (Opus 16 (kbit/s))     
+                      mpu01-trunk     MC:234.5.6.7:5678 IF:en0 Enc:25 (Opus 16 (kbit/s)) noHdrExt:True
+
+4    *  manual01   Y  manual01        RP:demo.rallytac.com:7443 Enc:25 (Opus 16 (kbit/s)) Crypto:ga..gd
+                      manual02        MC:239.0.0.190:2222 IF:en0 Enc:10 (AMR Narrowband 4.75 (kbit/s))
+* = Manually created
+
+Add bridge wizards:
+1. Raw Bridge (Multicast to Rallypoint)
+2. Audio Bridge (Multicast to Rallypoint)
+3. TSM Bridge (TSM Radio to Rallypoint)
+4. MPU Bridge (MPU Radio to Rallypoint)
+5. Silvus Bridge (Silvus Radio to Rallypoint)
+
+6. Remove (enter number)
+7. Toggle Bridge Enabled (enter number)
+8. Edit Bridges & Groups
+9. EBS Service Configuration
+q. Quit
+
+Select option: 
+
+```
+
 
