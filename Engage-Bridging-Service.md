@@ -964,20 +964,7 @@ But Engage is!  Of course.  I mean, REALLY, did you think we wouldn't be able to
 
 Here is [link](https://github.com/rallytac/pub/tree/main/misc/ebs-cfg) to a handy Python script to make editing bridges easier 
 
-**Example Display:**
-```
-Bridges:
-#   ID              Groups          Info
---- --------------- --------------- -------------------------
-1   raw-bridge-1    enterprise-1    MC: 239.1.1.1:7201, Enc: None
-                    trunk-1         RP: 10.0.0.1:7443, Enc: None
-
-Groups:
-#   ID              Name            Type    Encoder         Crypto  Multicast   Rallypoint  Used In
---- --------------- --------------- ------- --------------- ------ ----------- ----------- -------
-2   enterprise-1    Enterprise      1 (Audio) 25 (G.711)   Yes    Yes         No          raw-bridge-1
-3   trunk-1         Trunk           1 (Audio) 25 (G.711)   No     No          Yes         raw-bridge-1
-```
+**Example Display terminal window using the ebs config tool:**
 ```
 === Engage Bridging Service Configuration v0.1 ===
 Copyright (c) 2025 Rally Tactical Systems Inc
