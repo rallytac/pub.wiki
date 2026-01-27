@@ -962,6 +962,6 @@ So, what we do in Engage is pretty much the same as everyone else does; and use 
 
 But Engage is!  Of course.  I mean, REALLY, did you think we wouldn't be able to deal with this kind of thing?  We're damn PROFESSIONALS around here at RTS ya know!
 
-Here is [link](misc/ebs-cfg) to a handy Python script to make editing bridges easier 
+Here is [link](https://github.com/rallytac/pub/tree/main/misc/ebs-cfg) to a handy Python script to make editing bridges easier 
 
 
