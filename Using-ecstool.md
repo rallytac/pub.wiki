@@ -5,6 +5,8 @@ The Engage Certificate Storage Tool, or ***ecstool*** is a command-line utility 
 	- [Listing Contents](#listing-contents)
 	- [Adding/Updating Contents](#addingupdating-contents)
 		- [Adding From PKCS12](#adding-from-pkcs12)
+		- [Importing From Another Certificate Store](#importing-from-another-certificate-store)
+	- [Validating A Certificate Store](#validating-a-certificate-store)
 	- [Deleting Contents](#deleting-contents)
 	- [Showing Certificates](#showing-certificates)
 	- [Showing The Store Descriptor](#showing-the-store-descriptor)
@@ -30,6 +32,17 @@ usage: ecstool <file_name> [--pass:<passwordHexString>] [--tags:<tags>] [--quiet
 		del <id>
 		show <id>
 		tagset <id>
+		validate
+
+	Validate exit codes:
+		0  OK
+		3  file not found
+		9  file read error or file too small
+		8  corrupted certstore (digest or contents)
+		11 cannot open certstore
+		12 not an Engage certstore
+		13 unsupported certstore version
+		14 wrong password
 ```
 
 As you can see from the help provided, the first parameter must always be the name of the certificate store file.  The "***--pass***" parameter is an optional binary password represented as a string of hex digits.  For example, assuming our certificate store is named "***test.certstore***" and the password is "***ABC***" (which is represented in hex as "***404142***"), and we want to list the contents using the "***list***" operation; our command-line would be:
@@ -44,7 +57,9 @@ If the certificate store is not password protected, our command-line would simpl
 $ ecstool test.certstore list
 ```
 
-The "***--tags***" parameter is also an option element which used to associated an arbitrary string of tags with an element when it being added or updated.
+The "***--tags***" parameter is an optional string of tags to associate with an element when it is being added, updated, or imported.  For the "***import***" operation, if ***--tags*** is omitted, tags are copied from the source element in the other certificate store.
+
+The "***--quiet***" parameter suppresses informational output (including the version banner).  It is useful for scripting—especially with "***validate***", which prints `OK` on success, or nothing at all when combined with ***--quiet***.
 
 ## Listing Contents
 As described in the example above, the "***list***" operation lists the contents of the store, showing the ID of each element and whether that element contains just a certificate or a certificate and associated private key.  This command does not show *details* of each certificate, just essentially a directory listing of the contents.
@@ -132,6 +147,67 @@ Let's say that instead of the "***rtsFactoryDefaultForClient***" certificate and
 $ ecstool test.certstore addp12 rtsFactoryDefaultForClient rtsFactoryDefaultEngage.p12 12345
 added/updated certificate for rtsFactoryDefaultForClient
 ```
+
+### Importing From Another Certificate Store
+The "***import***" operation copies a certificate element (and its private key, if present) from another Engage certificate store file into the store you have opened.  You must have already opened the destination store (the first parameter on the command line).  The operation takes:
+
+| Parameter | Meaning |
+|-----------|---------|
+| `<id>` | Identifier for the element in the **destination** store |
+| `<srcId>` | Identifier of the element in the **source** store file |
+| `<srcFile>` | Path to the source `.certstore` file |
+| `[srcPasswordHexString]` | Optional hex password for the source store (same format as ***--pass***) |
+
+Example: copy `rtsCA` from `factory.certstore` into `test.certstore` under the same id:
+
+```shell
+$ ecstool test.certstore import rtsCA rtsCA factory.certstore
+added/updated certificate for rtsCA from factory.certstore
+```
+
+To store the element under a different name in the destination store, use a different `<id>`:
+
+```shell
+$ ecstool test.certstore import myRtsCA rtsCA factory.certstore
+added/updated certificate for myRtsCA from factory.certstore
+```
+
+If the source store is password-protected, pass its password as the fourth argument (hex bytes, not ***--pass***, which applies to the destination store):
+
+```shell
+$ ecstool test.certstore import rtsCA rtsCA factory.certstore 404142
+```
+
+Tags from the source element are preserved unless you supply ***--tags:*** on the command line.
+
+## Validating A Certificate Store
+The "***validate***" operation checks that a certificate store file can be opened and that its contents are intact.  It does not modify the store.  Use it in scripts and service startup checks before an Engage Engine or Rallypoint opens the store.
+
+```shell
+$ ecstool /etc/rallypointd/rallypointd.certstore --pass:404142 validate
+OK
+```
+
+With ***--quiet***, only the exit code indicates success or failure (no banner, no `OK`, no error text):
+
+```shell
+$ ecstool --quiet /etc/rallypointd/rallypointd.certstore --pass:404142 validate
+$ echo $?
+0
+```
+
+Exit codes (also listed in `ecstool --help`):
+
+| Code | Meaning |
+|------|---------|
+| 0 | Store is valid |
+| 3 | File not found or not readable |
+| 9 | File too small or read error |
+| 8 | Corrupted (digest mismatch or bad contents) |
+| 11 | Cannot open the store |
+| 12 | Not an Engage certstore file |
+| 13 | Unsupported certstore version |
+| 14 | Wrong password (decryption failed) |
 
 ## Deleting Contents
 Deleting an element is performed with the "***del***" operation, specifying the identifier to be removed.  For example, to remove the CA certificate we added earlier:
@@ -310,7 +386,7 @@ Please refer to the [Engage Security](Engage-Security) wiki article for more det
 ## Tagging
 As discussed in the [Engage Security](Engage-Security.md) wiki article, Engage Engines and Rallypoints can use ***tagged*** certificate elements to automatically import certificates and keys from the active certificate store if security-related JSON configuration elements are left blank.  
 
-Tags are simply a string of characters that are associated with a certificate element in the store.  These tags are associated (or cleared) during add/update operations by using the "***--tags:***" command-line parameter.
+Tags are simply a string of characters that are associated with a certificate element in the store.  These tags are associated (or cleared) during add/update operations by using the "***--tags:***" command-line parameter.  When you ***import*** an element and do not specify ***--tags:***, the tags from the source element are copied automatically.
 
 For example, as per the example above showing how to add a certificate, tagging it is as simple as including "***--tags:***" on the command-line.  In this case we'll tag `rtsFactoryDefaultForClient` as the default Engine certificate.
 
