@@ -123,18 +123,14 @@ There are presently 2 tags that the Engage Engine will look for:
 - `-enginedefault` : A certificate, including private key, used for general X.509 operations.
 - `-cadefault`: A CA certificate.
 
-On a Rallypoint, the same logic applies but with a slightly different name:
-- `-rpdefault` : A certificate, including private key, used for general X.509 operations.
+On a Rallypoint, the same logic applies but with slightly different default tags:
+- `-rpdefault` : A certificate, including private key, used for general X.509 operations (for example TLS on the main Rallypoint listener).
+- `-rpwsdefault` : A certificate, including private key, used for WebSocket-oriented Rallypoint listeners when configured separately from `-rpdefault`.
 - `-cadefault`: A CA certificate.
 
-With this understanding in mind, assume we have empty `security` configuration as shown in the example above.  Now, the certificate store needs to have it's elements tagged and Engage instructed to use that store.  For example, if we were to use `ecstool` (described below) to configure a certificate store with the correct tagging, we'd have something like this:
+With this understanding in mind, assume we have empty `security` configuration as shown in the example above.  Now, the certificate store needs to have its elements tagged and Engage instructed to use that store.  For example, if we were to use [ecstool](Using-ecstool) to configure a certificate store with the correct tagging, we'd have something like this:
 ```shell
-./ecstool all-rts-certs.certstore list
----------------------------------------------------------------------------------
-Engage Certstore Tool version 1.191.9028 [RELEASE] for darwin_x64
-Copyright (c) 2019 Rally Tactical Systems, Inc.
-Build time: Nov 25 2020 @ 14:54:18
----------------------------------------------------------------------------------
+$ ecstool all-rts-certs.certstore list
 id................: {415ffe01-efe5-4592-b984-c839b8fb074e}
 fileName..........: all-rts-certs.certstore
 version...........: 1
@@ -143,6 +139,8 @@ version...........: 1
 	rtsFactoryDefaultRpSrv  (CERTIFICATE  + PRIVATE KEY) [-rpdefault]
 	rtsFactoryDefaultEngage  (CERTIFICATE  + PRIVATE KEY) [-enginedefault]
 ```
+
+Before deploying a store, you can verify that it opens cleanly with `ecstool ... validate` (see [Using ecstool](Using-ecstool#validating-a-certificate-store)).
 
 We can use this certificate store for Engage Engines as well as Rallypoints because, in this case, our store contains all the certificates we have for our organization.
 
@@ -153,7 +151,7 @@ We can use this certificate store for Engage Engines as well as Rallypoints beca
 >This capability is purposefully simple in nature and designed for those situations where using defaults is sufficient for normal operation.  For more sophisticated environments such as using multiple and/or different certificates, CAs, and so forth; defaulting security is not sufficient and you will need to specificy security-related information.
 
 #### Certificate Store Loading & Distribution
-Depending on the use-case of the application using the Engage Engine, implementors can choose to implement importing of certificates from within the application.  Or, they may choose to use the [ecstool](Using-ecstool) command-line utility which uses the Engage Engine to manage certificate store files.  Those files may then, in turn, be distributed to end-user devices, servers, and the like using the customer's preferred distribution mechanism such as an MDM, ActiveDirectory, LDAP, dedicated servers, clouds, file copying, shared drive access, etc.  Even public means of distribution - such as email, social media, and public drives - may be used because, ultimately the certificate store has self-contained security accessible only to Engage Engines and then only those Engines where the above-mentioned constraints are satisfied.
+Depending on the use-case of the application using the Engage Engine, implementors can choose to implement importing of certificates from within the application.  Or, they may choose to use the [ecstool](Using-ecstool) command-line utility, which uses the Engage Engine to manage certificate store files (including `validate`, `import`, and tag management).  Those files may then, in turn, be distributed to end-user devices, servers, and the like using the customer's preferred distribution mechanism such as an MDM, ActiveDirectory, LDAP, dedicated servers, clouds, file copying, shared drive access, etc.  Even public means of distribution - such as email, social media, and public drives - may be used because, ultimately the certificate store has self-contained security accessible only to Engage Engines and then only those Engines where the above-mentioned constraints are satisfied.
 
 ## Data Signing and Message Authentication
 Signing and verification of messages and other secured data elements in Engage is driven by certificates as well.  At this time, Engage uses message-signing for an additional level of authentication between clients and Rallypoints, as well as signing of timeline events for anti-tampering purposes such as chain-of-evidence preservation.  In both cases, Engages uses the Elliptic Curve Digitial Signature Algorithm ([EDCSA](https://en.wikipedia.org/wiki/Elliptic_Curve_Digital_Signature_Algorithm)) to both sign and verify signed data.

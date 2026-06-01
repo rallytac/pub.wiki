@@ -26,7 +26,16 @@ Being a component of a larger product, the Engine is provided in binary form as 
 In addition to "regular" API interaction, Engage also supports the notion of application-defined callouts that provide app- or platform-specific services to the Engine.  For example; let's say your environment or existing app uses a transport mechanism or waveform that Engage doesn't support.  But you want Engage to use it.  Well, your app can tell Engage (on an individual group basis) to use your custom transport and bypass Engage's built-in transport support (such as IP).  We support this for transport and audio devices today and are happy to add additional app-specific callouts as needed.
 
 ## Rallypoint
+See [Fun With Rallypoints](Engage-Rallypoints) and [Rallypoint Link Options](Rallypoint-Link-Options).
 
 ## Engage Bridge Service
+See [Patching & Bridging](Engage-Bridging-Service).
+
 ## Engage Activity Recorder
+See [Dedicated Recording](Engage-Activity-Recorder-Service).
+
+## Related utilities
+- [ecstool](Using-ecstool) — certificate store management
+- [engage-cmd basics](Engage-Cmd-Basics) — interactive testing
+- [nsm](Using-nsm) — network state machine for redundant gateways
 

@@ -63,6 +63,8 @@ Engage's Rallypoints are small, super-fast, packet routers designed to securely 
 Rallypoints run on Linux, MacOSX, and Microsoft Windows at this time - with Linux being the preferred platform.  For Linux, you'll need either a branch of Red Hat or Debian.  For Red Hat, we recommend CentOS 7 or higher while for Debian, we recommend Ubuntu 18 or higher or Debian 9 or higher.
 
 ## IP Ports
+For peer links between Rallypoints, media can be carried over TCP (default) or UDP; see [Rallypoint Link Options](Rallypoint-Link-Options) for when to choose each and how to configure it.
+
 ### TCP
 The default inbound TCP port is 7443 and uses TLS v1.3.  Make sure this port is open for inbound conections from Engage clients and other Rallypoints through your firewalls and other network infrastructure.  (We mention that this is TLS so that if your infrastructure environment conducts deep packet inspection, TLS-passthrough, or other such operation for purposes of DoS attack detection and the like; you can configure it accordingly.)
 

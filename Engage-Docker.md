@@ -1,6 +1,10 @@
+# Engage Docker (ELS / Rallypoint image) — legacy notes
+
+> **Prefer [Dockerizing RTS Products](Dockerizing-RTS-Products)** for current guidance on building and running Rallypoint, EBS, and related components in Docker.  This page is retained for the Engage Linguistics Service (ELS) container layout and historical install steps; URLs and build numbers below may be outdated.
+
 # IMPORTANT
 >Please make a point to read and understand
-[Engage-Linguistics-Service](https://github.com/rallytac/pub/wiki/Engage-Linguistics-Service) before you proceed.
+[Engage-Linguistics-Service](Engage-Linguistics-Service) before you proceed.
 
 ### Contents
 This container contains **only** binaries for:
@@ -26,9 +30,10 @@ These configuration files usually ship inside the installation packages of our c
 
 #### Install empty configuration files
 
-First, download the installation script.  This is not yet release software so you'll need to grab it from our *unstable* build repository.  Don't be concerned though - it's stable, just not generally available.
+First, obtain the configuration template script from your Engage product installation or from the [rallytac/pub](https://github.com/rallytac/pub) release that matches your deployment.  Do not rely on old unstable build URLs unless your support contact directs you to a specific build.
 ```shell
-wget http://unstable.rallytac.com:9191/builds/1.235.9075/000/linux_x64/rts-configuration-templates.sh
+# Example only — use the script from your installed product or current pub release
+./rts-configuration-templates.sh
 ```
 
 Next, make that script executable

@@ -6,9 +6,9 @@ To update the information display, tap the ``Update`` button.  The new data is a
 
 One more thing, the information display is an editable text field so you can insert your own notes and comments for troubleshooting and informational purposes.
 
-You can download the Android APK from Bintray at:
+## Obtaining the app
 
-[https://bintray.com/rallytac/bin/download_file?file_path=rts-android-deviceinfo-0004.apk](https://bintray.com/rallytac/bin/download_file?file_path=rts-android-deviceinfo-0004.apk)
+The Android APK is distributed with Engage product releases and support bundles rather than from a public download host.  Contact [support@rallytac.com](mailto:support@rallytac.com) for the current `rts-android-deviceinfo` package, or check the [rallytac/pub](https://github.com/rallytac/pub) repository and release notes for your Engage version.
 
 ### Here's what the key UI elements do
 <img src="res/deviceinfo/deviceinfo-blank.png" width="300">

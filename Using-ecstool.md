@@ -1,5 +1,5 @@
 # Engage Certificate Storage Tool
-The Engage Certificate Storage Tool, or ***ecstool*** is a command-line utility that allows you to manage certificate stores.  The utility is available for Windows, Linux, and Mac OSX platforms and is designed with administrative personnel in mind.  As such, it is a no-frills application that allow admins to quickly and easily modify and query certificate stores without the need for complex graphical user interfaces.
+The Engage Certificate Storage Tool, or ***ecstool***, is a command-line utility that allows you to manage certificate stores.  The utility is available for Windows, Linux, and macOS platforms and is designed with administrative personnel in mind.  As such, it is a no-frills application that allows admins to quickly and easily modify and query certificate stores without the need for complex graphical user interfaces.
 
 - [Engage Certificate Storage Tool](#engage-certificate-storage-tool)
 	- [Listing Contents](#listing-contents)
@@ -133,7 +133,7 @@ version...........: 1
 ```
 
 ### Adding From PKCS12
-You can also add elements to the certificate store from a [PKCS12](https://en.wikipedia.org/wiki/PKCS_12) file archive.  Such archives typically have the extension "***.p12***" or "***.pfx***" and may contain multiple certificates and/or private keys.  These archives are also usually password proected with what's known as the "***export password***" assigned by the creator of the archive.
+You can also add elements to the certificate store from a [PKCS12](https://en.wikipedia.org/wiki/PKCS_12) file archive.  Such archives typically have the extension "***.p12***" or "***.pfx***" and may contain multiple certificates and/or private keys.  These archives are also usually password protected with what's known as the "***export password***" assigned by the creator of the archive.
 
 Note the following caveats, though:
 >- Only the first certificate element in the archive will be imported.
@@ -142,7 +142,7 @@ Note the following caveats, though:
 >
 >- You cannot import only a private key.  In order to import the private key from the archive, it must have a corresponding certificate.
 
-Let's say that instead of the "***rtsFactoryDefaultForClient***" certificate and it's private key being in two seperate files as in the earlier example; they were rather in a PKCS12 file named "***rtsFactoryDefaultForClient.p12***" which has an export password of "***12345***".  To import, your command-line would look as follows (using the "***addp12***" operation):
+Let's say that instead of the "***rtsFactoryDefaultForClient***" certificate and its private key being in two separate files as in the earlier example, they were rather in a PKCS12 file named "***rtsFactoryDefaultForClient.p12***" which has an export password of "***12345***".  To import, your command-line would look as follows (using the "***addp12***" operation):
 ```shell
 $ ecstool test.certstore addp12 rtsFactoryDefaultForClient rtsFactoryDefaultEngage.p12 12345
 added/updated certificate for rtsFactoryDefaultForClient
@@ -233,16 +233,27 @@ notAfter.........: [Sep  4 01:53:06 2029 GMT]
 ```
 
 ## Showing The Store Descriptor
-There are times when applications such as scripts and other tools need to process the certstore and its contents and therefore need a formalized strcuture in which to view details.  To accomplish this, `ecstool` has the "***descriptor***" operation which outputs information about the certstore in JSON format.  For example:
+There are times when applications such as scripts and other tools need to process the certstore and its contents and therefore need a formalized structure in which to view details.  To accomplish this, `ecstool` has the "***descriptor***" operation, which outputs information about the certstore in JSON format (including optional `certificatePem` fields per element).  The operation takes only the store file name and `descriptor`—there is no per-element id argument.
 
 ```shell
-$ ecstool rallypointd.certstore descriptor
-{"certificates":[{"certificatePem":"-----BEGIN CERTIFICATE-----\nMIIDYzCCAsUCCQCv5htRvPUEMTAKBggqhkjOPQQDAjCB9TELMAkGA1UEBhMCVVMx\nEzARBgNVBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxJTAjBgNVBAoM\nHFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4xSDBGBgNVBAsMPyhjKSAyMDE5\nIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4gLSBGb3IgYXV0aG9yaXplZCB1\nc2Ugb25seTEpMCcGA1UEAwwgUmFsbHkgVGFjdGljYWwgU3lzdGVtcyBSb290IENB\nIDExIzAhBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMB4XDTE5MDgy\nNjIzMzk0NloXDTI5MDgyMzIzMzk0NlowgfUxCzAJBgNVBAYTAlVTMRMwEQYDVQQI\nDApXYXNoaW5ndG9uMRAwDgYDVQQHDAdTZWF0dGxlMSUwIwYDVQQKDBxSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuMUgwRgYDVQQLDD8oYykgMjAxOSBSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuIC0gRm9yIGF1dGhvcml6ZWQgdXNlIG9ubHkx\nKTAnBgNVBAMMIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMgUm9vdCBDQSAxMSMwIQYJ\nKoZIhvcNAQkBFhRzdXBwb3J0QHJhbGx5dGFjLmNvbTCBmzAQBgcqhkjOPQIBBgUr\ngQQAIwOBhgAEAFq4pJf5N9/jike4V/go5seUVksUwkzkvT8EgFzVuqbJq8RgspHi\nucZNqgOPk4u5jIv2L8slsBf+4CzywG9fy2kmAK2TObjzXRdcyjP5Z68D43UvGS5X\n5nGoHh+vsoNrThLlf+b5dP/Y6wdEPv5a3LBHRuJAspjg6KBTYXz24NsNzitwMAoG\nCCqGSM49BAMCA4GLADCBhwJCAT+UvorzWqLn7lN5tjCjnHZWZpntWS+8Evj7Vkn6\ncXhov2EmYWOTvU/l2Fx7RBR9Qndj4Aiv+FMGVgXKBlxZGP3bAkE4ZmS+yTbHMtGn\nAQzDVYaZOZtZLlBvekiCqO9nyeLPwEE3yFxwj3iMLmHEQka/g3xi4AjLpdK6Pzdy\nmh/JGZAhEw==\n-----END CERTIFICATE-----\n","hasPrivateKey":false,"id":"rtsCA","tags":"-cadefault"},{"certificatePem":"-----BEGIN CERTIFICATE-----\nMIIDaTCCAssCCQCty2HImU4h3zAKBggqhkjOPQQDAjCB9TELMAkGA1UEBhMCVVMx\nEzARBgNVBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxJTAjBgNVBAoM\nHFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4xSDBGBgNVBAsMPyhjKSAyMDE5\nIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4gLSBGb3IgYXV0aG9yaXplZCB1\nc2Ugb25seTEpMCcGA1UEAwwgUmFsbHkgVGFjdGljYWwgU3lzdGVtcyBSb290IENB\nIDExIzAhBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMB4XDTE5MDgy\nNjIzNDEwOFoXDTI5MDgyMzIzNDEwOFowgfsxCzAJBgNVBAYTAlVTMRMwEQYDVQQI\nDApXYXNoaW5ndG9uMRAwDgYDVQQHDAdTZWF0dGxlMSUwIwYDVQQKDBxSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuMUgwRgYDVQQLDD8oYykgMjAxOSBSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuIC0gRm9yIGF1dGhvcml6ZWQgdXNlIG9ubHkx\nLzAtBgNVBAMMJlJhbGx5cG9pbnQgRmFjdG9yeSBEZWZhdWx0IENlcnRpZmljYXRl\nMSMwIQYJKoZIhvcNAQkBFhRzdXBwb3J0QHJhbGx5dGFjLmNvbTCBmzAQBgcqhkjO\nPQIBBgUrgQQAIwOBhgAEAZrUogUPPxekgufX56wkzFUtkZ8i4J+Rv1F4k5ZZBBEf\nrxcFjF7QjswZ7RxnBT6irwYmAwIBXHYMMw8o38tLjYNxARTA6woT5nIvj+d5sUhK\ngie3quLASWFJx00bR8PUliDHU8FNzkp98X6T+vBcxF7Vc8bCiF+ZjlnX8+MPqIYu\nchjcMAoGCCqGSM49BAMCA4GLADCBhwJBM+YCXS+Ne4E10HaXAQRxGOQW8+MSzHYc\niUsKF2rNcqe113WU8l4M1MSMRpn/osOuZGQEFNvqFlPZreMwMzI+5BACQgFdS5uM\nRE7FN5LpZ7A9gN9WRu1ODuYeRiQv3BG+FZCRLJ4Q4v2H+hm8WR9welKeNbRixxmD\nPBTBlVE/qylDBDZapw==\n-----END CERTIFICATE-----\n","hasPrivateKey":true,"id":"rtsFactoryDefaultRpSrv","tags":"-rpdefault"},{"certificatePem":"-----BEGIN CERTIFICATE-----\nMIIDiTCCAusCCQCty2HImU4h4jAKBggqhkjOPQQDAjCB9TELMAkGA1UEBhMCVVMx\nEzARBgNVBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxJTAjBgNVBAoM\nHFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4xSDBGBgNVBAsMPyhjKSAyMDE5\nIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4gLSBGb3IgYXV0aG9yaXplZCB1\nc2Ugb25seTEpMCcGA1UEAwwgUmFsbHkgVGFjdGljYWwgU3lzdGVtcyBSb290IENB\nIDExIzAhBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMCAXDTIzMDIw\nNTIwMzQwNVoYDzIwNTAwNjIyMjAzNDA1WjCBkTELMAkGA1UEBhMCVVMxEzARBgNV\nBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxIzAhBgNVBAoMGlJhbGx5\nIFRhY3RpY2FsIFN5c3RlbXMgSW5jMRQwEgYDVQQLDAtEZXZlbG9wbWVudDEgMB4G\nA1UEAwwXUlRTIFdlYnNvY2tldCBSUCBTZXJ2ZXIwggEiMA0GCSqGSIb3DQEBAQUA\nA4IBDwAwggEKAoIBAQDKMSayiOLVlFsQFBYL3n4+bWkVGFyfX0vAreBxB7LTxOBd\nUMHamPvIH9gSE0jlURlIJ2VFgRB1SwLwf4VbFBb1L49pMpnQLjDMksPXghkh9U6j\ndyxrvha4VnNYjjcYCC6KXCoK0IrbVrvxoCR9GaYh5A+6xjj/uONUYd142ngdE+RF\nyNTLvKmqSzCtOYVu1NehBbyOAcHv3kSJ9Dgh33ZBXPDurQfEKZlvcgTDawMfDUWg\nbwGYP4kG2tPrfgmMxydVc1wwXCMa7merxFee8wpgcwlW3RLCiBFPI+2V3vK+To9v\nXyE2V1BwBMsIYD+AwSayn+j4SALwJkZQWEghLMhLAgMBAAEwCgYIKoZIzj0EAwID\ngYsAMIGHAkIAoLNP2CZUckv9Rn+1GKCfXKFL5ynIENh2vYhf0xTb1afuAjwT9Hba\nckqw6GzbIHHGL/+xetb+PfEYw3RqkL6+q/8CQRC8Q0mCBU++7ozb6XkkI7d1ogtY\nq7HkCSsKBk6oNrO+b35PFjHIWMzkhlhUSHF1OuFs+In5eUPme+aRU485cJEh\n-----END CERTIFICATE-----\n","hasPrivateKey":true,"id":"rtsFactoryDefaultRpSrvWs","tags":"-rpwsdefault"}],"fileName":"rallypointd.certstore","flags":0,"id":"{9b8e8646-b2c1-4ee0-8abc-e667e7f4a770}","version":1}
-builder@RTSs-Mac-mini devgru % ./ecstool --quiet rallypointd.certstore descriptor rtsCA
-{"certificates":[{"certificatePem":"-----BEGIN CERTIFICATE-----\nMIIDYzCCAsUCCQCv5htRvPUEMTAKBggqhkjOPQQDAjCB9TELMAkGA1UEBhMCVVMx\nEzARBgNVBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxJTAjBgNVBAoM\nHFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4xSDBGBgNVBAsMPyhjKSAyMDE5\nIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4gLSBGb3IgYXV0aG9yaXplZCB1\nc2Ugb25seTEpMCcGA1UEAwwgUmFsbHkgVGFjdGljYWwgU3lzdGVtcyBSb290IENB\nIDExIzAhBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMB4XDTE5MDgy\nNjIzMzk0NloXDTI5MDgyMzIzMzk0NlowgfUxCzAJBgNVBAYTAlVTMRMwEQYDVQQI\nDApXYXNoaW5ndG9uMRAwDgYDVQQHDAdTZWF0dGxlMSUwIwYDVQQKDBxSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuMUgwRgYDVQQLDD8oYykgMjAxOSBSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuIC0gRm9yIGF1dGhvcml6ZWQgdXNlIG9ubHkx\nKTAnBgNVBAMMIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMgUm9vdCBDQSAxMSMwIQYJ\nKoZIhvcNAQkBFhRzdXBwb3J0QHJhbGx5dGFjLmNvbTCBmzAQBgcqhkjOPQIBBgUr\ngQQAIwOBhgAEAFq4pJf5N9/jike4V/go5seUVksUwkzkvT8EgFzVuqbJq8RgspHi\nucZNqgOPk4u5jIv2L8slsBf+4CzywG9fy2kmAK2TObjzXRdcyjP5Z68D43UvGS5X\n5nGoHh+vsoNrThLlf+b5dP/Y6wdEPv5a3LBHRuJAspjg6KBTYXz24NsNzitwMAoG\nCCqGSM49BAMCA4GLADCBhwJCAT+UvorzWqLn7lN5tjCjnHZWZpntWS+8Evj7Vkn6\ncXhov2EmYWOTvU/l2Fx7RBR9Qndj4Aiv+FMGVgXKBlxZGP3bAkE4ZmS+yTbHMtGn\nAQzDVYaZOZtZLlBvekiCqO9nyeLPwEE3yFxwj3iMLmHEQka/g3xi4AjLpdK6Pzdy\nmh/JGZAhEw==\n-----END CERTIFICATE-----\n","hasPrivateKey":false,"id":"rtsCA","tags":"-cadefault"},{"certificatePem":"-----BEGIN CERTIFICATE-----\nMIIDaTCCAssCCQCty2HImU4h3zAKBggqhkjOPQQDAjCB9TELMAkGA1UEBhMCVVMx\nEzARBgNVBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxJTAjBgNVBAoM\nHFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4xSDBGBgNVBAsMPyhjKSAyMDE5\nIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4gLSBGb3IgYXV0aG9yaXplZCB1\nc2Ugb25seTEpMCcGA1UEAwwgUmFsbHkgVGFjdGljYWwgU3lzdGVtcyBSb290IENB\nIDExIzAhBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMB4XDTE5MDgy\nNjIzNDEwOFoXDTI5MDgyMzIzNDEwOFowgfsxCzAJBgNVBAYTAlVTMRMwEQYDVQQI\nDApXYXNoaW5ndG9uMRAwDgYDVQQHDAdTZWF0dGxlMSUwIwYDVQQKDBxSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuMUgwRgYDVQQLDD8oYykgMjAxOSBSYWxseSBU\nYWN0aWNhbCBTeXN0ZW1zLCBJbmMuIC0gRm9yIGF1dGhvcml6ZWQgdXNlIG9ubHkx\nLzAtBgNVBAMMJlJhbGx5cG9pbnQgRmFjdG9yeSBEZWZhdWx0IENlcnRpZmljYXRl\nMSMwIQYJKoZIhvcNAQkBFhRzdXBwb3J0QHJhbGx5dGFjLmNvbTCBmzAQBgcqhkjO\nPQIBBgUrgQQAIwOBhgAEAZrUogUPPxekgufX56wkzFUtkZ8i4J+Rv1F4k5ZZBBEf\nrxcFjF7QjswZ7RxnBT6irwYmAwIBXHYMMw8o38tLjYNxARTA6woT5nIvj+d5sUhK\ngie3quLASWFJx00bR8PUliDHU8FNzkp98X6T+vBcxF7Vc8bCiF+ZjlnX8+MPqIYu\nchjcMAoGCCqGSM49BAMCA4GLADCBhwJBM+YCXS+Ne4E10HaXAQRxGOQW8+MSzHYc\niUsKF2rNcqe113WU8l4M1MSMRpn/osOuZGQEFNvqFlPZreMwMzI+5BACQgFdS5uM\nRE7FN5LpZ7A9gN9WRu1ODuYeRiQv3BG+FZCRLJ4Q4v2H+hm8WR9welKeNbRixxmD\nPBTBlVE/qylDBDZapw==\n-----END CERTIFICATE-----\n","hasPrivateKey":true,"id":"rtsFactoryDefaultRpSrv","tags":"-rpdefault"},{"certificatePem":"-----BEGIN CERTIFICATE-----\nMIIDiTCCAusCCQCty2HImU4h4jAKBggqhkjOPQQDAjCB9TELMAkGA1UEBhMCVVMx\nEzARBgNVBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxJTAjBgNVBAoM\nHFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4xSDBGBgNVBAsMPyhjKSAyMDE5\nIFJhbGx5IFRhY3RpY2FsIFN5c3RlbXMsIEluYy4gLSBGb3IgYXV0aG9yaXplZCB1\nc2Ugb25seTEpMCcGA1UEAwwgUmFsbHkgVGFjdGljYWwgU3lzdGVtcyBSb290IENB\nIDExIzAhBgkqhkiG9w0BCQEWFHN1cHBvcnRAcmFsbHl0YWMuY29tMCAXDTIzMDIw\nNTIwMzQwNVoYDzIwNTAwNjIyMjAzNDA1WjCBkTELMAkGA1UEBhMCVVMxEzARBgNV\nBAgMCldhc2hpbmd0b24xEDAOBgNVBAcMB1NlYXR0bGUxIzAhBgNVBAoMGlJhbGx5\nIFRhY3RpY2FsIFN5c3RlbXMgSW5jMRQwEgYDVQQLDAtEZXZlbG9wbWVudDEgMB4G\nA1UEAwwXUlRTIFdlYnNvY2tldCBSUCBTZXJ2ZXIwggEiMA0GCSqGSIb3DQEBAQUA\nA4IBDwAwggEKAoIBAQDKMSayiOLVlFsQFBYL3n4+bWkVGFyfX0vAreBxB7LTxOBd\nUMHamPvIH9gSE0jlURlIJ2VFgRB1SwLwf4VbFBb1L49pMpnQLjDMksPXghkh9U6j\ndyxrvha4VnNYjjcYCC6KXCoK0IrbVrvxoCR9GaYh5A+6xjj/uONUYd142ngdE+RF\nyNTLvKmqSzCtOYVu1NehBbyOAcHv3kSJ9Dgh33ZBXPDurQfEKZlvcgTDawMfDUWg\nbwGYP4kG2tPrfgmMxydVc1wwXCMa7merxFee8wpgcwlW3RLCiBFPI+2V3vK+To9v\nXyE2V1BwBMsIYD+AwSayn+j4SALwJkZQWEghLMhLAgMBAAEwCgYIKoZIzj0EAwID\ngYsAMIGHAkIAoLNP2CZUckv9Rn+1GKCfXKFL5ynIENh2vYhf0xTb1afuAjwT9Hba\nckqw6GzbIHHGL/+xetb+PfEYw3RqkL6+q/8CQRC8Q0mCBU++7ozb6XkkI7d1ogtY\nq7HkCSsKBk6oNrO+b35PFjHIWMzkhlhUSHF1OuFs+In5eUPme+aRU485cJEh\n-----END CERTIFICATE-----\n","hasPrivateKey":true,"id":"rtsFactoryDefaultRpSrvWs","tags":"-rpwsdefault"}],"fileName":"rallypointd.certstore","flags":0,"id":"{9b8e8646-b2c1-4ee0-8abc-e667e7f4a770}","version":1}
+$ ecstool --quiet rallypointd.certstore descriptor | jq '.certificates[] | {id, hasPrivateKey, tags}'
 ```
 
-Given that this output is JSON, it can be further processed by a tool such as `jq` to make it more readble.  For example:
+Example shape (fields vary by store):
+
+```json
+{
+  "fileName": "rallypointd.certstore",
+  "version": 1,
+  "certificates": [
+    { "id": "rtsCA", "hasPrivateKey": false, "tags": "-cadefault" },
+    { "id": "rtsFactoryDefaultRpSrv", "hasPrivateKey": true, "tags": "-rpdefault" },
+    { "id": "rtsFactoryDefaultRpSrvWs", "hasPrivateKey": true, "tags": "-rpwsdefault" }
+  ]
+}
+```
+
+Given that this output is JSON, it can be further processed by a tool such as `jq` to make it more readable.  For example:
 ```shell
 $ ecstool --quiet rallypointd.certstore descriptor | jq .
 {
@@ -384,7 +395,7 @@ Using the elements in the certificate store is a function of the application usi
 Please refer to the [Engage Security](Engage-Security) wiki article for more detailed information.
 
 ## Tagging
-As discussed in the [Engage Security](Engage-Security.md) wiki article, Engage Engines and Rallypoints can use ***tagged*** certificate elements to automatically import certificates and keys from the active certificate store if security-related JSON configuration elements are left blank.  
+As discussed in the [Engage Security](Engage-Security) wiki article, Engage Engines and Rallypoints can use ***tagged*** certificate elements to automatically import certificates and keys from the active certificate store if security-related JSON configuration elements are left blank.  
 
 Tags are simply a string of characters that are associated with a certificate element in the store.  These tags are associated (or cleared) during add/update operations by using the "***--tags:***" command-line parameter.  When you ***import*** an element and do not specify ***--tags:***, the tags from the source element are copied automatically.
 
@@ -423,14 +434,17 @@ version...........: 1
 ```
 
 ### Predefined Tags
-There are current 2 tags recognized by Engage Engines:
+Engage Engines recognize these default tags when security JSON is left empty (see [Engage Security](Engage-Security)):
+
 |Name|Description|
 |-|-|
 |`-enginedefault`|The default certificate used for general X.509 operations.|
 |`-cadefault`|The default Certificate Authority certificate.|
 
-On a Rallypoint, the same logic applies but with a slightly different name for the default certificate:
+On a Rallypoint, the same logic applies with Rallypoint-specific defaults:
+
 |Name|Description|
 |-|-|
-|`-rpdefault`|The default certificate used for general X.509 operations.|
+|`-rpdefault`|The default certificate used for general X.509 operations (for example the main TLS listener).|
+|`-rpwsdefault`|The default certificate for WebSocket listeners when configured separately from `-rpdefault`.|
 |`-cadefault`|The default Certificate Authority certificate.|
