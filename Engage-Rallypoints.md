@@ -813,7 +813,7 @@ JSON key ``nsm`` embeds [Network State Machine](Using-nsm) settings so an RP *co
 
 * Accepts a full NSM node object or a legacy flat NSM configuration shape.
 * Standalone ``nsmd`` / the Python tooling described in [Using nsm](Using-nsm) runs a complete NSM process (scripts, status upload, and so on).
-* **Important:** current ``rallypointd`` **parses** ``nsm`` but **does not start** an embedded NSM election loop the way Engage Bridge Service does. Treat RP ``nsm`` as reserved/schema-ready until your release notes say otherwise; for HA today use standalone NSM with EBS or the documented NSM tool.
+* **Important:** current ``rallypointd`` **parses** ``nsm`` but **does not start** an embedded NSM election loop the way Engage Bridge Service does. Treat RP ``nsm`` as reserved/schema-ready until your release notes say otherwise. For HA with bridging, use [EBS embedded NSM](Engage-Bridging-Service#nsm) and/or the standalone tooling in [Using nsm](Using-nsm).
 
 ## rtiCloud
 Optional Rally Tactical (RTI) cloud enrollment for token/heartbeat/telemetry integration.

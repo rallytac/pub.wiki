@@ -1,5 +1,7 @@
 # ------ WORK IN PROGRESS ------ #
 
+>For EBS install, service configuration, ``mode``, ``bridges.json``, and payload processing, see [Engage Bridging Service](Engage-Bridging-Service). This page focuses on Vocality LMR gateway patterns.
+
 # Vocality
 The Vocality LMR gateway has a number of options available for traffic management, streaming, and the like.  In this section, we'll be exploring how to use `engagebridged` as a bridge between Vocality RTP streams and those of Engage.
 

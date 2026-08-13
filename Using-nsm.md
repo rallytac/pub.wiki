@@ -11,7 +11,9 @@ That's it!  Probably all you need to know about ``nsm``.  Isn't that awesome ...
 OK, that was a dreadful attempt at humor, so let's just drop that attitude and get a little more serious...
 
 ## What's It Do?
-Alright, the best way to explain the need for and operation of ``nsm`` is to explain by way of example.  So, let's go with a typical example where something like [EBS](https://github.com/rallytac/pub/wiki/Engage-Bridging-Service) acts as a gateway between a MANET radio network and the organization's enterprise network. This utility can be found in our [public repository](https://github.com/rallytac/pub/tree/main/misc/nsm).
+Alright, the best way to explain the need for and operation of ``nsm`` is to explain by way of example.  So, let's go with a typical example where something like [EBS](Engage-Bridging-Service) acts as a gateway between a MANET radio network and the organization's enterprise network. This utility can be found in our [public repository](https://github.com/rallytac/pub/tree/main/misc/nsm).
+
+>EBS can also run an **embedded** NSM inside ``engagebridged_conf.json`` (see [Engage Bridging Service — nsm](Engage-Bridging-Service#nsm)) and bind bridges with ``nsmResource``. The standalone Python/``nsmd`` approach below remains valid when you want to start/stop whole services from scripts instead of (or in addition to) in-process election.
 
 Something like this:
 <p  style="text-align:center">
