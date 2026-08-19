@@ -369,7 +369,7 @@ Service-level internals (distinct from ``enginePolicy.internals``):
 
 * ``watchdog`` — hang detection (``enabled``, ``intervalMs``, ``hangDetectionMs``, ``abortOnHang``, ``slowExecutionThresholdMs``). ``abortOnHang`` kills the process on hang.
 * ``housekeeperIntervalMs`` — housekeeping tick (default ``1000``)
-* ``nsmUnhealthyBridgeGraceMs`` — grace before treating an NSM-gated bridge as unhealthy (default ``5000``)
+* ``nsmUnhealthyBridgeGraceMs`` — base grace before releasing an NSM-gated bridge that is not healthy (default ``5000``). When a bridged group uses a multi-RP ``rallypointCluster`` and is still connecting (joined/disconnected, not a hard error), EBS extends this to one full Leaf rollover cycle (``rolloverSecs ×`` number of RPs) so ownership is not dropped before other RPs can be tried. Hard failures (group/bridge error, left, missing group) still use the base grace.
 * ``nsmResourceReleaseCooldownMs`` — cooldown after releasing an NSM resource (default ``30000``)
 * ``tuning`` — memory/object pool caps (zeros ⇒ practical defaults). Leave alone unless measuring memory pressure.
 
