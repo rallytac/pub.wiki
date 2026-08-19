@@ -21,6 +21,8 @@ Here's a quick overview about what's here:
 ## Networking
 - [QoS](Engage-Network-QoS)
 - [Multicast Failover](DN-Engage-Multicast-Failover)
+- [Rallypoint Additional Identities and SNI](DN-Rallypoint-Additional-Identities)
+- [Rallypoint Group Restrictions](DN-Rallypoint-Group-Restrictions)
 - [Bandwidth Usage](Engage-Bandwidth)
 - [Laaaaaytency](Engage-Latency)
 - [Jitter Buffer](Engage-Jitter-Buffer)

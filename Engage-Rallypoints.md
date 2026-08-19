@@ -709,7 +709,9 @@ Security is fundamental to Rallypoints, largely via X.509 certificates. The cert
 * ``key`` — PEM private key associated with the certificate (same ``@`` / ``@certstore://`` rules).
 
 ## additionalIdentities
-Optional array of extra named TLS identities (certificate/key pairs, often for SNI or multi-tenant front ends) beyond the primary ``certificate``. If any identity fails to load at startup, the Rallypoint aborts. Leave empty unless you need multiple server identities.
+Optional array of extra named TLS identities (certificate/key pairs, often for SNI or multi-tenant front ends) beyond the primary ``certificate``. If any identity fails to load at startup, the Rallypoint aborts. Leave empty unless you need multiple server identities. Connecting clients (``sni`` on the Rallypoint connection object) and Rallypoint peers (``sni`` on the peering ``RallypointPeer`` object) send that name as TLS SNI; if it matches an identity ``name`` (case-insensitive), that certificate is presented. If SNI is omitted or unmatched, the primary ``certificate`` is used.
+
+For a full walkthrough with multi-domain examples, Engage Engine group configuration, and peering scenarios, see [Rallypoint Additional Identities and SNI](DN-Rallypoint-Additional-Identities).
 
 ## tls
 TLS settings for connections with clients and Rallypoint peers.
@@ -850,8 +852,10 @@ Restrict which group identifiers are allowed or denied.
 * ``elements`` — array of Engage group ID strings (exact match).
 * ``elementsType`` — may appear in shipped JSON; **basic group restrictions ignore it** and always treat ``elements`` as literal group IDs. Regex / cert matching belongs under ``extendedGroupRestrictions``.
 
+For extensive examples—including permissive vs strict policy, certificate access tags, mesh peering behavior, and troubleshooting—see [Rallypoint Group Restrictions](DN-Rallypoint-Group-Restrictions).
+
 ## extendedGroupRestrictions
-Fine-grained control *within* groups that ``groupRestrictions`` already addresses—typically based on the connecting client's X.509 certificate. See [Extended Group Restrictions](#extended-group-restrictions) below.
+Fine-grained control *within* groups that ``groupRestrictions`` already addresses—typically based on the connecting client's X.509 certificate. See [Extended Group Restrictions](#extended-group-restrictions) below, and the dedicated developer note [Rallypoint Group Restrictions](DN-Rallypoint-Group-Restrictions) for full examples.
 * ``id`` — group ID this rule set applies to.
 * ``restrictions`` — array of restriction objects for that group.
 * ``type`` — ``1`` whitelist, ``2`` blacklist (within each restriction object).
@@ -971,6 +975,7 @@ Array of peer objects:
 * ``host/address`` — DNS name or IP of the peer.
 * ``host/port`` — TCP port to connect to; must match that peer's ``listenPort``.
 * ``certificate`` — optional X.509 certificate and private key for this peer (instead of the default).
+* ``sni`` — optional TLS Server Name Indication sent when dialing this peer. Must match an ``additionalIdentities`` ``name`` on the far-end Rallypoint to select a non-default server certificate. Sent in the clear in the TLS ClientHello. Leave empty to use the far end's primary ``certificate``.
 
 
 # Multicast Reflection
