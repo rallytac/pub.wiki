@@ -723,7 +723,7 @@ TLS settings for connections with clients and Rallypoint peers.
 * ``subjectRestrictions`` / ``issuerRestrictions`` — serialized restriction lists on certificate Subject / Issuer. **Present in schema but not enforced by the current Rallypoint TLS path.** Use CA verification, ``crlSerials``, and [group / extended group restrictions](#whitelisting-and-blacklisting-using-restrictions) for access control today.
 
 ## fipsCrypto
-FIPS 140-2-related settings.
+FIPS 140-3-related settings. When enabled, the process loads the OpenSSL 3.1.2 FIPS Provider (`rts-fips`), which is NIST-validated under [CMVP certificate #4985](https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/4985). See [Engage Security](Engage-Security#fips-140-3-operation).
 
 * ``enabled`` — activate FIPS mode when ``true``.
 * ``path`` — absolute path to the *directory* containing the ``rts-fips`` FIPS module (directory, not the file name).

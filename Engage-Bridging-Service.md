@@ -362,7 +362,7 @@ HTTP POST of status when ``baseUrl`` is non-empty (``timeoutSecs`` default ``3``
 * ``immediateClose`` — close immediately when true
 
 ## fipsCrypto
-Same pattern as Rallypoint / Engine FIPS: ``enabled``, ``path`` (directory containing ``rts-fips``), optional ``debug``, ``curves``, ``ciphers``. Also selectable via ``-fips`` where supported.
+Same pattern as Rallypoint / Engine FIPS 140-3 (OpenSSL 3.1.2 FIPS Provider, [CMVP #4985](https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/4985)): ``enabled``, ``path`` (directory containing ``rts-fips``), optional ``debug``, ``curves``, ``ciphers``. Also selectable via ``-fips`` where supported. See [Engage Security](Engage-Security#fips-140-3-operation).
 
 ## internals
 Service-level internals (distinct from ``enginePolicy.internals``):
