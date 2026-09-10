@@ -78,12 +78,14 @@ Engage's Rallypoints are small, super-fast packet routers designed to securely f
 Rallypoints run on Linux, macOS, and Microsoft Windows—with Linux being the preferred platform. For Linux, use a current Red Hat–family distribution (RHEL, Rocky Linux, AlmaLinux, or similar) or a Debian-family distribution (Ubuntu LTS or Debian stable). Older releases such as CentOS 7 or Ubuntu 18.04 may still run packaged builds, but newer LTS/stable releases are recommended.
 
 ## IP Ports
-Client and peer Rallypoint links always use TCP for control-plane traffic. Media can stay on that same TLS/TCP path (the default) or move to UDP when configured; see [Rallypoint Link Options](Rallypoint-Link-Options) for when to choose each and how to configure it.
+Client and peer Rallypoint links use a reliable TLS control path. The default is TLS over TCP. Optional alternatives are WebSocket over TLS and QUIC (TLS 1.3 over UDP). Media can stay on that same reliable path or move to UDP when `udpStreaming` is configured; see [Rallypoint Link Options](Rallypoint-Link-Options).
 
 ### TCP
 The default inbound TCP port is 7443 and uses TLS v1.3. Make sure this port is open for inbound connections from Engage clients and other Rallypoints through your firewalls and other network infrastructure. (We mention TLS so that if your environment performs deep packet inspection, TLS passthrough, or similar checks for DoS detection, you can configure it accordingly.)
 
 If you enable the optional [WebSocket](#websocket) listener, also open its TCP port (default **8443**) with the TLS/client-cert policy you configure there.
+
+If you enable the optional [QUIC](#quic) listener, also open **UDP** port **7443** (or `quic.listenPort`). That is the same *number* as the TCP listen port; it is a different IP protocol. `openssl s_client` without `-quic` will not speak this path — on OpenSSL 3.5 use `openssl s_client -quic -alpn rts-rallypoint-v1`.
 
 Also, for environments where load balancers or other network infrastructure check availability by opening TCP connections, the Rallypoint may be configured to listen for inbound connections on a separate health-check port. If you operate in such an environment, open the port you configure for that purpose. This health-check port typically has little or no application traffic—most health checkers simply open the connection and either close it right away or keep it open briefly. If you enable this, DoS detection logic in firewalls and/or your operating system may need tuning to tolerate fast connect/disconnect cycles from the health checker.
 
@@ -91,7 +93,8 @@ Also, for environments where load balancers or other network infrastructure chec
 Rallypoints also use UDP in two related ways:
 
 1. **Multicast reflection / forwarding** — forwarding traffic between unicast TLS paths and multicast UDP. This can create a multicast backbone between Rallypoints, or bridge multicasting Engage Engines / third-party gateways to unicast Engage clients. If you forward multicast over unicast (and vice versa), configure the host firewall for multicast RX/TX and open the necessary UDP ports.
-2. **Optional UDP media streaming on client/peer links** — when `udpStreaming` is enabled, media can ride UDP (default listen port **7444**) while control stays on TLS/TCP. See [Rallypoint Link Options](Rallypoint-Link-Options) and the [`udpStreaming`](#udpstreaming) configuration section below.
+2. **Optional UDP media streaming on client/peer links** — when `udpStreaming` is enabled, media can ride UDP (default listen port **7444**) while control stays on TLS/TCP, WebSocket, or QUIC. See [Rallypoint Link Options](Rallypoint-Link-Options) and the [`udpStreaming`](#udpstreaming) configuration section below.
+3. **Optional QUIC control** — when `quic.enabled` is true, Engage clients and RP peers can use UDP 7443 (configurable) for the same length-prefixed RP protocol on one reliable QUIC stream. This is not a replacement for `udpStreaming`.
 
 # Installation
 ### Prepackaged
@@ -809,6 +812,22 @@ So: same RP protocol, same security model you configure below—delivered on a p
 * ``certificate`` / ``key`` — identity for the WebSocket listener (often a distinct certstore entry)
 
 Open the WebSocket port on firewalls only if you use this path. Prefer client certificates in any untrusted network. Keep the primary TLS ``listenPort`` (default ``7443``) for direct native connections when you don’t need stream steering.
+
+## quic
+QUIC is an optional UDP transport for the **same** Rallypoint control protocol used on TCP/TLS. Phase 1 uses one bidirectional reliable stream (ALPN ``rts-rallypoint-v1``). There is no HTTP/3 and no QUIC DATAGRAM for media.
+
+The Rallypoint reuses its existing TLS certificate. Engage clients select QUIC with ``"protocol": 2`` or a ``quic://host:port`` URL. Peers set ``protocol`` to ``2`` on ``RallypointPeer``.
+
+* ``enabled`` — default ``false``
+* ``listenPort`` — UDP, default ``7443`` (same number as TCP ``listenPort``; open UDP as well as TCP)
+
+FIPS mode is allowed. Groups/ciphersuites stay on the approved P-256/P-384/P-521 and AES-GCM set already enforced by ``Crypto::createSslCtx``.
+
+`openssl s_client` without QUIC options is not a valid probe. On OpenSSL 3.5:
+
+```
+openssl s_client -quic -alpn rts-rallypoint-v1 -connect rp.example.com:7443
+```
 
 ## nsm
 JSON key ``nsm`` embeds [Network State Machine](Using-nsm) settings so an RP *could* participate in resource election with peer gateways/bridges.

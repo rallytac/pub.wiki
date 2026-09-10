@@ -4,7 +4,7 @@ Rallypoint links always use [TCP](https://en.wikipedia.org/wiki/Transmission_Con
 
 Those same TCP links can also carry media-plane traffic (voice and other streams). Media is generally uni-directional and loss-tolerant—a dropped packet is often less than a tenth of a second of audio. TCP’s insistence on delivering every byte can actually *hurt* media on a lossy network via retransmission delay and [head-of-line blocking](https://en.wikipedia.org/wiki/Head-of-line_blocking).
 
-This article covers when to keep media on TCP (the default) and when to move it to UDP. For the broader Rallypoint story—install, mesh, reflection, restrictions—see [Engage Rallypoints](Engage-Rallypoints). For crypto mechanics of UDP streaming, see [Engage Security](Engage-Security#rallypoint-udp-streaming).
+This article covers when to keep media on TCP (the default) and when to move it to UDP. Rallypoint also supports QUIC as an alternative **control** path (TLS 1.3 over UDP, one reliable stream) — see [Engage Rallypoints](Engage-Rallypoints#quic). QUIC does not replace `udpStreaming` for media.
 
 ## TCP / TLS (default)
 
